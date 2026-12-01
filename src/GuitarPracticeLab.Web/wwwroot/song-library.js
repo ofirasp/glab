@@ -15,7 +15,7 @@ function syncVolume() {
   const percentage = Math.round(audio.volume * 100);
   const silent = audio.muted || audio.volume === 0;
   if (audio.volume > 0) lastAudibleVolume = audio.volume;
-  for (const prefix of ['song', 'reader', 'tools', 'stage']) {
+  for (const prefix of ['song', 'reader', 'tools', 'stage', 'riff', 'riffPlayer']) {
     $(prefix + 'Volume').value = percentage;
     $(prefix + 'Volume').setAttribute('aria-valuetext', percentage + ' percent' + (silent ? ', muted' : ''));
     $(prefix + 'VolumeValue').textContent = percentage + '%';
@@ -30,7 +30,7 @@ function syncVolume() {
     }));
   } catch {}
 }
-for (const prefix of ['song', 'reader', 'tools', 'stage']) {
+for (const prefix of ['song', 'reader', 'tools', 'stage', 'riff', 'riffPlayer']) {
   $(prefix + 'Volume').oninput = event => {
     audio.volume = Math.max(0, Math.min(100, Number(event.target.value))) / 100;
     audio.muted = audio.volume === 0;
@@ -110,7 +110,7 @@ async function operation(action) {
   }
 }
 function pdfStem(item) {
-  return (item.pdfStem || item.title).trim().toLowerCase();
+  return (item.pdfStem || item.title || '').normalize('NFC').trim().toLowerCase();
 }
 // Analysis belongs to the displayed sheet; use the shared timeline until it is analyzed.
 function analysisTarget() {
@@ -124,24 +124,58 @@ function activeChordAnalysis() {
 function isSimplePdf(item) {
   return item.variant === 'simple' || pdfStem(item).endsWith('-simple');
 }
-function findPairedPdf(item) {
-  const stem = pdfStem(item);
-  const base = stem.replace(/-simple$/, '');
-  const matching = songs.filter(candidate => {
-    const name = pdfStem(candidate);
-    return name === base || name === base + '-simple';
-  });
-  const other = matching.find(candidate => candidate.id !== item.id);
-  return base && matching.length === 2 && other && pdfStem(other) !== stem ? other : null;
+function pdfRole(item){
+  if(item?.pdfKind==='auto'||/-(?:auto|auto-pdf)$/.test(pdfStem(item)))return 'auto';
+  return isSimplePdf(item)?'simple':'main';
+}
+function pdfFamily(item){return pdfStem(item).replace(/-(?:simple|auto|auto-pdf)$/,'');}
+function displaySongTitle(item){
+ if(!item)return '';
+ const mains=songs.filter(candidate=>pdfFamily(candidate)===pdfFamily(item)&&pdfRole(candidate)==='main');
+ return pdfRole(item)!=='main'&&mains.length===1?mains[0].title:item.title;
+}
+function updateStageTrackIcon(){
+ const control=$('stageTrack');if(control.dataset.trackVariant===audioVariant)return;
+ control.dataset.trackVariant=audioVariant;
+ const backing=audioVariant==='backing',label=backing?'Backing selected; switch to original vocals':'Original vocals selected; switch to backing';
+ control.title=label;control.setAttribute('aria-label',label);control.setAttribute('aria-pressed',String(backing));
+ control.innerHTML='<svg viewBox="0 0 26 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="3"/><path d="M2 21v-3a6 6 0 0 1 12 0v3"/><rect x="18" y="5" width="4" height="8" rx="2"/><path d="M16 10v2a4 4 0 0 0 8 0v-2M20 16v5M17 21h6"/>'+(backing?'<path class="vocals-off-slash" d="M3 2l21 20" stroke-width="2.4"/>':'')+'</svg>';
+}
+
+function availablePdfVersions(){
+  if(!song)return [];
+  const family=pdfFamily(song),items=[song,...songs.filter(item=>item.id!==song.id&&pdfFamily(item)===family)];
+  if(pairedPdf&&!items.some(item=>item.id===pairedPdf.id&&(item.variant||'')===(pairedPdf.variant||'')))items.push(pairedPdf);
+  const roles=['main','simple','auto'];
+  return roles.flatMap(role=>{const matches=items.filter(item=>pdfRole(item)===role);return matches.length===1?[{key:matches[0].id+':'+(matches[0].variant||''),label:{main:'Main',simple:'Simple',auto:'Auto PDF'}[role],pdf:matches[0]}]:[];});
+}
+function pdfVersionPreferenceKey(){
+  const mains=songs.filter(item=>pdfFamily(item)===pdfFamily(song)&&pdfRole(item)==='main');
+  return 'guitar-song-pdf-version:'+(mains.length===1?mains[0].id:song.id);
+}
+function rememberedPdfVersion(){
+  try{
+    const key=localStorage.getItem(pdfVersionPreferenceKey());
+    return availablePdfVersions().find(item=>item.key===key)||null;
+  }catch{return null;}
+}
+function usePdfVersion(selected){
+  alternatePdf=selected.pdf.id===song.id&&!selected.pdf.variant?null:selected.pdf;
+}
+function findPairedPdf(item){
+  const family=pdfFamily(item);
+  return songs.find(candidate=>candidate.id!==item.id&&pdfFamily(candidate)===family&&pdfRole(candidate)!==pdfRole(item))||null;
 }
 async function discoverSimplePdf(item) {
-  if (pairedPdf || isSimplePdf(item)) return;
+  if (isSimplePdf(item)||songs.some(candidate=>pdfFamily(candidate)===pdfFamily(item)&&pdfRole(candidate)==='simple')) return;
   try {
     const response = await fetch(`${api}/${item.id}/simple`, { cache: 'no-store' });
     if (!response.ok) return;
     const metadata = await response.json();
     if (song !== item || !Number.isInteger(metadata.pages)) return;
     pairedPdf = { ...item, ...metadata, variant: 'simple' };
+    const remembered=rememberedPdfVersion(),current=alternatePdf||song;
+    if(remembered&&remembered.key!==current.id+':'+(current.variant||''))changePdfVersion(remembered);
     showPlayingChord(audio.currentTime);
     update();
   } catch {
@@ -150,10 +184,14 @@ async function discoverSimplePdf(item) {
 }
 let followTake = null, takingSongRecording = false, takePlayback = null;
 function isRecordingFollow() { return followTake?.active === true; }
+function riffOwnsPlayback(){return Boolean($('riffPlayerDialog')?.open||window.SongRiffs?.ownsPlayback?.());}
 function update() {
   const pdf = alternatePdf || song;
-  $('simpleVersionControl').hidden = !pairedPdf;
-  $('simpleVersion').checked = !!pdf && isSimplePdf(pdf);
+  const versions=availablePdfVersions(),versionSelect=$('simpleVersion');
+  $('simpleVersionControl').hidden = versions.length<2;
+  const signature=JSON.stringify(versions.map(({key,label})=>({key,label})));
+  if(versionSelect.dataset.versions!==signature){versionSelect.replaceChildren(...versions.map(({key,label})=>new Option(label,key)));versionSelect.dataset.versions=signature;}
+  versionSelect.value=pdf?pdf.id+':'+(pdf.variant||''):'';
   $('simpleVersion').disabled = busy;
   $('chordListButton').disabled = $('watchLesson').disabled = busy || !song;
   $('watchLesson').hidden = !song?.lessonUrl;
@@ -161,11 +199,11 @@ function update() {
   for (const id of ['audioButton', 'notesButton', 'readerNotes', 'replacePdfButton', 'deleteSongButton', 'previous', 'next', 'zoomIn', 'zoomOut', 'cuesButton'])
     $(id).disabled = busy || !hasSong;
   $('previous').hidden = $('next').hidden = pdf?.pages === 1;
-  $('previous').disabled ||= page <= 1;
-  $('next').disabled ||= !song || page >= pdf.pages;
+  $('previous').disabled ||= page <= 1 || pdfScrollLocked();
+  $('next').disabled ||= !song || page >= pdf.pages || pdfScrollLocked();
   $('zoomIn').disabled ||= zoom >= 3 || !pageReady;
   $('zoomOut').disabled ||= zoom <= 1 || !pageReady;
-  for (const id of ['play', 'back', 'forward', 'songStart', 'seek', 'speed', 'setA', 'setB', 'follow', 'cueMark',
+  for (const id of ['play', 'back', 'forward', 'songStart', 'seek', 'speed', 'stageSpeed', 'readerSpeed', 'playerSpeed', 'setA', 'setB', 'follow', 'cueMark',
     'readerPlay', 'readerBack', 'readerForward', 'clearLoop'])
     $(id).disabled = busy || switchingTrack || !hasAudio;
   for (const id of ['cueMark', 'cuesButton']) $(id).disabled ||= !!alternatePdf;
@@ -174,6 +212,7 @@ function update() {
   $('readerLoop').disabled = $('loop').disabled;
   $('rhythmButton').disabled = busy || !hasAudio;
   $('analyzeChordsButton').disabled = busy || !hasAudio;
+  $('restoreChordAnalysis').disabled=busy||!analysisDraftContext?.canRestore||analysisDraftContext.id!==analysisTarget().id||analysisDraftContext.variant!==analysisTarget().variant;
   $('editChordTimeline').disabled = busy || takingSongRecording || isRecordingFollow() || !hasAudio || !activeChordAnalysis()?.changes.length;
   $('timingCalibrationButton').disabled = busy || takingSongRecording || isRecordingFollow();
   $('chordMatchButton').disabled = busy || !hasAudio || !activeChordAnalysis()?.changes.some(change => change.name);$('readerChordMatch').disabled=$('stageChordMatch').disabled=$('chordMatchButton').disabled;
@@ -187,21 +226,23 @@ function update() {
   $('backingTrack').setAttribute('aria-pressed', String(audioVariant === 'backing'));
   $('trackToggle').textContent = switchingTrack ? 'Switching…' : !song?.hasBacking
     ? 'Original · no backing' : audioVariant === 'original' ? 'Original → tap for backing' : 'Backing → tap for original';
-  $('stageTrack').textContent = $('readerTrack').textContent = audioVariant === 'backing' ? 'Backing' : 'Original';
+  $('readerTrack').textContent = audioVariant === 'backing' ? 'Backing' : 'Original';updateStageTrackIcon();
   $('addBacking').textContent = song?.hasBacking ? 'Change backing MP3' : 'Add backing MP3';
   $('backingHint').textContent = song?.hasBacking
     ? 'Backing ready. Both versions share the same PDF cues. Switching keeps your playback position.'
     : 'Create a backing from this exact original MP3 with the Mac helper, then attach it. PDF cues will be preserved.';
   $('audioButton').textContent = hasAudio ? 'Change MP3' : 'Add MP3';
   $('audioEmpty').hidden = hasAudio;
-  $('songTitle').textContent = song?.title || 'Choose a song';
-  $('songTitle').title = song?.title || '';
+  $('songTitle').textContent = displaySongTitle(song) || 'Choose a song';
+  $('songTitle').title = displaySongTitle(song) || '';
   $('pageNumber').textContent = song ? `${pdf.pages === 1 ? '' : `${page} / ${pdf.pages} · `}${Math.round(zoom * 100)}%` : 'No PDF selected';
   $('cueCount').textContent = song?.cues.length || 0;
-  setPlayIcon($('play'),audio.paused);setPlayIcon($('readerPlay'),audio.paused);
+  setPlayIcon($('play'),audio.paused||riffOwnsPlayback());setPlayIcon($('readerPlay'),audio.paused||riffOwnsPlayback());
   window.AutoPdfFollow?.refreshUI();
   const autoPdfState=window.AutoPdfFollow?.state();
-  $('follow').textContent = autoPdfState?.enabled ? (autoPdfState.suspended?'Follow paused':'Follow on') : following ? 'Follow on' : 'Follow off';
+  $('follow').hidden=true;
+  $('markCue').hidden=$('cuesButton').hidden=Boolean(autoPdfState?.enabled);
+  syncPdfScrollLock();
   $('follow').setAttribute('aria-pressed', String(autoPdfState?.enabled ? !autoPdfState.suspended : following));
   $('loop').textContent = looping ? 'Loop on' : 'Loop off';
   $('loop').setAttribute('aria-pressed', String(looping));
@@ -244,6 +285,7 @@ function pagePoint() {
   const atRightEdge = pane.scrollWidth - pane.clientWidth - pane.scrollLeft <= 1;
   return {
     y: pane.scrollTop / Math.max(1, image.clientHeight),
+    viewHeight: pane.clientHeight / Math.max(1,image.clientHeight),
     x: hasHebrewTitle() && atRightEdge ? 'right' : pane.scrollLeft / Math.max(1, image.clientWidth)
   };
 }
@@ -344,14 +386,22 @@ async function refreshLibrary() {
   songs = await request();
   renderLibrary();
 }
+const libraryPager=SongLibraryPager({list:$('songList'),up:$('songListUp'),down:$('songListDown'),onRange:({start,end,total})=>{
+ $('libraryCount').textContent=total?`${start+1}–${end} of ${total} ${$('search').value?'matches':'songs'}`:`${visibleLibrarySongs().length} songs`;
+}});
+function visibleLibrarySongs(){
+  const mains=new Map();
+  for(const item of songs)if(pdfRole(item)==='main')mains.set(pdfFamily(item),(mains.get(pdfFamily(item))||0)+1);
+  return songs.filter(item=>pdfRole(item)==='main'||mains.get(pdfFamily(item))!==1);
+}
 function renderLibrary() {
   const query = $('search').value.toLowerCase();
   const list = $('songList'); list.replaceChildren();
-  const filtered = songs.filter(item => item.title.toLowerCase().includes(query));
+  const filtered = visibleLibrarySongs().filter(item => item.title.toLowerCase().includes(query));
   for (const item of filtered) {
-    const row = document.createElement('div'); row.className = 'songrow';
+    const row = document.createElement('div'); row.className = 'songrow';row.dataset.songId=item.id;
     const description = document.createElement('div');
-    const title = document.createElement('strong'); title.textContent = item.title;
+    const title = document.createElement('strong'); title.textContent = item.title;title.title=item.title;
     const detail = document.createElement('small');
     detail.textContent = `${item.pages} pages · ${item.hasBacking ? 'Original + backing · ' : item.hasAudio ? 'MP3 ready · ' : 'Add MP3 · '}${item.hasAudio ? clock(item.duration) + ' · ' : ''}${item.cues.length} cues`;
     description.append(title, detail);
@@ -364,7 +414,8 @@ function renderLibrary() {
     empty.textContent = songs.length ? 'No matching songs.' : 'Your library is empty. Import a chord PDF to begin.';
     list.append(empty);
   }
-  $('libraryCount').textContent = `${songs.length} songs`;
+  libraryPager.setRows([...list.querySelectorAll('.songrow')],query);
+  $('libraryCount').textContent = `${visibleLibrarySongs().length} songs`;
 }
 let countInEnabled = true;
 try { countInEnabled = localStorage.getItem('guitar-song-count-in') !== 'false'; } catch {}
@@ -421,9 +472,31 @@ function cancelSongStart() {
   $('songCountIn').close();
   pending.resolve(false);
 }
-function songCountIn(start, valid = () => true, player = audio) {
+let songAudioUnlock = null, primingSongAudio = false;
+const unlockedSongSources = new WeakMap();
+function unlockSongAudio(player = audio) {
+  if (unlockedSongSources.get(player)===player.src) return Promise.resolve();
+  if (!/Apple/.test(navigator.vendor) || !player.paused) return songAudioUnlock || Promise.resolve();
+  if (songAudioUnlock) return songAudioUnlock;
+  const volume = player.volume;
+  primingSongAudio = true;
+  player.volume = 0;
+  // Start within the actual click; Safari otherwise rejects play after the countdown.
+  songAudioUnlock = player.play().then(() => { player.pause(); unlockedSongSources.set(player,player.src); }).finally(() => {
+    player.volume = volume; primingSongAudio = false; songAudioUnlock = null;
+  });
+  return songAudioUnlock;
+}
+document.addEventListener('click', event => {
+  const button=event.target.closest('button');
+  if (!button || !['play','readerPlay','stagePlay','songStart','stageStart','chordMatchButton','readerChordMatch','stageChordMatch','startChordMatch'].includes(button.id) || !audio.paused) return;
+  void unlockSongAudio().catch(()=>{});
+}, {capture:true});
+async function songCountIn(start, valid = () => true, player = audio) {
   cancelSongStart();
   if (document.hidden || !valid()) return Promise.resolve(false);
+  await unlockSongAudio(player);
+  if (document.hidden || !valid()) return false;
   if (!countInEnabled) return Promise.resolve().then(start).then(() => true);
   return new Promise((resolve, reject) => {
     const pending = {resolve, timer:null, voices:[], deadline:performance.now() + 5000};
@@ -449,7 +522,7 @@ function songCountIn(start, valid = () => true, player = audio) {
   });
 }
 function startSongPlayback() {
-  if (!audio.paused) return Promise.resolve(true);
+  if (!audio.paused && !primingSongAudio) return Promise.resolve(true);
   const id = song?.id, source = audio.src;
   return songCountIn(() => audio.play(), () => song?.id === id && audio.src === source);
 }
@@ -466,8 +539,10 @@ function selectSong(item, autoplay = false) {
   song = structuredClone(item);
   alternatePdf = null;
   pairedPdf = findPairedPdf(song);
+  const remembered=rememberedPdfVersion();
+  if(remembered)usePdfVersion(remembered);
   void discoverSimplePdf(song);
-  window.GuitarChordViewer?.reset(song.id);
+  window.GuitarChordViewer?.reset((alternatePdf||song).id);
   page = 1; zoom = preferredZoom; loopA = loopB = null; looping = false;
   setFollow(false);
   $('currentSection').textContent = 'No cue yet';
@@ -475,14 +550,14 @@ function selectSong(item, autoplay = false) {
   try { localStorage.setItem('guitar-last-song', song.id); } catch {}
   closeDialog('libraryDialog');
   if (song.hasAudio) {
-    audio.src = `${api}/${song.id}/audio?v=${encodeURIComponent(song.updated)}`;
+    audio.src = `${api}/${song.id}/audio?format=wav&v=${encodeURIComponent(song.updated)}`;
     audio.playbackRate = Number($('speed').value);
     if (autoplay) startSongPlayback().catch(() => status('Recording loaded. Tap Play to begin.'));
   }
   $('seek').value = 0; $('seek').max = Math.max(1, song.duration);
   $('clock').textContent = `0:00 / ${clock(song.duration)}`;
   $('readerClock').textContent = $('clock').textContent;
-  status(song.hasAudio ? (song.cues.length ? 'Ready. Follow turns on when playback starts.' : 'Ready. Scroll the PDF and mark sections to enable following.') : 'PDF imported. Tap Add MP3 to pair a recording.');
+  status(song.hasAudio ? (song.cues.length ? 'Ready. Play resumes PDF scrolling.' : 'Ready. Pause to browse the PDF.') : 'PDF imported. Tap Add MP3 to pair a recording.');
   showPlayingChord(0);
   renderPage(1, 0, null, songStartEdge()); update();
 }
@@ -569,7 +644,7 @@ async function switchTrack(variant, resume = null) {
   const previousUrl = audio.src;
   switchingTrack = true; audio.pause(); update();
   try {
-    await loadMediaAt(`${api}/${song.id}/audio?variant=${variant}&v=${encodeURIComponent(song.updated)}`, time, () => token === switchToken);
+    await loadMediaAt(`${api}/${song.id}/audio?format=wav&variant=${variant}&v=${encodeURIComponent(song.updated)}`, time, () => token === switchToken);
     if (token !== switchToken) return;
     audioVariant = variant; audio.playbackRate = rate;
     if (playing) await audio.play().catch(() => status('Tap Play to continue with this version.'));
@@ -758,18 +833,31 @@ function chordIndexAt(time, changes) {
   while (low && !changes[low - 1].name) low--;
   return low - 1;
 }
+function extractionRulesForView(){
+  return {...(analysisTarget().variant==='simple'&&song?.simpleChordAnalysis?song.simpleExtractionRules||{}:{}),...(song?.extractionRules||{})};
+}
+function extractionChord(name) {
+  const rules=extractionRulesForView(),seen=new Set();
+  while(name&&rules[name]&&!seen.has(name)){seen.add(name);name=rules[name];}
+  return name;
+}
 function playbackChord(name) {
+  name=extractionChord(name);
   return name ? window.GuitarChordViewer?.alternate(name) || name : name;
 }
 document.addEventListener('guitar-chord-alternate-change', event => {
-  if (song?.id !== event.detail.id) return;
+  if ((alternatePdf||song)?.id !== event.detail.id) return;
   const matching = Boolean(window.SongChordMatch?.progress?.());
   window.SongChordMatch?.stop();
   stageDiagramName = '';
   showPlayingChord((takePlayback ?? audio).currentTime);
   status(matching ? 'Alternate chord saved. Start Chord match again to use the new choices.' : 'Alternate chord saved for this song.');
 });
+document.addEventListener('guitar-chord-shape-change',event=>{
+  if((alternatePdf||song)?.id===event.detail.id)showPlayingChord((takePlayback??audio).currentTime);
+});
 function showPlayingChord(time) {
+  if (riffOwnsPlayback()) return;
   const changes = activeChordAnalysis()?.changes;
   const index = chordIndexAt(time, changes);
   const badge = $('playingChord');
@@ -788,7 +876,7 @@ function showFullscreenChords(time, changes, index) {
   $('stageBeats').classList.toggle('simple-only', !ready);
   $('stageTransport').hidden = !(readerMode || cleanSongLayout) || !song?.hasAudio;
   $('chordFocusToggle').hidden = !ready || !(readerMode || cleanSongLayout);
-  $('readerPageControls').hidden = (readerMode && !readerControlsOpen) || (cleanSongLayout && focused);
+  $('readerPageControls').hidden = readerMode || focused || !ready;
   document.body.classList.toggle('chord-focus', focused);
   document.body.classList.toggle('split-bar-view', ready && !readerMode && !focused);
   const bars = $('stageBeats');
@@ -801,10 +889,8 @@ function showFullscreenChords(time, changes, index) {
   const currentPosition = named.findIndex(change => change.offset === index);
   const current = changes[index] ? {...changes[index], name:playbackChord(changes[index].name)} : null;
   const upcoming = named.filter(change => change.offset > index).map(change => ({...change,name:playbackChord(change.name)}));
-  $('stagePrevious').textContent = playbackChord(named[currentPosition - 1]?.name) || '—';
   $('stageCurrent').textContent = current?.name || '—';
   $('stageNext').textContent = upcoming[0]?.name || '—';
-  $('stageLater').textContent = upcoming[1]?.name || '—';
   const remaining = upcoming[0] ? Math.max(0, upcoming[0].time - time) : 0;
   const duration = upcoming[0] ? Math.max(.001, upcoming[0].time - (current?.time || 0)) : 1;
   $('stageCountdown').value = upcoming[0] ? 1 - Math.min(1, remaining / duration) : 0;
@@ -813,15 +899,32 @@ function showFullscreenChords(time, changes, index) {
   const matched = $('playingChord').classList.contains('matched-chord');
   $('stageCurrentCard').classList.toggle('matched', matched);
   $('stageMatch').textContent = matched ? '✓ Matched' : '';
-  if (stageDiagramName !== (current?.name || '')) {
-    stageDiagramName = current?.name || '';
-    $('stageDiagram').replaceChildren();
-    const shapes = window.GuitarChords?.shapes(stageDiagramName) || [];
-    let preferred;
-    try { preferred = JSON.parse(localStorage.getItem('guitar-chords-' + song.id) || '{}').preferred?.[stageDiagramName]; } catch {}
-    const shape = shapes.find(option => option.frets.join(',') === preferred) || shapes[0];
-    if (shape) $('stageDiagram').append(GuitarChordDiagram(shape, stageDiagramName));
+  // Follow the bar grid, not slightly early/late chord boundaries: otherwise
+  // a single musical bar can reset once on the beat and again on the chord.
+  const sweepBar=SongRhythmPoints.barAt(song?.rhythm,time),sweepStart=sweepBar?.start??current?.time??0,sweepEnd=Math.min(song.duration,sweepBar?.end??upcoming[0]?.time??song.duration);
+  const neck=window.ChordFocusNeck?.render($('stageDiagram'),{current:current?.name,next:upcoming[0]?.name,time,sweepStart,sweepEnd,playing:!(takePlayback??audio).paused,player:takePlayback??audio,songId:(alternatePdf||song).id,matched});
+  $('stageShapeCaption').textContent=neck&&!neck.available?(current?.name?'No verified guitar shape available for '+current.name:''):neck?.capo?'Capo '+neck.capo+' · frets relative to capo':'';
+  if(focused){
+    const auto=window.AutoPdfFollow?.state();
+    window.ChordFocusLyrics?.show(time,song,{pdf:alternatePdf||song,analysis:activeChordAnalysis(),position:window.AutoPdfFollow?.positionAt?.(time),autoActive:auto?.enabled&&!auto?.suspended,point:focusLyricPoint(time)});
   }
+
+}
+function focusLyricPoint(time){
+  const pdf=alternatePdf||song,point=focusPdfPoint;
+  if(!pdf||!point)return null;
+  const cues=!alternatePdf&&following?song.cues:[];
+  let index=-1;for(let i=0;i<cues.length&&cues[i].time<=time;i++)index=i;
+  if(index<0)return {page,y:point.y};
+  const current=cues[index],next=cues[index+1],breaks=pdf.pageBreaks;
+  const at=cue=>{
+    if(!breaks)return {page:cue.page,y:Number.isFinite(cue.pageAnchor)?cue.pageAnchor:cue.position*Math.max(0,1-point.viewHeight)};
+    const i=Math.max(0,Math.min(breaks.length-2,cue.page-1)),span=breaks[i+1]-breaks[i];
+    return {page:1,y:breaks[i]+(Number.isFinite(cue.pageAnchor)?cue.pageAnchor*span:cue.position*Math.max(0,span-point.viewHeight))};
+  };
+  const from=at(current),to=next?at(next):null;
+  if(to?.page===from.page&&next.time>current.time)from.y+=(to.y-from.y)*Math.max(0,Math.min(1,(time-current.time)/(next.time-current.time)));
+  return from;
 }
 function syncStageTransport(time) {
   const player = takePlayback ?? audio;
@@ -1010,13 +1113,15 @@ $('stageSeek').oninput = () => {
 };
 
 function tick() {
-  if (!song?.hasAudio || switchingTrack) return;
+  // The riff owns the shared audio while its player is open. Keep the song view still.
+  if (riffOwnsPlayback() || !song?.hasAudio || switchingTrack) return;
   const time = audio.currentTime;
   if (!takingSongRecording && !$('timelineEditorDialog').open && looping && loopA !== null && loopB !== null && !audio.paused && time >= loopB) {
     audio.currentTime = loopA; activeCue = null;
   }
   const player = takePlayback ?? audio;
   const now = player.currentTime;
+  syncPdfScrollLock();
   showPlayingChord(now);
   $('seek').max = Number.isFinite(player.duration) ? player.duration : song.duration;
   if (document.activeElement !== $('seek')) $('seek').value = now;
@@ -1168,22 +1273,27 @@ $('backingFile').onchange = () => operation(async () => {
   } finally { $('backingFile').value = ''; }
 });
 $('simpleVersion').onchange = () => {
-  if (!song || !pairedPdf || busy) return;
+  if (!song || busy) return;
+  const selected=availablePdfVersions().find(item=>item.key===$('simpleVersion').value);if(!selected)return;
+  try{localStorage.setItem(pdfVersionPreferenceKey(),selected.key);}catch{}
+  changePdfVersion(selected);
+};
+function changePdfVersion(selected){
   const previousAnalysis = activeChordAnalysis();
   const point = pagePoint();
   pendingPageX = point.x;
-  alternatePdf = $('simpleVersion').checked === isSimplePdf(song) ? null : pairedPdf;
+  usePdfVersion(selected);
   const pdf = alternatePdf || song;
   pageReady = false;
   activeCue = null;
-  window.GuitarChordViewer?.reset(song.id);
+  window.GuitarChordViewer?.reset((alternatePdf||song).id);
   if (activeChordAnalysis() !== previousAnalysis) window.SongChordMatch?.stop();
   stageDiagramName = '';
   showPlayingChord(audio.currentTime);
-  status(isSimplePdf(pdf) ? 'Simple version' : 'Standard version');
+  status(selected.label+' PDF version');
   if (following && !switchingTrack) tick();
   else renderPage(page, 0, point.y);
-};
+}
 $('previous').onclick = () => { if (!takingSongRecording) setFollow(false); renderPage(page - 1); };
 $('next').onclick = () => { if (!takingSongRecording) setFollow(false); renderPage(page + 1); };
 function changeZoom(delta) {
@@ -1197,10 +1307,17 @@ function changeZoom(delta) {
   update();
 }
 $('zoomIn').onclick = () => changeZoom(0.25); $('zoomOut').onclick = () => changeZoom(-0.25);
-for (const event of ['pointerdown', 'wheel', 'keydown']) $('pdfViewport').addEventListener(event, input => {
-  if (input.type === 'pointerdown' && input.target.closest('.chordtarget')) return;
-  if (following && !takingSongRecording) { setFollow(false); status('Manual PDF navigation. Tap Follow on to resume cues.'); }
-}, { passive: true });
+function pdfScrollLocked(){return !(takePlayback??audio).paused&&!isRecordingFollow()&&!riffOwnsPlayback();}
+function syncPdfScrollLock(){document.body.classList.toggle('pdf-playing',pdfScrollLocked());}
+for(const type of ['pointerdown','pointermove','wheel','touchmove','keydown'])$('pdfViewport').addEventListener(type,input=>{
+  if(input.type==='keydown'&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' '].includes(input.key))return;
+  if(pdfScrollLocked()){
+    if(input.type==='pointerdown'&&input.target.closest('.chordtarget'))return;
+    input.preventDefault();input.stopImmediatePropagation();return;
+  }
+  if(!['pointerdown','wheel','keydown'].includes(input.type)||input.type==='pointerdown'&&input.target.closest('.chordtarget'))return;
+  if(following&&!takingSongRecording)setFollow(false);
+},{capture:true,passive:false});
 $('follow').onclick = () => {
   const autoMode=window.AutoPdfFollow?.state();
   if(autoMode?.enabled){if(autoMode.suspended)window.AutoPdfFollow.resume();else window.AutoPdfFollow.pause();return;}
@@ -1218,23 +1335,23 @@ $('saveCue').onclick = () => operation(async () => {
     ? $('cueName').value.trim() || `Section ${song.cues.length + 1}` : $('cuePart').value;
   const next = [...song.cues.filter(cue => Math.abs(cue.time - pendingCue.time) >= 0.25), pendingCue];
   await saveSettings({ cues: next }); activeCue = null; pendingCue = null;
-  closeDialog('markDialog'); renderCues(); status('Cue saved. Follow turns on when playback starts.');
+  closeDialog('markDialog'); renderCues(); status('Cue saved. Play resumes PDF scrolling.');
 });
 let noteImageIndex=0,noteImageZoom=1,notesExpectedUpdated=null,notesOriginal=null;
 function notesEditing(enabled){for(const id of ['titleInput','notesInput']){const field=$(id);field.readOnly=!enabled;field.inputMode=enabled?'text':'none';field.tabIndex=enabled?0:-1;} $('saveNotes').hidden=enabled===false;$('editNotes').hidden=enabled;}
 function notesDirty(){return notesOriginal&&($('titleInput').value!==notesOriginal.title||$('notesInput').value!==notesOriginal.notes);}
-function requestNotesClose(){if(busy)return;if(notesDirty())openDialog('notesUnsavedDialog');else{notesEditing(false);dismissDialog('notesDialog');}}
+async function requestNotesClose(){if(busy)return;if(window.SongRiffs&&!await window.SongRiffs.flushSegment())return;window.SongRiffs?.stopSettingsAudio();if(window.SongRiffs?.dirty()){openDialog('riffUnsavedDialog');return;}if(notesDirty())openDialog('notesUnsavedDialog');else{notesEditing(false);dismissDialog('notesDialog');}}
 $('editNotes').onclick=()=>{notesEditing(true);$('notesInput').focus();};
 $('closeNotes').onclick=requestNotesClose;
 $('keepEditingNotes').onclick=()=>closeDialog('notesUnsavedDialog');
 $('discardNotes').onclick=()=>{closeDialog('notesUnsavedDialog');notesEditing(false);dismissDialog('notesDialog');};
-function showNotesTab(tab){
- for(const name of ['Notes','Images']){$('notesTab'+name).setAttribute('aria-selected',String(name===tab));$('notesPanel'+name).hidden=name!==tab;}
- if(tab==='Images')requestAnimationFrame(()=>layoutNoteImage());
+function showNotesTab(tab){if(tab!=='Riffs')window.SongRiffs?.stopSettingsAudio();
+ for(const name of ['Notes','Images','Riffs']){$('notesTab'+name).setAttribute('aria-selected',String(name===tab));$('notesPanel'+name).hidden=name!==tab;}
+ if(tab==='Images')requestAnimationFrame(()=>layoutNoteImage());if(tab==='Riffs')void window.SongRiffs?.open();
 }
 function renderNoteImage(){
  const images=[...(song?.images||[])].sort((a,b)=>(a.name||'').localeCompare(b.name||'',undefined,{numeric:true,sensitivity:'base'}));noteImageIndex=Math.max(0,Math.min(noteImageIndex,images.length-1));const image=images[noteImageIndex];
- noteImageZoom=1;$('noteImageViewport').scrollTo(0,0);$('noteImageCanvas').hidden=!image;
+ noteImagePointers.clear();noteImageGesture=null;noteImageZoom=1;$('noteImageViewport').scrollTo(0,0);$('noteImageCanvas').hidden=!image;
  $('songNoteImage').hidden=!image;$('songNoteImageEmpty').hidden=Boolean(image);
  if(image){$('songNoteImage').src=api+'/'+song.id+'/images/'+image.id;$('songNoteImage').alt=image.name||'Song reference image';}else $('songNoteImage').removeAttribute('src');
  $('noteImageCount').textContent=image?(noteImageIndex+1)+' / '+images.length+' · '+image.name:'No images';
@@ -1254,10 +1371,35 @@ function zoomNoteImage(amount){
  const view=$('noteImageViewport'),canvas=$('noteImageCanvas');const x=(view.scrollLeft+view.clientWidth/2)/Math.max(1,canvas.clientWidth),y=(view.scrollTop+view.clientHeight/2)/Math.max(1,canvas.clientHeight);
  noteImageZoom=amount===null?1:Math.max(1,Math.min(3,noteImageZoom+amount));layoutNoteImage();view.scrollLeft=x*canvas.clientWidth-view.clientWidth/2;view.scrollTop=y*canvas.clientHeight-view.clientHeight/2;
 }
+// Capture image gestures locally so pinch zooms the image rather than the whole app.
+const noteImagePointers=new Map();let noteImageGesture=null;
+function imageGesture(){const points=[...noteImagePointers.values()];if(!points.length)return null;const a=points[0],b=points[1]||a;return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:points.length>1?Math.hypot(a.x-b.x,a.y-b.y):0,count:points.length};}
+const noteImageViewport=$('noteImageViewport');
+noteImageViewport.addEventListener('pointerdown',event=>{
+ if($('songNoteImage').hidden||event.pointerType==='mouse'&&event.button!==0)return;
+ event.preventDefault();noteImagePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});noteImageGesture=imageGesture();noteImageViewport.setPointerCapture(event.pointerId);
+});
+noteImageViewport.addEventListener('pointermove',event=>{
+ if(!noteImagePointers.has(event.pointerId))return;event.preventDefault();
+ noteImagePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});const next=imageGesture(),previous=noteImageGesture;noteImageGesture=next;if(!previous||previous.count!==next.count)return;
+ const view=noteImageViewport,canvas=$('noteImageCanvas'),rect=view.getBoundingClientRect();
+ if(next.count>1&&previous.distance>0){
+  const x=(view.scrollLeft+previous.x-rect.left)/Math.max(1,canvas.clientWidth),y=(view.scrollTop+previous.y-rect.top)/Math.max(1,canvas.clientHeight);
+  noteImageZoom=Math.max(1,Math.min(3,noteImageZoom*next.distance/previous.distance));layoutNoteImage();
+  view.scrollLeft=x*canvas.clientWidth-(next.x-rect.left);view.scrollTop=y*canvas.clientHeight-(next.y-rect.top);
+ }else{view.scrollLeft-=next.x-previous.x;view.scrollTop-=next.y-previous.y;}
+});
+noteImageViewport.addEventListener('wheel',event=>{
+ if(!event.ctrlKey||$('songNoteImage').hidden)return;event.preventDefault();
+ const view=noteImageViewport,canvas=$('noteImageCanvas'),rect=view.getBoundingClientRect(),px=event.clientX-rect.left,py=event.clientY-rect.top;
+ const x=(view.scrollLeft+px)/Math.max(1,canvas.clientWidth),y=(view.scrollTop+py)/Math.max(1,canvas.clientHeight);
+ noteImageZoom=Math.max(1,Math.min(3,noteImageZoom*Math.exp(-event.deltaY*.005)));layoutNoteImage();view.scrollLeft=x*canvas.clientWidth-px;view.scrollTop=y*canvas.clientHeight-py;
+},{passive:false});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])noteImageViewport.addEventListener(type,event=>{noteImagePointers.delete(event.pointerId);noteImageGesture=imageGesture();});
 $('songNoteImage').onload=()=>layoutNoteImage();
 $('noteImageZoomOut').onclick=()=>zoomNoteImage(-.25);$('noteImageZoomIn').onclick=()=>zoomNoteImage(.25);$('noteImageFit').onclick=()=>{zoomNoteImage(null);$('noteImageViewport').scrollTo(0,0);};
 window.addEventListener('resize',()=>{if($('notesDialog').open)layoutNoteImage();});
-for(const name of ['Notes','Images'])$('notesTab'+name).onclick=()=>showNotesTab(name);
+for(const name of ['Notes','Images','Riffs'])$('notesTab'+name).onclick=()=>showNotesTab(name);
 $('noteImagePrev').onclick=()=>{noteImageIndex--;renderNoteImage();};$('noteImageNext').onclick=()=>{noteImageIndex++;renderNoteImage();};
 $('notesButton').onclick = () => operation(async () => {
   const selectedId=song.id;const latest=(await request()).find(item=>item.id===selectedId);
@@ -1290,10 +1432,10 @@ $('songStart').onclick = () => {
   startSongPlayback().catch(message);
 };
 $('seek').oninput = () => seekSong(Number($('seek').value));
-$('speed').onchange = () => {
-  audio.playbackRate = Number($('speed').value);
-  $('speedLabel').textContent = $('speed').value + '×';
-};
+function syncPlaybackSpeeds(){const rate=audio.playbackRate;for(const id of ['speed','stageSpeed','readerSpeed','playerSpeed'])$(id).value=String(rate);$('speedLabel').textContent=rate+'×';}
+$('speed').onchange=()=>{const rate=Number($('speed').value);if(!Number.isFinite(rate)||rate<=0)return;audio.preservesPitch=true;audio.playbackRate=rate;if(takePlayback&&!takingSongRecording){takePlayback.preservesPitch=true;takePlayback.playbackRate=rate;}syncPlaybackSpeeds();};
+for(const id of ['stageSpeed','readerSpeed','playerSpeed']){const select=$(id);for(const option of $('speed').options)select.add(new Option(option.textContent,option.value));select.onchange=()=>{$('speed').value=select.value;$('speed').dispatchEvent(new Event('change'));};}
+audio.addEventListener('ratechange',syncPlaybackSpeeds);syncPlaybackSpeeds();
 $('setA').onclick = () => {
   loopA = audio.currentTime;
   if (loopB !== null && loopB <= loopA + 0.5) { loopB = null; looping = false; }
@@ -1522,37 +1664,64 @@ for (let shift = -12; shift <= 12; shift++) {
   const label = shift === 0 ? '0 · Same key' : shift > 0 ? '+' + shift : String(shift);
   $('chordAnalysisShift').add(new Option(label, shift));
 }
-$('analyzeChordsButton').onclick = () => {
-  audio.pause();
-  closeDialog('toolsDialog');
-  $('chordAnalysisShift').value = activeChordAnalysis()?.shift ?? 0;
-  $('chordAnalysisStatus').textContent = activeChordAnalysis()
-    ? 'A chord estimate is saved. Analyze again to change the pitch shift.'
-    : 'Ready. Analysis may take a minute on the Pi.';
-  openDialog('analyzeChordsDialog');
+var analysisDraftContext=null;
+async function refreshAnalysisContext() {
+  const owner=song,{id,variant}=analysisTarget();
+  try{
+    const context=await request(`/${id}/analysis-context?variant=${encodeURIComponent(variant)}`,{cache:'no-store'});
+    if(song!==owner)return;
+    analysisDraftContext={id,variant,...context};
+    $('lyricHintCount').textContent=context.lyricHintCount?`(${context.lyricHintCount} words${context.lyricSectionStarts?` · ${context.lyricSectionStarts} section starts`:context.lyricSectionStarts===0?' · no section starts':''})`:'(none saved)';
+    $('chordAnalysisLyrics').disabled=!context.lyricHintCount||$('chordAnalysisMode').value!=='pdf';
+    $('restoreChordAnalysis').disabled=!context.canRestore;
+  }catch(error){if(song===owner)$('chordAnalysisStatus').textContent=error.message;}
+}
+async function acceptChordDraft(owner,target,result,previous) {
+  if(song!==owner)return false;
+  window.SongChordMatch?.stop();
+  if(target.variant==='simple')song.simpleChordAnalysis=result;else target.pdf.chordAnalysis=result;
+  try{
+    const metadata=(await request('',{cache:'no-store'})).find(item=>item.id===target.id);
+    if(metadata&&song===owner){song.extractionRules=metadata.extractionRules||{};song.simpleExtractionRules=metadata.simpleExtractionRules||{};song.updated=metadata.updated;}
+  }catch{}
+  songs=songs.map(item=>item.id===target.id?{...item,chordAnalysis:target.variant?item.chordAnalysis:result,simpleChordAnalysis:target.variant?result:item.simpleChordAnalysis}:item);
+  if(previous)window.AutoPdfFollow?.timelineChanged(previous,result);
+  showPlayingChord(audio.currentTime);await refreshAnalysisContext();return true;
+}
+$('analyzeChordsButton').onclick=()=>{
+  audio.pause();closeDialog('toolsDialog');
+  $('chordAnalysisShift').value=activeChordAnalysis()?.shift??0;
+  $('chordAnalysisStatus').textContent='Follow PDF order uses the printed progression to guide the audio. The previous result can be restored.';
+  openDialog('analyzeChordsDialog');void refreshAnalysisContext();
 };
-$('runChordAnalysis').onclick = () => operation(async () => {
-  if(activeChordAnalysis()?.corrected && !confirm('Analyzing again replaces your saved chord corrections. Continue?')) return;
-  const owner = song;
-  const {id, variant, pdf} = analysisTarget();
-  $('chordAnalysisStatus').textContent = 'Analyzing the original MP3 using the displayed PDF…';
-  try {
-    const result = await request(`/${id}/analyze-chords`, {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({shift: Number($('chordAnalysisShift').value), variant})
-    });
-    window.SongChordMatch?.stop();
-    if (song !== owner) return;
-    if (variant === 'simple') song.simpleChordAnalysis = result;
-    else pdf.chordAnalysis = result;
-    songs = songs.map(item => item.id === id ? {...item, chordAnalysis: variant ? item.chordAnalysis : result, simpleChordAnalysis: variant ? result : item.simpleChordAnalysis} : item);
-    showPlayingChord(audio.currentTime);
-    const matches = result.changes.filter(change => change.name);
-    const detected = [...new Set(matches.map(change => change.name))];
-    $('chordAnalysisStatus').textContent = matches.length
-      ? `Saved ${matches.length} estimated chord sections. Detected: ${detected.join(', ')}.`
-      : 'No clear chord matches. Check the pitch shift and try again.';
-  } catch (error) { $('chordAnalysisStatus').textContent = error.message; }
+$('chordAnalysisMode').onchange=()=>void refreshAnalysisContext();
+$('loadLyricHints').onclick=()=>$('lyricHintFile').click();
+$('lyricHintFile').onchange=()=>operation(async()=>{
+  const file=$('lyricHintFile').files[0];$('lyricHintFile').value='';if(!file)return;
+  const owner=song,{id}=analysisTarget();
+  try{
+    if(file.size>2*1024*1024)throw Error('Use a lyric hint file smaller than 2 MB.');
+    const result=await request(`/${id}/lyric-hints`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(JSON.parse(await file.text()))});
+    if(song!==owner)return;await refreshAnalysisContext();$('chordAnalysisStatus').textContent=result.message;
+  }catch(error){if(song===owner)$('chordAnalysisStatus').textContent=error.message;}
+});
+$('restoreChordAnalysis').onclick=()=>operation(async()=>{
+  const owner=song,target=analysisTarget(),previous=activeChordAnalysis();
+  try{
+    const result=await request(`/${target.id}/restore-chord-analysis`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({variant:target.variant,previous})});
+    if(await acceptChordDraft(owner,target,result,previous))$('chordAnalysisStatus').textContent='Previous chord analysis restored. Follow cues are kept.';
+  }catch(error){if(song===owner)$('chordAnalysisStatus').textContent=error.message;}
+});
+$('runChordAnalysis').onclick=()=>operation(async()=>{
+  if(activeChordAnalysis()?.corrected&&!confirm('Create a new estimate? Your current corrections will be kept as the previous analysis, which you can restore.'))return;
+  const owner=song,target=analysisTarget(),previous=activeChordAnalysis();
+  $('chordAnalysisStatus').textContent='Analyzing the recording and printed progression…';
+  try{
+    const result=await request(`/${target.id}/analyze-chords`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shift:Number($('chordAnalysisShift').value),variant:target.variant,pdfGuided:$('chordAnalysisMode').value==='pdf',pdfStart:window.AutoPdfFollow?.markedPdfStart?.()??null,useLyrics:$('chordAnalysisLyrics').checked&&!$('chordAnalysisLyrics').disabled})});
+    if(!await acceptChordDraft(owner,target,result,previous))return;
+    const count=result.changes.filter(c=>c.name).length;
+    $('chordAnalysisStatus').textContent=`Saved ${count} estimated chord sections. Review with Sync PDF or Edit chord timeline. Restore previous analysis is available.`;
+  }catch(error){if(song===owner)$('chordAnalysisStatus').textContent=error.message;}
 });
 const toolTabs = [...$('toolsDialog').querySelectorAll('[role="tab"]')];
 let currentToolTab = toolTabs[0];
@@ -1599,12 +1768,16 @@ function syncReaderControls() {
   $('cleanSongLayout').checked=cleanSongLayout;
   document.body.classList.toggle('reader', readerMode);
   document.body.classList.toggle('reader-controls-collapsed', readerMode && !readerControlsOpen);
-  $('readerPageControls').hidden = readerMode && !readerControlsOpen;
-  $('readerControls').hidden = (readerMode || cleanSongLayout) && !readerControlsOpen;
+  $('readerTopBar').hidden = !readerControlsOpen && !isRecordingFollow();
+  $('readerControls').hidden = !readerControlsOpen;
+  $('readerExtraControls').hidden = !readerControlsOpen && !isRecordingFollow();
+  $('rhythmButtons').hidden = !readerControlsOpen;
   const toggle = $('readerControlsToggle');
-  toggle.hidden = $('readerBottom').hidden = !(readerMode || cleanSongLayout);
+  toggle.hidden = false;
+  $('readerBottom').hidden = !(readerMode || cleanSongLayout);
   toggle.setAttribute('aria-expanded', String(readerControlsOpen));
-  toggle.textContent = readerControlsOpen ? '▾ Hide controls' : '▴ Controls';
+  toggle.title=readerControlsOpen ? 'Hide controls' : 'Show controls';
+  toggle.classList.toggle('active',readerControlsOpen);
   toggle.setAttribute('aria-label', readerControlsOpen ? 'Hide controls' : 'Show controls');
   showPlayingChord((takePlayback ?? audio).currentTime);
 }
@@ -1627,11 +1800,13 @@ $('readerControlsToggle').onclick = () => {
 $('cleanSongLayout').onchange = () => {cleanSongLayout=$('cleanSongLayout').checked;readerMode=false;chordFocus=false;focusPdfPoint=null;$('chordFocusToggle').textContent='Chord Focus';$('chordFocusToggle').setAttribute('aria-pressed','false');readerControlsOpen=false;try{localStorage.setItem('guitar-clean-song-layout',String(cleanSongLayout));localStorage.setItem('guitar-reading-view','split');}catch{}syncReaderControls();update();};
 syncReaderControls();
 audio.addEventListener('play', () => {
+  if (primingSongAudio || riffOwnsPlayback()) return;
   if (isRecordingFollow()) { update(); return; }
   if (!switchingTrack) {
     pendingPageX = songStartEdge();
     scrollPdfHorizontally(pendingPageX);
   }
+  window.AutoPdfFollow?.resume();
   setFollow(Boolean(song?.cues.length));
   tick();
 });

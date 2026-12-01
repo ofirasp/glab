@@ -22,12 +22,12 @@ with tempfile.TemporaryDirectory(prefix='glab-slash-timeline-') as temporary:
    for i in range(100):
     try:call();break
     except urllib.error.URLError:time.sleep(.1)
-   previous=call()[0]['chordAnalysis'];draft={'shift':0,'changes':[{'time':0,'name':'Fmaj7/G'},{'time':4,'name':'C/G'}]}
+   previous=call()[0]['chordAnalysis'];draft={'shift':0,'changes':[{'time':0,'name':'Bm11'},{'time':4,'name':'C/G'}]}
    result=call('/'+sid+'/chord-timeline',{'audioVersion':'original.mp3','previous':previous,'analysis':draft})
    latest=call()[0];assert latest['chordAnalysis']==result and result['changes']==draft['changes'];assert latest['notes']=='Keep notes' and latest['cues'][0]['label']=='Keep Follow';assert (folder/'original.pdf').read_bytes()==b'%PDF-fixture'
    call('/'+sid+'/chord-timeline',{'audioVersion':'original.mp3','previous':result,'analysis':{'shift':0,'changes':[{'time':0,'name':'Funknown/G'}]}},expected=400)
    assert call()[0]['chordAnalysis']==result
-   print('PASS actual API saves Fmaj7/G and C/G exactly, preserves PDF/notes/cues, and rejects unsupported qualities without changing saved data.')
+   print('PASS actual API saves Bm11 and C/G exactly, preserves PDF/notes/cues, and rejects unsupported qualities without changing saved data.')
   finally:
    process.terminate()
    try:process.wait(timeout=5)

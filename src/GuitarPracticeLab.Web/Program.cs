@@ -61,7 +61,11 @@ app.MapPost("/api/analyze-wav", async (HttpRequest request) =>
 });
 
 
+AudioOutputs.MapEndpoints(app);
+AppUpdateStatus.MapEndpoints(app);
 SongLibrary.MapEndpoints(app);
+SongLibrary.MapPdfUploadEndpoints(app);
+SongLibrary.MapTitleEndpoints(app);
 ChordPractice.MapEndpoints(app);
 GuitarLoops.MapEndpoints(app);
 Lessons.MapEndpoints(app);

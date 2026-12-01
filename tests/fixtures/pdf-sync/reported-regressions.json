@@ -1,0 +1,5887 @@
+[
+  {
+    "song": {
+      "title": "Bob Seger  The Silver Bullet Band - Night Moves - Chords",
+      "pdfVersion": "5794C1404CDD8D5244637270602DF41BA2F39CE45CB97537E72D23CDFDC71088",
+      "duration": 325.872,
+      "cues": [
+        {
+          "time": 0,
+          "page": 1,
+          "position": 0,
+          "zoom": 1.5,
+          "pageAnchor": 0,
+          "label": "Follow 1"
+        },
+        {
+          "time": 12.378019,
+          "page": 1,
+          "position": 0.061068702290076333,
+          "zoom": 1.5,
+          "pageAnchor": 0.046357615894039736,
+          "label": "Follow 2"
+        },
+        {
+          "time": 13.890452,
+          "page": 1,
+          "position": 0.09269356597600872,
+          "zoom": 1.5,
+          "pageAnchor": 0.07036423841059603,
+          "label": "Follow 3"
+        },
+        {
+          "time": 17.799648,
+          "page": 1,
+          "position": 0.1341330425299891,
+          "zoom": 1.5,
+          "pageAnchor": 0.10182119205298014,
+          "label": "Follow 4"
+        },
+        {
+          "time": 29.990775,
+          "page": 1,
+          "position": 0.29334787350054525,
+          "zoom": 1.5,
+          "pageAnchor": 0.222682119205298,
+          "label": "Follow 5"
+        },
+        {
+          "time": 31.401294,
+          "page": 1,
+          "position": 0.33478735005452565,
+          "zoom": 1.5,
+          "pageAnchor": 0.2541390728476821,
+          "label": "Follow 6"
+        },
+        {
+          "time": 33.307465,
+          "page": 1,
+          "position": 0.366412213740458,
+          "zoom": 1.5,
+          "pageAnchor": 0.2781456953642384,
+          "label": "Follow 7"
+        },
+        {
+          "time": 34.700872,
+          "page": 1,
+          "position": 0.3925845147219193,
+          "zoom": 1.5,
+          "pageAnchor": 0.2980132450331126,
+          "label": "Follow 8"
+        },
+        {
+          "time": 49.694881,
+          "page": 1,
+          "position": 0.5834242093784079,
+          "zoom": 1.5,
+          "pageAnchor": 0.44288079470198677,
+          "label": "Follow 9"
+        },
+        {
+          "time": 59.381203,
+          "page": 1,
+          "position": 0.7742639040348964,
+          "zoom": 1.5,
+          "pageAnchor": 0.5877483443708609,
+          "label": "Follow 10"
+        },
+        {
+          "time": 67.37036,
+          "page": 1,
+          "position": 0.9291166848418757,
+          "zoom": 1.5,
+          "pageAnchor": 0.7052980132450332,
+          "label": "Follow 11"
+        },
+        {
+          "time": 76.678205,
+          "page": 1,
+          "position": 1,
+          "zoom": 1.5,
+          "pageAnchor": 0.7591059602649006,
+          "label": "Follow 12"
+        },
+        {
+          "time": 92.85927,
+          "page": 2,
+          "position": 0,
+          "zoom": 1.5,
+          "pageAnchor": 0,
+          "label": "Follow 13"
+        },
+        {
+          "time": 100.900193,
+          "page": 2,
+          "position": 0.17993456924754633,
+          "zoom": 1.5,
+          "pageAnchor": 0.13658940397350994,
+          "label": "Follow 14"
+        },
+        {
+          "time": 115.302883,
+          "page": 2,
+          "position": 0.2835332606324973,
+          "zoom": 1.5,
+          "pageAnchor": 0.2152317880794702,
+          "label": "Follow 15"
+        },
+        {
+          "time": 117.274765,
+          "page": 2,
+          "position": 0.3544165757906216,
+          "zoom": 1.5,
+          "pageAnchor": 0.26903973509933776,
+          "label": "Follow 16"
+        },
+        {
+          "time": 118.559161,
+          "page": 2,
+          "position": 0.3914940021810251,
+          "zoom": 1.5,
+          "pageAnchor": 0.29718543046357615,
+          "label": "Follow 17"
+        },
+        {
+          "time": 131.605998,
+          "page": 2,
+          "position": 0.6346782988004362,
+          "zoom": 1.5,
+          "pageAnchor": 0.4817880794701987,
+          "label": "Follow 18"
+        },
+        {
+          "time": 146.613702,
+          "page": 2,
+          "position": 0.8004362050163577,
+          "zoom": 1.5,
+          "pageAnchor": 0.6076158940397351,
+          "label": "Follow 19"
+        },
+        {
+          "time": 161.194249,
+          "page": 2,
+          "position": 0.8778625954198473,
+          "zoom": 1.5,
+          "pageAnchor": 0.6663907284768212,
+          "label": "Follow 20"
+        },
+        {
+          "time": 173.180388,
+          "page": 2,
+          "position": 1,
+          "zoom": 1.5,
+          "pageAnchor": 0.7591059602649006,
+          "label": "Follow 21"
+        },
+        {
+          "time": 189.343487,
+          "page": 3,
+          "position": 0,
+          "zoom": 1.5,
+          "pageAnchor": 0,
+          "label": "Follow 22"
+        },
+        {
+          "time": 194.901807,
+          "page": 3,
+          "position": 0.07197382769901854,
+          "zoom": 1.5,
+          "pageAnchor": 0.054635761589403975,
+          "label": "Follow 23"
+        },
+        {
+          "time": 220.192897,
+          "page": 3,
+          "position": 0.31406761177753545,
+          "zoom": 1.5,
+          "pageAnchor": 0.23841059602649006,
+          "label": "Follow 24"
+        },
+        {
+          "time": 245.188669,
+          "page": 3,
+          "position": 0.3653217011995638,
+          "zoom": 1.5,
+          "pageAnchor": 0.277317880794702,
+          "label": "Follow 25"
+        },
+        {
+          "time": 247.113684,
+          "page": 3,
+          "position": 0.48964013086150493,
+          "zoom": 1.5,
+          "pageAnchor": 0.3716887417218543,
+          "label": "Follow 26"
+        },
+        {
+          "time": 248.569708,
+          "page": 3,
+          "position": 0.5463467829880043,
+          "zoom": 1.5,
+          "pageAnchor": 0.4147350993377483,
+          "label": "Follow 27"
+        },
+        {
+          "time": 267.794881,
+          "page": 3,
+          "position": 0.6553980370774264,
+          "zoom": 1.5,
+          "pageAnchor": 0.49751655629139074,
+          "label": "Follow 28"
+        },
+        {
+          "time": 271.411107,
+          "page": 3,
+          "position": 0.8298800436205016,
+          "zoom": 1.5,
+          "pageAnchor": 0.6299668874172185,
+          "label": "Follow 29"
+        },
+        {
+          "time": 274.80583,
+          "page": 3,
+          "position": 0.8658669574700109,
+          "zoom": 1.5,
+          "pageAnchor": 0.6572847682119205,
+          "label": "Follow 30"
+        },
+        {
+          "time": 276.215234,
+          "page": 3,
+          "position": 0.9378407851690295,
+          "zoom": 1.5,
+          "pageAnchor": 0.7119205298013245,
+          "label": "Follow 31"
+        },
+        {
+          "time": 277.06221,
+          "page": 3,
+          "position": 0.9738276990185387,
+          "zoom": 1.5,
+          "pageAnchor": 0.7392384105960265,
+          "label": "Follow 32"
+        }
+      ],
+      "rhythm": {
+        "bpm": 118.8,
+        "meter": "4/4",
+        "firstDownbeat": 125.759741,
+        "confirmed": true,
+        "points": []
+      },
+      "id": "11111111-1111-1111-1111-111111111111",
+      "pages": 1,
+      "hasAudio": true,
+      "hasBacking": false,
+      "audioVersion": "audio",
+      "updated": "v1",
+      "notes": "",
+      "images": [],
+      "riffs": [],
+      "pageBreaks": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ]
+    },
+    "before": {
+      "shift": 1,
+      "changes": [
+        {
+          "time": 0,
+          "name": "G#",
+          "pdfChordIndex": 0
+        },
+        {
+          "time": 1.024,
+          "name": "F#",
+          "pdfChordIndex": 1
+        },
+        {
+          "time": 2.304,
+          "name": "C#",
+          "pdfChordIndex": 2
+        },
+        {
+          "time": 3.072,
+          "name": "F#",
+          "pdfChordIndex": 3
+        },
+        {
+          "time": 4.352,
+          "name": "G#",
+          "pdfChordIndex": 4
+        },
+        {
+          "time": 6.144,
+          "name": "F#",
+          "pdfChordIndex": 5
+        },
+        {
+          "time": 7.68,
+          "name": "C#",
+          "pdfChordIndex": 6
+        },
+        {
+          "time": 8.704,
+          "name": "F#",
+          "pdfChordIndex": 7
+        },
+        {
+          "time": 9.728,
+          "name": "G#",
+          "pdfChordIndex": 8
+        },
+        {
+          "time": 10.752,
+          "name": "F#",
+          "pdfChordIndex": 9
+        },
+        {
+          "time": 11.776,
+          "name": "C#",
+          "pdfChordIndex": 10
+        },
+        {
+          "time": 12.8,
+          "name": "F#",
+          "pdfChordIndex": 11
+        },
+        {
+          "time": 13.824,
+          "name": "G#",
+          "pdfChordIndex": 12
+        },
+        {
+          "time": 15.104,
+          "name": "F#",
+          "pdfChordIndex": 13
+        },
+        {
+          "time": 16.128,
+          "name": "C#",
+          "pdfChordIndex": 14
+        },
+        {
+          "time": 16.896,
+          "name": "F#",
+          "pdfChordIndex": 15
+        },
+        {
+          "time": 17.92,
+          "name": "G#",
+          "pdfChordIndex": 16
+        },
+        {
+          "time": 18.688,
+          "name": "F#",
+          "pdfChordIndex": 17
+        },
+        {
+          "time": 19.712,
+          "name": "C#",
+          "pdfChordIndex": 18
+        },
+        {
+          "time": 20.736,
+          "name": "F#",
+          "pdfChordIndex": 19
+        },
+        {
+          "time": 21.504,
+          "name": "G#",
+          "pdfChordIndex": 20
+        },
+        {
+          "time": 24.576,
+          "name": "F#",
+          "pdfChordIndex": 21
+        },
+        {
+          "time": 25.856,
+          "name": "C#",
+          "pdfChordIndex": 22
+        },
+        {
+          "time": 27.136,
+          "name": "F#",
+          "pdfChordIndex": 23
+        },
+        {
+          "time": 28.16,
+          "name": "G#",
+          "pdfChordIndex": 24
+        },
+        {
+          "time": 31.232,
+          "name": "F#",
+          "pdfChordIndex": 25
+        },
+        {
+          "time": 32,
+          "name": "C#",
+          "pdfChordIndex": 26
+        },
+        {
+          "time": 32.768,
+          "name": "D#",
+          "pdfChordIndex": 27
+        },
+        {
+          "time": 38.144,
+          "name": "Fm",
+          "pdfChordIndex": 28
+        },
+        {
+          "time": 40.96,
+          "name": "D#",
+          "pdfChordIndex": 29
+        },
+        {
+          "time": 52.224,
+          "name": "C#",
+          "pdfChordIndex": 30
+        },
+        {
+          "time": 53.504,
+          "name": "D#",
+          "pdfChordIndex": 31
+        },
+        {
+          "time": 67.072,
+          "name": "Fm",
+          "pdfChordIndex": 32
+        },
+        {
+          "time": 69.12,
+          "name": "D#",
+          "pdfChordIndex": 33
+        },
+        {
+          "time": 76.032,
+          "name": "C#",
+          "pdfChordIndex": 34
+        },
+        {
+          "time": 77.056,
+          "name": "D#",
+          "pdfChordIndex": 35
+        },
+        {
+          "time": 80.64,
+          "name": "Fm",
+          "pdfChordIndex": 36
+        },
+        {
+          "time": 85.248,
+          "name": "D#",
+          "pdfChordIndex": 37
+        },
+        {
+          "time": 88.064,
+          "name": "C#",
+          "pdfChordIndex": 38
+        },
+        {
+          "time": 89.344,
+          "name": "G#",
+          "pdfChordIndex": 39
+        },
+        {
+          "time": 92.928,
+          "name": "F#",
+          "pdfChordIndex": 40
+        },
+        {
+          "time": 93.952,
+          "name": "C#",
+          "pdfChordIndex": 41
+        },
+        {
+          "time": 95.488,
+          "name": "F#",
+          "pdfChordIndex": 42
+        },
+        {
+          "time": 96.512,
+          "name": "G#",
+          "pdfChordIndex": 43
+        },
+        {
+          "time": 101.376,
+          "name": "F#",
+          "pdfChordIndex": 44
+        },
+        {
+          "time": 102.4,
+          "name": "C#",
+          "pdfChordIndex": 45
+        },
+        {
+          "time": 103.936,
+          "name": "F#",
+          "pdfChordIndex": 46
+        },
+        {
+          "time": 105.216,
+          "name": "G#",
+          "pdfChordIndex": 47
+        },
+        {
+          "time": 109.056,
+          "name": "F#",
+          "pdfChordIndex": 48
+        },
+        {
+          "time": 110.336,
+          "name": "C#",
+          "pdfChordIndex": 49
+        },
+        {
+          "time": 111.872,
+          "name": "F#",
+          "pdfChordIndex": 50
+        },
+        {
+          "time": 112.896,
+          "name": "G#",
+          "pdfChordIndex": 51
+        },
+        {
+          "time": 116.48,
+          "name": "F#",
+          "pdfChordIndex": 52
+        },
+        {
+          "time": 117.504,
+          "name": "C#",
+          "pdfChordIndex": 53
+        },
+        {
+          "time": 118.528,
+          "name": "F#",
+          "pdfChordIndex": 54
+        },
+        {
+          "time": 119.296,
+          "name": "G#",
+          "pdfChordIndex": 55
+        },
+        {
+          "time": 120.832,
+          "name": "F#",
+          "pdfChordIndex": 56
+        },
+        {
+          "time": 121.856,
+          "name": "C#",
+          "pdfChordIndex": 57
+        },
+        {
+          "time": 122.88,
+          "name": "F#",
+          "pdfChordIndex": 58
+        },
+        {
+          "time": 123.648,
+          "name": "G#",
+          "pdfChordIndex": 59
+        },
+        {
+          "time": 125.44,
+          "name": "F#",
+          "pdfChordIndex": 60
+        },
+        {
+          "time": 126.464,
+          "name": "C#",
+          "pdfChordIndex": 61
+        },
+        {
+          "time": 127.488,
+          "name": "D#",
+          "pdfChordIndex": 62
+        },
+        {
+          "time": 133.12,
+          "name": "Fm",
+          "pdfChordIndex": 63
+        },
+        {
+          "time": 137.728,
+          "name": "D#",
+          "pdfChordIndex": 64
+        },
+        {
+          "time": 153.344,
+          "name": "C#",
+          "pdfChordIndex": 65
+        },
+        {
+          "time": 154.368,
+          "name": "D#",
+          "pdfChordIndex": 66
+        },
+        {
+          "time": 163.072,
+          "name": "Fm",
+          "pdfChordIndex": 67
+        },
+        {
+          "time": 169.984,
+          "name": "D#",
+          "pdfChordIndex": 68
+        },
+        {
+          "time": 173.312,
+          "name": "C#",
+          "pdfChordIndex": 69
+        },
+        {
+          "time": 174.336,
+          "name": "D#",
+          "pdfChordIndex": 70
+        },
+        {
+          "time": 185.344,
+          "name": "Fm",
+          "pdfChordIndex": 71
+        },
+        {
+          "time": 188.416,
+          "name": "D#",
+          "pdfChordIndex": 72
+        },
+        {
+          "time": 199.68,
+          "name": "C#",
+          "pdfChordIndex": 73
+        },
+        {
+          "time": 200.704,
+          "name": "G#",
+          "pdfChordIndex": 74
+        },
+        {
+          "time": 202.752,
+          "name": "F#",
+          "pdfChordIndex": 75
+        },
+        {
+          "time": 204.032,
+          "name": "C#",
+          "pdfChordIndex": 76
+        },
+        {
+          "time": 205.056,
+          "name": "F#",
+          "pdfChordIndex": 77
+        },
+        {
+          "time": 206.08,
+          "name": "G#",
+          "pdfChordIndex": 78
+        },
+        {
+          "time": 214.784,
+          "name": "F#",
+          "pdfChordIndex": 79
+        },
+        {
+          "time": 215.808,
+          "name": "C#",
+          "pdfChordIndex": 80
+        },
+        {
+          "time": 216.576,
+          "name": "D#",
+          "pdfChordIndex": 81
+        },
+        {
+          "time": 224.512,
+          "name": "Fm",
+          "pdfChordIndex": 82
+        },
+        {
+          "time": 225.536,
+          "name": "D#",
+          "pdfChordIndex": 83
+        },
+        {
+          "time": 241.408,
+          "name": "G#",
+          "pdfChordIndex": 84
+        },
+        {
+          "time": 242.432,
+          "name": "G#",
+          "pdfChordIndex": 85
+        },
+        {
+          "time": 243.456,
+          "name": "C#",
+          "pdfChordIndex": 86
+        },
+        {
+          "time": 243.968,
+          "name": "G#",
+          "pdfChordIndex": 87
+        },
+        {
+          "time": 245.248,
+          "name": "C#",
+          "pdfChordIndex": 88
+        },
+        {
+          "time": 246.016,
+          "name": "F#",
+          "pdfChordIndex": 89
+        },
+        {
+          "time": 246.784,
+          "name": "D#",
+          "pdfChordIndex": 90
+        },
+        {
+          "time": 249.856,
+          "name": "G#",
+          "pdfChordIndex": 91
+        },
+        {
+          "time": 253.184,
+          "name": "C#",
+          "pdfChordIndex": 92
+        },
+        {
+          "time": 254.72,
+          "name": "G#",
+          "pdfChordIndex": 93
+        },
+        {
+          "time": 256.512,
+          "name": "C#",
+          "pdfChordIndex": 94
+        },
+        {
+          "time": 258.048,
+          "name": "Fm",
+          "pdfChordIndex": 95
+        },
+        {
+          "time": 259.84,
+          "name": "C#",
+          "pdfChordIndex": 96
+        },
+        {
+          "time": 260.608,
+          "name": "Fm",
+          "pdfChordIndex": 97
+        },
+        {
+          "time": 261.888,
+          "name": "C#",
+          "pdfChordIndex": 98
+        },
+        {
+          "time": 263.168,
+          "name": "Fm",
+          "pdfChordIndex": 99
+        },
+        {
+          "time": 264.448,
+          "name": "C#",
+          "pdfChordIndex": 100
+        },
+        {
+          "time": 265.154,
+          "name": "C#",
+          "pdfChordIndex": 101
+        },
+        {
+          "time": 266.496,
+          "name": "G#",
+          "pdfChordIndex": 102
+        },
+        {
+          "time": 267.776,
+          "name": "G#",
+          "pdfChordIndex": 103
+        },
+        {
+          "time": 269.056,
+          "name": "F#",
+          "pdfChordIndex": 104
+        },
+        {
+          "time": 269.824,
+          "name": "C#",
+          "pdfChordIndex": 105
+        },
+        {
+          "time": 270.848,
+          "name": "F#",
+          "pdfChordIndex": 106
+        },
+        {
+          "time": 271.872,
+          "name": "G#",
+          "pdfChordIndex": 107
+        },
+        {
+          "time": 272.64,
+          "name": "F#",
+          "pdfChordIndex": 108
+        },
+        {
+          "time": 273.664,
+          "name": "C#",
+          "pdfChordIndex": 109
+        },
+        {
+          "time": 274.688,
+          "name": "F#",
+          "pdfChordIndex": 110
+        },
+        {
+          "time": 275.456,
+          "name": "G#",
+          "pdfChordIndex": 111
+        },
+        {
+          "time": 278.272,
+          "name": "F#",
+          "pdfChordIndex": 112
+        },
+        {
+          "time": 279.552,
+          "name": "C#",
+          "pdfChordIndex": 113
+        },
+        {
+          "time": 281.344,
+          "name": "F#",
+          "pdfChordIndex": 114
+        },
+        {
+          "time": 282.624,
+          "name": "G#",
+          "pdfChordIndex": 115
+        },
+        {
+          "time": 284.16,
+          "name": "F#",
+          "pdfChordIndex": 116
+        },
+        {
+          "time": 285.184,
+          "name": "C#",
+          "pdfChordIndex": 117
+        },
+        {
+          "time": 286.464,
+          "name": "F#",
+          "pdfChordIndex": 118
+        },
+        {
+          "time": 287.488,
+          "name": "G#",
+          "pdfChordIndex": 119
+        },
+        {
+          "time": 288.768,
+          "name": "F#",
+          "pdfChordIndex": 120
+        },
+        {
+          "time": 289.792,
+          "name": "C#",
+          "pdfChordIndex": 121
+        },
+        {
+          "time": 290.816,
+          "name": "F#",
+          "pdfChordIndex": 122
+        },
+        {
+          "time": 291.584,
+          "name": "G#",
+          "pdfChordIndex": 123
+        },
+        {
+          "time": 293.376,
+          "name": "F#",
+          "pdfChordIndex": 124
+        },
+        {
+          "time": 294.144,
+          "name": "C#",
+          "pdfChordIndex": 125
+        },
+        {
+          "time": 295.168,
+          "name": "F#",
+          "pdfChordIndex": 126
+        },
+        {
+          "time": 296.192,
+          "name": "G#",
+          "pdfChordIndex": 127
+        },
+        {
+          "time": 296.96,
+          "name": "F#",
+          "pdfChordIndex": 128
+        },
+        {
+          "time": 297.984,
+          "name": "F#",
+          "pdfChordIndex": 129
+        },
+        {
+          "time": 299.008,
+          "name": "G#",
+          "pdfChordIndex": 130
+        },
+        {
+          "time": 300.288,
+          "name": "F#",
+          "pdfChordIndex": 131
+        },
+        {
+          "time": 301.056,
+          "name": "F#",
+          "pdfChordIndex": 132
+        },
+        {
+          "time": 301.824,
+          "name": "G#",
+          "pdfChordIndex": 133
+        },
+        {
+          "time": 303.104,
+          "name": "F#",
+          "pdfChordIndex": 134
+        },
+        {
+          "time": 304.128,
+          "name": "C#",
+          "pdfChordIndex": 135
+        },
+        {
+          "time": 304.896,
+          "name": "F#",
+          "pdfChordIndex": 136
+        },
+        {
+          "time": 305.664,
+          "name": "G#",
+          "pdfChordIndex": 137
+        },
+        {
+          "time": 306.688,
+          "name": "F#",
+          "pdfChordIndex": 138
+        },
+        {
+          "time": 308.736,
+          "name": "C#",
+          "pdfChordIndex": 139
+        },
+        {
+          "time": 309.76,
+          "name": "F#",
+          "pdfChordIndex": 140
+        },
+        {
+          "time": 310.784,
+          "name": "Fm",
+          "pdfChordIndex": 141
+        },
+        {
+          "time": 312.832,
+          "name": "Cm",
+          "pdfChordIndex": 142
+        },
+        {
+          "time": 322.304,
+          "name": "A#m",
+          "pdfChordIndex": 143
+        },
+        {
+          "time": 323.584,
+          "name": "C#",
+          "pdfChordIndex": 144
+        },
+        {
+          "time": 324.608,
+          "name": "G#",
+          "pdfChordIndex": 145
+        }
+      ],
+      "corrected": false
+    },
+    "after": {
+      "shift": 0,
+      "changes": [
+        {
+          "time": 0,
+          "name": "G#",
+          "pdfChordIndex": 0
+        },
+        {
+          "time": 3.584,
+          "name": "F#",
+          "pdfChordIndex": 1
+        },
+        {
+          "time": 4.352,
+          "name": "C#",
+          "pdfChordIndex": 2
+        },
+        {
+          "time": 7.68,
+          "name": "F#",
+          "pdfChordIndex": 3
+        },
+        {
+          "time": 8.448,
+          "name": "G#",
+          "pdfChordIndex": 4
+        },
+        {
+          "time": 11.776,
+          "name": "F#",
+          "pdfChordIndex": 5
+        },
+        {
+          "time": 12.544,
+          "name": "C#",
+          "pdfChordIndex": 6
+        },
+        {
+          "time": 16.128,
+          "name": "F#",
+          "pdfChordIndex": 7
+        },
+        {
+          "time": 16.896,
+          "name": "G#",
+          "pdfChordIndex": 8
+        },
+        {
+          "time": 19.968,
+          "name": "F#",
+          "pdfChordIndex": 9
+        },
+        {
+          "time": 20.736,
+          "name": "C#",
+          "pdfChordIndex": 10
+        },
+        {
+          "time": 23.808,
+          "name": "F#",
+          "pdfChordIndex": 11
+        },
+        {
+          "time": 24.576,
+          "name": "G#",
+          "pdfChordIndex": 12
+        },
+        {
+          "time": 27.904,
+          "name": "F#",
+          "pdfChordIndex": 13
+        },
+        {
+          "time": 28.672,
+          "name": "C#",
+          "pdfChordIndex": 14
+        },
+        {
+          "time": 32,
+          "name": "F#",
+          "pdfChordIndex": 15
+        },
+        {
+          "time": 33.024,
+          "name": "G#",
+          "pdfChordIndex": 16
+        },
+        {
+          "time": 36.096,
+          "name": "F#",
+          "pdfChordIndex": 17
+        },
+        {
+          "time": 37.12,
+          "name": "C#",
+          "pdfChordIndex": 18
+        },
+        {
+          "time": 39.936,
+          "name": "F#",
+          "pdfChordIndex": 19
+        },
+        {
+          "time": 40.96,
+          "name": "G#",
+          "pdfChordIndex": 20
+        },
+        {
+          "time": 44.288,
+          "name": "F#",
+          "pdfChordIndex": 21
+        },
+        {
+          "time": 45.312,
+          "name": "C#",
+          "pdfChordIndex": 22
+        },
+        {
+          "time": 48.128,
+          "name": "F#",
+          "pdfChordIndex": 23
+        },
+        {
+          "time": 48.896,
+          "name": "G#",
+          "pdfChordIndex": 24
+        },
+        {
+          "time": 52.48,
+          "name": "F#",
+          "pdfChordIndex": 25
+        },
+        {
+          "time": 53.504,
+          "name": "C#",
+          "pdfChordIndex": 26
+        },
+        {
+          "time": 56.576,
+          "name": "D#",
+          "pdfChordIndex": 27
+        },
+        {
+          "time": 57.344,
+          "name": "Fm",
+          "pdfChordIndex": 28
+        },
+        {
+          "time": 58.368,
+          "name": "D#",
+          "pdfChordIndex": 29
+        },
+        {
+          "time": 59.136,
+          "name": "C#",
+          "pdfChordIndex": 30
+        },
+        {
+          "time": 60.416,
+          "name": "D#",
+          "pdfChordIndex": 31
+        },
+        {
+          "time": 61.184,
+          "name": "Fm",
+          "pdfChordIndex": 32
+        },
+        {
+          "time": 62.464,
+          "name": "D#",
+          "pdfChordIndex": 33
+        },
+        {
+          "time": 63.232,
+          "name": "C#",
+          "pdfChordIndex": 34
+        },
+        {
+          "time": 64.512,
+          "name": "D#",
+          "pdfChordIndex": 35
+        },
+        {
+          "time": 65.28,
+          "name": "Fm",
+          "pdfChordIndex": 36
+        },
+        {
+          "time": 66.56,
+          "name": "D#",
+          "pdfChordIndex": 37
+        },
+        {
+          "time": 67.328,
+          "name": "C#",
+          "pdfChordIndex": 38
+        },
+        {
+          "time": 69.12,
+          "name": "G#",
+          "pdfChordIndex": 39
+        },
+        {
+          "time": 72.192,
+          "name": "F#",
+          "pdfChordIndex": 40
+        },
+        {
+          "time": 73.216,
+          "name": "C#",
+          "pdfChordIndex": 41
+        },
+        {
+          "time": 76.032,
+          "name": "F#",
+          "pdfChordIndex": 42
+        },
+        {
+          "time": 77.056,
+          "name": "G#",
+          "pdfChordIndex": 43
+        },
+        {
+          "time": 80.384,
+          "name": "F#",
+          "pdfChordIndex": 44
+        },
+        {
+          "time": 81.408,
+          "name": "C#",
+          "pdfChordIndex": 45
+        },
+        {
+          "time": 84.48,
+          "name": "F#",
+          "pdfChordIndex": 46
+        },
+        {
+          "time": 85.504,
+          "name": "G#",
+          "pdfChordIndex": 47
+        },
+        {
+          "time": 88.576,
+          "name": "F#",
+          "pdfChordIndex": 48
+        },
+        {
+          "time": 89.6,
+          "name": "C#",
+          "pdfChordIndex": 49
+        },
+        {
+          "time": 92.416,
+          "name": "F#",
+          "pdfChordIndex": 50
+        },
+        {
+          "time": 93.44,
+          "name": "G#",
+          "pdfChordIndex": 51
+        },
+        {
+          "time": 96.512,
+          "name": "F#",
+          "pdfChordIndex": 52
+        },
+        {
+          "time": 97.536,
+          "name": "C#",
+          "pdfChordIndex": 53
+        },
+        {
+          "time": 100.608,
+          "name": "F#",
+          "pdfChordIndex": 54
+        },
+        {
+          "time": 101.632,
+          "name": "G#",
+          "pdfChordIndex": 55
+        },
+        {
+          "time": 104.448,
+          "name": "F#",
+          "pdfChordIndex": 56
+        },
+        {
+          "time": 105.472,
+          "name": "C#",
+          "pdfChordIndex": 57
+        },
+        {
+          "time": 108.544,
+          "name": "F#",
+          "pdfChordIndex": 58
+        },
+        {
+          "time": 109.568,
+          "name": "G#",
+          "pdfChordIndex": 59
+        },
+        {
+          "time": 112.64,
+          "name": "F#",
+          "pdfChordIndex": 60
+        },
+        {
+          "time": 113.408,
+          "name": "C#",
+          "pdfChordIndex": 61
+        },
+        {
+          "time": 116.992,
+          "name": "D#",
+          "pdfChordIndex": 62
+        },
+        {
+          "time": 117.76,
+          "name": "Fm",
+          "pdfChordIndex": 63
+        },
+        {
+          "time": 118.784,
+          "name": "D#",
+          "pdfChordIndex": 64
+        },
+        {
+          "time": 119.552,
+          "name": "C#",
+          "pdfChordIndex": 65
+        },
+        {
+          "time": 120.832,
+          "name": "D#",
+          "pdfChordIndex": 66
+        },
+        {
+          "time": 121.6,
+          "name": "Fm",
+          "pdfChordIndex": 67
+        },
+        {
+          "time": 122.88,
+          "name": "D#",
+          "pdfChordIndex": 68
+        },
+        {
+          "time": 123.648,
+          "name": "C#",
+          "pdfChordIndex": 69
+        },
+        {
+          "time": 124.672,
+          "name": "D#",
+          "pdfChordIndex": 70
+        },
+        {
+          "time": 125.696,
+          "name": "Fm",
+          "pdfChordIndex": 71
+        },
+        {
+          "time": 126.976,
+          "name": "D#",
+          "pdfChordIndex": 72
+        },
+        {
+          "time": 127.744,
+          "name": "C#",
+          "pdfChordIndex": 73
+        },
+        {
+          "time": 129.792,
+          "name": "G#",
+          "pdfChordIndex": 74
+        },
+        {
+          "time": 132.864,
+          "name": "F#",
+          "pdfChordIndex": 75
+        },
+        {
+          "time": 133.888,
+          "name": "C#",
+          "pdfChordIndex": 76
+        },
+        {
+          "time": 136.96,
+          "name": "F#",
+          "pdfChordIndex": 77
+        },
+        {
+          "time": 137.984,
+          "name": "G#",
+          "pdfChordIndex": 78
+        },
+        {
+          "time": 141.056,
+          "name": "F#",
+          "pdfChordIndex": 79
+        },
+        {
+          "time": 142.08,
+          "name": "C#",
+          "pdfChordIndex": 80
+        },
+        {
+          "time": 144.896,
+          "name": "D#",
+          "pdfChordIndex": 81
+        },
+        {
+          "time": 145.92,
+          "name": "Fm",
+          "pdfChordIndex": 82
+        },
+        {
+          "time": 149.248,
+          "name": "D#",
+          "pdfChordIndex": 83
+        },
+        {
+          "time": 150.016,
+          "name": "G#",
+          "pdfChordIndex": 84
+        },
+        {
+          "time": 152.022,
+          "name": "G#",
+          "pdfChordIndex": 85
+        },
+        {
+          "time": 153.856,
+          "name": "C#",
+          "pdfChordIndex": 86
+        },
+        {
+          "time": 158.208,
+          "name": "G#",
+          "pdfChordIndex": 87
+        },
+        {
+          "time": 162.048,
+          "name": "C#",
+          "pdfChordIndex": 88
+        },
+        {
+          "time": 166.144,
+          "name": "F#",
+          "pdfChordIndex": 89
+        },
+        {
+          "time": 170.24,
+          "name": "D#",
+          "pdfChordIndex": 90
+        },
+        {
+          "time": 174.08,
+          "name": "G#",
+          "pdfChordIndex": 91
+        },
+        {
+          "time": 185.088,
+          "name": "C#",
+          "pdfChordIndex": 92
+        },
+        {
+          "time": 188.672,
+          "name": "G#",
+          "pdfChordIndex": 93
+        },
+        {
+          "time": 193.792,
+          "name": "C#",
+          "pdfChordIndex": 94
+        },
+        {
+          "time": 197.376,
+          "name": "Fm",
+          "pdfChordIndex": 95
+        },
+        {
+          "time": 200.704,
+          "name": "C#",
+          "pdfChordIndex": 96
+        },
+        {
+          "time": 203.776,
+          "name": "Fm",
+          "pdfChordIndex": 97
+        },
+        {
+          "time": 206.336,
+          "name": "C#",
+          "pdfChordIndex": 98
+        },
+        {
+          "time": 208.896,
+          "name": "Fm",
+          "pdfChordIndex": 99
+        },
+        {
+          "time": 211.456,
+          "name": "C#",
+          "pdfChordIndex": 100
+        },
+        {
+          "time": 213.639,
+          "name": "C#",
+          "pdfChordIndex": 101
+        },
+        {
+          "time": 215.296,
+          "name": "G#",
+          "pdfChordIndex": 102
+        },
+        {
+          "time": 219.699,
+          "name": "G#",
+          "pdfChordIndex": 103
+        },
+        {
+          "time": 224.768,
+          "name": "F#",
+          "pdfChordIndex": 104
+        },
+        {
+          "time": 225.536,
+          "name": "C#",
+          "pdfChordIndex": 105
+        },
+        {
+          "time": 228.608,
+          "name": "F#",
+          "pdfChordIndex": 106
+        },
+        {
+          "time": 229.632,
+          "name": "G#",
+          "pdfChordIndex": 107
+        },
+        {
+          "time": 232.96,
+          "name": "F#",
+          "pdfChordIndex": 108
+        },
+        {
+          "time": 233.728,
+          "name": "C#",
+          "pdfChordIndex": 109
+        },
+        {
+          "time": 237.056,
+          "name": "F#",
+          "pdfChordIndex": 110
+        },
+        {
+          "time": 237.824,
+          "name": "G#",
+          "pdfChordIndex": 111
+        },
+        {
+          "time": 241.408,
+          "name": "F#",
+          "pdfChordIndex": 112
+        },
+        {
+          "time": 242.432,
+          "name": "C#",
+          "pdfChordIndex": 113
+        },
+        {
+          "time": 245.248,
+          "name": "F#",
+          "pdfChordIndex": 114
+        },
+        {
+          "time": 246.016,
+          "name": "G#",
+          "pdfChordIndex": 115
+        },
+        {
+          "time": 249.344,
+          "name": "F#",
+          "pdfChordIndex": 116
+        },
+        {
+          "time": 250.368,
+          "name": "C#",
+          "pdfChordIndex": 117
+        },
+        {
+          "time": 261.376,
+          "name": "F#",
+          "pdfChordIndex": 118
+        },
+        {
+          "time": 262.4,
+          "name": "G#",
+          "pdfChordIndex": 119
+        },
+        {
+          "time": 265.472,
+          "name": "F#",
+          "pdfChordIndex": 120
+        },
+        {
+          "time": 266.496,
+          "name": "C#",
+          "pdfChordIndex": 121
+        },
+        {
+          "time": 269.568,
+          "name": "F#",
+          "pdfChordIndex": 122
+        },
+        {
+          "time": 270.592,
+          "name": "G#",
+          "pdfChordIndex": 123
+        },
+        {
+          "time": 273.92,
+          "name": "F#",
+          "pdfChordIndex": 124
+        },
+        {
+          "time": 274.688,
+          "name": "C#",
+          "pdfChordIndex": 125
+        },
+        {
+          "time": 277.504,
+          "name": "F#",
+          "pdfChordIndex": 126
+        },
+        {
+          "time": 278.528,
+          "name": "G#",
+          "pdfChordIndex": 127
+        },
+        {
+          "time": 281.856,
+          "name": "F#",
+          "pdfChordIndex": 128
+        },
+        {
+          "time": 282.325,
+          "name": "F#",
+          "pdfChordIndex": 129
+        },
+        {
+          "time": 283.392,
+          "name": "G#",
+          "pdfChordIndex": 130
+        },
+        {
+          "time": 284.16,
+          "name": "F#",
+          "pdfChordIndex": 131
+        },
+        {
+          "time": 285.356,
+          "name": "F#",
+          "pdfChordIndex": 132
+        },
+        {
+          "time": 286.72,
+          "name": "G#",
+          "pdfChordIndex": 133
+        },
+        {
+          "time": 289.792,
+          "name": "F#",
+          "pdfChordIndex": 134
+        },
+        {
+          "time": 290.816,
+          "name": "C#",
+          "pdfChordIndex": 135
+        },
+        {
+          "time": 293.888,
+          "name": "F#",
+          "pdfChordIndex": 136
+        },
+        {
+          "time": 294.912,
+          "name": "G#",
+          "pdfChordIndex": 137
+        },
+        {
+          "time": 297.984,
+          "name": "F#",
+          "pdfChordIndex": 138
+        },
+        {
+          "time": 299.008,
+          "name": "C#",
+          "pdfChordIndex": 139
+        },
+        {
+          "time": 301.824,
+          "name": "F#",
+          "pdfChordIndex": 140
+        },
+        {
+          "time": 302.848,
+          "name": "Fm",
+          "pdfChordIndex": 141
+        },
+        {
+          "time": 306.944,
+          "name": "Cm",
+          "pdfChordIndex": 142
+        },
+        {
+          "time": 310.784,
+          "name": "A#m",
+          "pdfChordIndex": 143
+        },
+        {
+          "time": 312.576,
+          "name": "C#",
+          "pdfChordIndex": 144
+        },
+        {
+          "time": 314.88,
+          "name": "G#",
+          "pdfChordIndex": 145
+        }
+      ],
+      "corrected": false
+    },
+    "stateBefore": {
+      "anchors": {
+        "8": "1:4",
+        "12": "1:4",
+        "16": "1:8"
+      },
+      "skips": {},
+      "repeats": [
+        {
+          "source": 12,
+          "time": 14.649
+        },
+        {
+          "source": 14,
+          "time": 16.669
+        },
+        {
+          "source": 0,
+          "time": 0.507
+        },
+        {
+          "source": 2,
+          "time": 2.527
+        },
+        {
+          "source": 4,
+          "time": 4.548
+        },
+        {
+          "source": 5,
+          "time": 6.568
+        },
+        {
+          "source": 6,
+          "time": 8.588
+        },
+        {
+          "source": 8,
+          "time": 10.608
+        },
+        {
+          "source": 10,
+          "time": 12.628
+        }
+      ],
+      "autoOptOut": false,
+      "mode": "auto"
+    },
+    "stateAfter": {
+      "anchors": {
+        "4": "1:4",
+        "8": "1:8"
+      },
+      "skips": {},
+      "repeats": [
+        {
+          "source": 0,
+          "time": 0.507
+        },
+        {
+          "source": 4,
+          "time": 10.608
+        },
+        {
+          "source": 6,
+          "time": 12.628
+        }
+      ],
+      "autoOptOut": false,
+      "mode": "auto"
+    },
+    "pages": [
+      {
+        "number": 1,
+        "chords": [
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.01854501187930625,
+            "width": 0.023736743951612904,
+            "height": 0.00405607121644096
+          },
+          {
+            "name": "F#",
+            "x": 0.04635784610215053,
+            "y": 0.01854501187930625,
+            "width": 0.023736743951612904,
+            "height": 0.00405607121644096
+          },
+          {
+            "name": "C#",
+            "x": 0.08196300403225805,
+            "y": 0.01854501187930625,
+            "width": 0.023736743951612904,
+            "height": 0.00405607121644096
+          },
+          {
+            "name": "F#",
+            "x": 0.11756814516129033,
+            "y": 0.01854501187930625,
+            "width": 0.023736743951612876,
+            "height": 0.00405607121644096
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.02282156212877168,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440964
+          },
+          {
+            "name": "F#",
+            "x": 0.04635784610215053,
+            "y": 0.02282156212877168,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440964
+          },
+          {
+            "name": "C#",
+            "x": 0.08196300403225805,
+            "y": 0.02282156212877168,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440964
+          },
+          {
+            "name": "F#",
+            "x": 0.01075268817204301,
+            "y": 0.027098112378237112,
+            "width": 0.023736743951612904,
+            "height": 0.00405607121644096
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.044204313376098835,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440964
+          },
+          {
+            "name": "F#",
+            "x": 0.6279087701612902,
+            "y": 0.044204313376098835,
+            "width": 0.02373674395161296,
+            "height": 0.004056071216440964
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.052757413875029704,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440957
+          },
+          {
+            "name": "F#",
+            "x": 0.41427772177419353,
+            "y": 0.052757413875029704,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440957
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.06131051437396056,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440964
+          },
+          {
+            "name": "F#",
+            "x": 0.6041718749999999,
+            "y": 0.06131051437396056,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440964
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.06986361487289143,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440957
+          },
+          {
+            "name": "F#",
+            "x": 0.5329616935483871,
+            "y": 0.06986361487289143,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440957
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.09124636612021858,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "F#",
+            "x": 0.04635784610215053,
+            "y": 0.09124636612021858,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.08196300403225805,
+            "y": 0.09124636612021858,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "F#",
+            "x": 0.34306754032258063,
+            "y": 0.09124636612021858,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.09979946661914944,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440957
+          },
+          {
+            "name": "F#",
+            "x": 0.6635137768817204,
+            "y": 0.09979946661914944,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440957
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.1083525671180803,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440957
+          },
+          {
+            "name": "F#",
+            "x": 0.4380146169354838,
+            "y": 0.1083525671180803,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440957
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.12973531836540747,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440943
+          },
+          {
+            "name": "F#",
+            "x": 0.48548807123655907,
+            "y": 0.12973531836540747,
+            "width": 0.023736743951613015,
+            "height": 0.004056071216440943
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.13828841886433832,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.12943654233870966,
+            "y": 0.13828841886433832,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "Fm",
+            "x": 0.2243835685483871,
+            "y": 0.13828841886433832,
+            "width": 0.023736743951612876,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.3549358198924731,
+            "y": 0.13828841886433832,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.15967117011166548,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.04635784610215053,
+            "y": 0.15967117011166548,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "Fm",
+            "x": 0.2955939180107527,
+            "y": 0.15967117011166548,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.44988289650537633,
+            "y": 0.15967117011166548,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.01075268817204301,
+            "y": 0.16822427061059633,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "Fm",
+            "x": 0.20064684139784944,
+            "y": 0.16822427061059633,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.3311990927419355,
+            "y": 0.16822427061059633,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.36680426747311823,
+            "y": 0.16822427061059633,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.1896070218579235,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "F#",
+            "x": 0.24812046370967739,
+            "y": 0.1896070218579235,
+            "width": 0.02373674395161296,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.2837254704301075,
+            "y": 0.1896070218579235,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "F#",
+            "x": 0.01075268817204301,
+            "y": 0.19816012235685437,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "G#",
+            "x": 0.04635784610215053,
+            "y": 0.19816012235685437,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.6041718749999999,
+            "y": 0.15967117011166548,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "F#",
+            "x": 0.34306754032258063,
+            "y": 0.19816012235685437,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.37867254704301073,
+            "y": 0.19816012235685437,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "F#",
+            "x": 0.41427772177419353,
+            "y": 0.19816012235685437,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.21954288845331435,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440943
+          },
+          {
+            "name": "F#",
+            "x": 0.4617513440860215,
+            "y": 0.21954288845331435,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440943
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.2280959889522452,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440943
+          },
+          {
+            "name": "F#",
+            "x": 0.6397770497311828,
+            "y": 0.2280959889522452,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440943
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.2607838453314327,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.5210932459677419,
+            "y": 0.2607838453314327,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.26933694583036355,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "F#",
+            "x": 0.25998874327956983,
+            "y": 0.26933694583036355,
+            "width": 0.02373674395161296,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.2907196970776907,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "F#",
+            "x": 0.5210932459677419,
+            "y": 0.2907196970776907,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.29927279757662156,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.5566984206989247,
+            "y": 0.29927279757662156,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.3078258980755524,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.5566984206989247,
+            "y": 0.3078258980755524,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.31637899857448326,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.10569976478494623,
+            "y": 0.32493209907341414,
+            "width": 0.02373674395161289,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "Fm",
+            "x": 0.20064684139784944,
+            "y": 0.32493209907341414,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.3311990927419355,
+            "y": 0.32493209907341414,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.34631485032074133,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "D#",
+            "x": 0.04635784610215053,
+            "y": 0.34631485032074133,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "Fm",
+            "x": 0.2955939180107527,
+            "y": 0.34631485032074133,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "D#",
+            "x": 0.41427772177419353,
+            "y": 0.34631485032074133,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "D#",
+            "x": 0.01075268817204301,
+            "y": 0.35486795081967215,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "Fm",
+            "x": 0.20064684139784944,
+            "y": 0.35486795081967215,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "D#",
+            "x": 0.3311990927419355,
+            "y": 0.35486795081967215,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.36680426747311823,
+            "y": 0.35486795081967215,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.37625070206699934,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.24812046370967739,
+            "y": 0.37625070206699934,
+            "width": 0.02373674395161296,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.2837254704301075,
+            "y": 0.37625070206699934,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.01075268817204301,
+            "y": 0.38480380256593016,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.04635784610215053,
+            "y": 0.38480380256593016,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.34306754032258063,
+            "y": 0.38480380256593016,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "C#",
+            "x": 0.5804351478494624,
+            "y": 0.34631485032074133,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.4024094422043011,
+            "y": 0.38480380256593016,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "D#",
+            "x": 0.4380146169354838,
+            "y": 0.38480380256593016,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "Fm",
+            "x": 0.01075268817204301,
+            "y": 0.40618655381325736,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "D#",
+            "x": 0.04635784610215053,
+            "y": 0.40618655381325736,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "G#",
+            "x": 0.08196300403225805,
+            "y": 0.40618655381325736,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "G#",
+            "x": 0.11756814516129033,
+            "y": 0.40618655381325736,
+            "width": 0.023736743951612876,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.42329275481111905,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "G#",
+            "x": 0.05822622647849462,
+            "y": 0.42329275481111905,
+            "width": 0.023736743951612897,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.43184585531004993,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.01075268817204301,
+            "y": 0.4403989558089808,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "D#",
+            "x": 0.01075268817204301,
+            "y": 0.44895205630791163,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.4703348075552388,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440971
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.47888790805416964,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.5107838750296984,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.5193369755286291,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "Fm",
+            "x": 0.01075268817204301,
+            "y": 0.52789007602756,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "C#",
+            "x": 0.04635784610215053,
+            "y": 0.52789007602756,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "Fm",
+            "x": 0.36680426747311823,
+            "y": 0.52789007602756,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "C#",
+            "x": 0.6397770497311828,
+            "y": 0.52789007602756,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "Fm",
+            "x": 0.27185719086021504,
+            "y": 0.5364431765264909,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.3311990927419355,
+            "y": 0.5364431765264909,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.5449962770254217,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "G#",
+            "x": 0.2955939180107527,
+            "y": 0.5449962770254217,
+            "width": 0.02373674395161285,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.5663790282727489,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.04635784610215053,
+            "y": 0.5663790282727489,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.08196300403225805,
+            "y": 0.5663790282727489,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.0700946068548387,
+            "y": 0.5706555785222143,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.10569976478494623,
+            "y": 0.5706555785222143,
+            "width": 0.02373674395161289,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.034489465725806454,
+            "y": 0.5792086790211451,
+            "width": 0.02373674395161289,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "C#",
+            "x": 0.0700946068548387,
+            "y": 0.5792086790211451,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.0700946068548387,
+            "y": 0.5877617795200761,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.6091445307674033,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.01075268817204301,
+            "y": 0.617697631266334,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "C#",
+            "x": 0.04635784610215053,
+            "y": 0.617697631266334,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.022621068548387094,
+            "y": 0.6219741815157995,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "G#",
+            "x": 0.05822622647849462,
+            "y": 0.6219741815157995,
+            "width": 0.023736743951612897,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.05822622647849462,
+            "y": 0.6305272820147304,
+            "width": 0.023736743951612897,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "C#",
+            "x": 0.09383138440860214,
+            "y": 0.6305272820147304,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.0700946068548387,
+            "y": 0.6390803825136612,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.6604631337609883,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.04635784610215053,
+            "y": 0.6690162342599193,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.08196300403225805,
+            "y": 0.6690162342599193,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.022621068548387094,
+            "y": 0.6775693347588502,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440804
+          },
+          {
+            "name": "G#",
+            "x": 0.05822622647849462,
+            "y": 0.6775693347588502,
+            "width": 0.023736743951612897,
+            "height": 0.004056071216440804
+          },
+          {
+            "name": "F#",
+            "x": 0.12943654233870966,
+            "y": 0.6861224352577809,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "C#",
+            "x": 0.16504168346774192,
+            "y": 0.6861224352577809,
+            "width": 0.023736743951612876,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.23625201612903224,
+            "y": 0.6861224352577809,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.7075051865051081,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.04635784610215053,
+            "y": 0.7160582870040391,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.15317330309139784,
+            "y": 0.7160582870040391,
+            "width": 0.023736743951612876,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "G#",
+            "x": 0.1887783938172043,
+            "y": 0.7160582870040391,
+            "width": 0.023736743951612876,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.04635784610215053,
+            "y": 0.7246113875029698,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.034489465725806454,
+            "y": 0.7331644880019007,
+            "width": 0.02373674395161289,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.01075268817204301,
+            "y": 0.77789007602756,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.022621068548387094,
+            "y": 0.7907197267759564,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.05822622647849462,
+            "y": 0.7907197267759564,
+            "width": 0.023736743951612897,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.05822622647849462,
+            "y": 0.8035493775243526,
+            "width": 0.023736743951612897,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.09383138440860214,
+            "y": 0.8035493775243526,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "F#",
+            "x": 0.34306754032258063,
+            "y": 0.8121024780232835,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.37867254704301073,
+            "y": 0.8121024780232835,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "F#",
+            "x": 0.41427772177419353,
+            "y": 0.8121024780232835,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "Fm",
+            "x": 0.01075268817204301,
+            "y": 0.8334852292706106,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "Cm",
+            "x": 0.04635784610215053,
+            "y": 0.8334852292706106,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "A#m",
+            "x": 0.08196300403225805,
+            "y": 0.8334852292706106,
+            "width": 0.03560610047043011,
+            "height": 0.004056071216440915
+          },
+          {
+            "name": "C#",
+            "x": 0.01075268817204301,
+            "y": 0.837761779520076,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216441026
+          },
+          {
+            "name": "G#",
+            "x": 0.022621068548387094,
+            "y": 0.8420383297695415,
+            "width": 0.023736743951612904,
+            "height": 0.004056071216440915
+          }
+        ],
+        "rightToLeft": false
+      }
+    ]
+  },
+  {
+    "song": {
+      "title": "Bon Jovi - Wanted Dead Or Alive - Pro",
+      "pdfVersion": "126BB59094C648AB5719ADF05E4791B47C9AF9A76D95601566AB41853E95A306",
+      "duration": 307.416,
+      "cues": [
+        {
+          "time": 12.142326,
+          "page": 1,
+          "position": 0,
+          "zoom": 1.5,
+          "pageAnchor": 0,
+          "label": "Follow 1"
+        },
+        {
+          "time": 47.974566,
+          "page": 1,
+          "position": 0.041345093715545754,
+          "zoom": 1.5,
+          "pageAnchor": 0.041345093715545754,
+          "label": "Follow 2"
+        },
+        {
+          "time": 50.607381,
+          "page": 1,
+          "position": 0.062017640573318635,
+          "zoom": 1.5,
+          "pageAnchor": 0.062017640573318635,
+          "label": "Follow 3"
+        },
+        {
+          "time": 54.423078,
+          "page": 1,
+          "position": 0.08269018743109151,
+          "zoom": 1.5,
+          "pageAnchor": 0.08269018743109151,
+          "label": "Follow 4"
+        },
+        {
+          "time": 60.024687,
+          "page": 1,
+          "position": 0.1033627342888644,
+          "zoom": 1.5,
+          "pageAnchor": 0.1033627342888644,
+          "label": "Follow 5"
+        },
+        {
+          "time": 66.507427,
+          "page": 1,
+          "position": 0.12403528114663727,
+          "zoom": 1.5,
+          "pageAnchor": 0.12403528114663727,
+          "label": "Follow 6"
+        },
+        {
+          "time": 69.813656,
+          "page": 1,
+          "position": 0.14470782800441015,
+          "zoom": 1.5,
+          "pageAnchor": 0.14470782800441015,
+          "label": "Follow 7"
+        },
+        {
+          "time": 76.460293,
+          "page": 1,
+          "position": 0.24807056229327454,
+          "zoom": 1.5,
+          "pageAnchor": 0.24807056229327454,
+          "label": "Follow 8"
+        },
+        {
+          "time": 79.580606,
+          "page": 1,
+          "position": 0.26874310915104743,
+          "zoom": 1.5,
+          "pageAnchor": 0.26874310915104743,
+          "label": "Follow 9"
+        },
+        {
+          "time": 80.785217,
+          "page": 1,
+          "position": 0.2894156560088203,
+          "zoom": 1.5,
+          "pageAnchor": 0.2894156560088203,
+          "label": "Follow 10"
+        },
+        {
+          "time": 89.587384,
+          "page": 1,
+          "position": 0.33076074972436603,
+          "zoom": 1.5,
+          "pageAnchor": 0.33076074972436603,
+          "label": "Follow 11"
+        },
+        {
+          "time": 94.051606,
+          "page": 1,
+          "position": 0.4134509371554576,
+          "zoom": 1.5,
+          "pageAnchor": 0.4134509371554576,
+          "label": "Follow 12"
+        },
+        {
+          "time": 117.252734,
+          "page": 1,
+          "position": 0.4341234840132305,
+          "zoom": 1.5,
+          "pageAnchor": 0.4341234840132305,
+          "label": "Follow 13"
+        },
+        {
+          "time": 118.419967,
+          "page": 1,
+          "position": 0.45479603087100334,
+          "zoom": 1.5,
+          "pageAnchor": 0.45479603087100334,
+          "label": "Follow 14"
+        },
+        {
+          "time": 123.928101,
+          "page": 1,
+          "position": 0.4754685777287762,
+          "zoom": 1.5,
+          "pageAnchor": 0.4754685777287762,
+          "label": "Follow 15"
+        },
+        {
+          "time": 133.584772,
+          "page": 1,
+          "position": 0.6201764057331863,
+          "zoom": 1.5,
+          "pageAnchor": 0.6201764057331863,
+          "label": "Follow 16"
+        },
+        {
+          "time": 145.651745,
+          "page": 1,
+          "position": 0.6821940463065049,
+          "zoom": 1.5,
+          "pageAnchor": 0.6821940463065049,
+          "label": "Follow 17"
+        },
+        {
+          "time": 153.753612,
+          "page": 1,
+          "position": 0.7855567805953695,
+          "zoom": 1.5,
+          "pageAnchor": 0.7855567805953695,
+          "label": "Follow 18"
+        },
+        {
+          "time": 169.088877,
+          "page": 2,
+          "position": 0.012954796030871019,
+          "zoom": 1.5,
+          "pageAnchor": 0.012954796030871019,
+          "label": "Follow 19"
+        },
+        {
+          "time": 188.904829,
+          "page": 2,
+          "position": 0.033627342888643885,
+          "zoom": 1.5,
+          "pageAnchor": 0.033627342888643885,
+          "label": "Follow 20"
+        },
+        {
+          "time": 190.011059,
+          "page": 2,
+          "position": 0.05429988974641675,
+          "zoom": 1.5,
+          "pageAnchor": 0.05429988974641675,
+          "label": "Follow 21"
+        },
+        {
+          "time": 192.006529,
+          "page": 2,
+          "position": 0.07497243660418962,
+          "zoom": 1.5,
+          "pageAnchor": 0.07497243660418962,
+          "label": "Follow 22"
+        },
+        {
+          "time": 193.125768,
+          "page": 2,
+          "position": 0.09564498346196265,
+          "zoom": 1.5,
+          "pageAnchor": 0.09564498346196265,
+          "label": "Follow 23"
+        },
+        {
+          "time": 195.12262,
+          "page": 2,
+          "position": 0.11631753031973552,
+          "zoom": 1.5,
+          "pageAnchor": 0.11631753031973552,
+          "label": "Follow 24"
+        },
+        {
+          "time": 196.2806,
+          "page": 2,
+          "position": 0.13699007717750838,
+          "zoom": 1.5,
+          "pageAnchor": 0.13699007717750838,
+          "label": "Follow 25"
+        },
+        {
+          "time": 204.006577,
+          "page": 2,
+          "position": 0.21968026460859985,
+          "zoom": 1.5,
+          "pageAnchor": 0.21968026460859985,
+          "label": "Follow 26"
+        },
+        {
+          "time": 209.852918,
+          "page": 2,
+          "position": 0.24035281146637272,
+          "zoom": 1.5,
+          "pageAnchor": 0.24035281146637272,
+          "label": "Follow 27"
+        },
+        {
+          "time": 220.599959,
+          "page": 2,
+          "position": 0.28169790518191845,
+          "zoom": 1.5,
+          "pageAnchor": 0.28169790518191845,
+          "label": "Follow 28"
+        },
+        {
+          "time": 223.437601,
+          "page": 2,
+          "position": 0.3023704520396913,
+          "zoom": 1.5,
+          "pageAnchor": 0.3023704520396913,
+          "label": "Follow 29"
+        },
+        {
+          "time": 225.424754,
+          "page": 2,
+          "position": 0.3230429988974642,
+          "zoom": 1.5,
+          "pageAnchor": 0.3230429988974642,
+          "label": "Follow 30"
+        },
+        {
+          "time": 228.5932,
+          "page": 2,
+          "position": 0.4264057331863287,
+          "zoom": 1.5,
+          "pageAnchor": 0.4264057331863287,
+          "label": "Follow 31"
+        },
+        {
+          "time": 238.614772,
+          "page": 2,
+          "position": 0.4677508269018744,
+          "zoom": 1.5,
+          "pageAnchor": 0.4677508269018744,
+          "label": "Follow 32"
+        },
+        {
+          "time": 241.301684,
+          "page": 2,
+          "position": 0.4884233737596473,
+          "zoom": 1.5,
+          "pageAnchor": 0.4884233737596473,
+          "label": "Follow 33"
+        },
+        {
+          "time": 245.825666,
+          "page": 2,
+          "position": 0.5504410143329658,
+          "zoom": 1.5,
+          "pageAnchor": 0.5504410143329658,
+          "label": "Follow 34"
+        },
+        {
+          "time": 248.377009,
+          "page": 2,
+          "position": 0.571113561190739,
+          "zoom": 1.5,
+          "pageAnchor": 0.571113561190739,
+          "label": "Follow 35"
+        },
+        {
+          "time": 251.897035,
+          "page": 2,
+          "position": 0.6331312017640576,
+          "zoom": 1.5,
+          "pageAnchor": 0.6331312017640576,
+          "label": "Follow 36"
+        },
+        {
+          "time": 253.897118,
+          "page": 2,
+          "position": 0.6538037486218304,
+          "zoom": 1.5,
+          "pageAnchor": 0.6538037486218304,
+          "label": "Follow 37"
+        },
+        {
+          "time": 255.416802,
+          "page": 2,
+          "position": 0.6744762954796033,
+          "zoom": 1.5,
+          "pageAnchor": 0.6744762954796033,
+          "label": "Follow 38"
+        },
+        {
+          "time": 264.678158,
+          "page": 2,
+          "position": 0.6951488423373762,
+          "zoom": 1.5,
+          "pageAnchor": 0.6951488423373762,
+          "label": "Follow 39"
+        },
+        {
+          "time": 265.76063,
+          "page": 2,
+          "position": 0.715821389195149,
+          "zoom": 1.5,
+          "pageAnchor": 0.715821389195149,
+          "label": "Follow 40"
+        },
+        {
+          "time": 266.929804,
+          "page": 2,
+          "position": 0.7364939360529219,
+          "zoom": 1.5,
+          "pageAnchor": 0.7364939360529219,
+          "label": "Follow 41"
+        },
+        {
+          "time": 272.977997,
+          "page": 2,
+          "position": 0.7571664829106948,
+          "zoom": 1.5,
+          "pageAnchor": 0.7571664829106948,
+          "label": "Follow 42"
+        },
+        {
+          "time": 274.149265,
+          "page": 2,
+          "position": 0.7778390297684676,
+          "zoom": 1.5,
+          "pageAnchor": 0.7778390297684676,
+          "label": "Follow 43"
+        },
+        {
+          "time": 276.206296,
+          "page": 2,
+          "position": 0.7985115766262405,
+          "zoom": 1.5,
+          "pageAnchor": 0.7985115766262405,
+          "label": "Follow 44"
+        },
+        {
+          "time": 277.369654,
+          "page": 2,
+          "position": 0.8191841234840134,
+          "zoom": 1.5,
+          "pageAnchor": 0.8191841234840134,
+          "label": "Follow 45"
+        },
+        {
+          "time": 278.765838,
+          "page": 2,
+          "position": 0.8398566703417862,
+          "zoom": 1.5,
+          "pageAnchor": 0.8398566703417862,
+          "label": "Follow 46"
+        },
+        {
+          "time": 287.824186,
+          "page": 3,
+          "position": 0.0465821389195149,
+          "zoom": 1.5,
+          "pageAnchor": 0.0465821389195149,
+          "label": "Follow 47"
+        }
+      ],
+      "rhythm": {
+        "bpm": 74.5,
+        "meter": "4/4",
+        "firstDownbeat": 49.984035,
+        "confirmed": true,
+        "points": []
+      },
+      "id": "22222222-2222-2222-2222-222222222222",
+      "pages": 1,
+      "hasAudio": true,
+      "hasBacking": false,
+      "audioVersion": "audio",
+      "updated": "v1",
+      "notes": "",
+      "images": [],
+      "riffs": [],
+      "pageBreaks": [
+        0,
+        0.3333333333333333,
+        0.6666666666666666,
+        1
+      ]
+    },
+    "before": {
+      "shift": 0,
+      "changes": [
+        {
+          "time": 0,
+          "name": "D",
+          "pdfChordIndex": 0
+        },
+        {
+          "time": 1.536,
+          "name": "Cadd9",
+          "pdfChordIndex": 1
+        },
+        {
+          "time": 9.984,
+          "name": "G",
+          "pdfChordIndex": 2
+        },
+        {
+          "time": 11.264,
+          "name": "Cadd9",
+          "pdfChordIndex": 3
+        },
+        {
+          "time": 14.336,
+          "name": "G",
+          "pdfChordIndex": 4
+        },
+        {
+          "time": 15.872,
+          "name": "F",
+          "pdfChordIndex": 5
+        },
+        {
+          "time": 16.896,
+          "name": "D",
+          "pdfChordIndex": 6
+        },
+        {
+          "time": 33.877,
+          "name": "D",
+          "pdfChordIndex": 7
+        },
+        {
+          "time": 50.176,
+          "name": "Cadd9",
+          "pdfChordIndex": 8
+        },
+        {
+          "time": 51.712,
+          "name": "G",
+          "pdfChordIndex": 9
+        },
+        {
+          "time": 53.504,
+          "name": "Cadd9",
+          "pdfChordIndex": 10
+        },
+        {
+          "time": 54.528,
+          "name": "G",
+          "pdfChordIndex": 11
+        },
+        {
+          "time": 56.427,
+          "name": "G",
+          "pdfChordIndex": 12
+        },
+        {
+          "time": 57.088,
+          "name": "F",
+          "pdfChordIndex": 13
+        },
+        {
+          "time": 58.112,
+          "name": "D",
+          "pdfChordIndex": 14
+        },
+        {
+          "time": 63.232,
+          "name": "Cadd9",
+          "pdfChordIndex": 15
+        },
+        {
+          "time": 67.84,
+          "name": "G",
+          "pdfChordIndex": 16
+        },
+        {
+          "time": 70.144,
+          "name": "F",
+          "pdfChordIndex": 17
+        },
+        {
+          "time": 71.168,
+          "name": "D",
+          "pdfChordIndex": 18
+        },
+        {
+          "time": 72.96,
+          "name": "Cadd9",
+          "pdfChordIndex": 19
+        },
+        {
+          "time": 74.24,
+          "name": "G",
+          "pdfChordIndex": 20
+        },
+        {
+          "time": 76.288,
+          "name": "F",
+          "pdfChordIndex": 21
+        },
+        {
+          "time": 79.36,
+          "name": "C",
+          "pdfChordIndex": 22
+        },
+        {
+          "time": 83.2,
+          "name": "D",
+          "pdfChordIndex": 23
+        },
+        {
+          "time": 86.016,
+          "name": "Cadd9",
+          "pdfChordIndex": 24
+        },
+        {
+          "time": 87.296,
+          "name": "G",
+          "pdfChordIndex": 25
+        },
+        {
+          "time": 88.832,
+          "name": "F",
+          "pdfChordIndex": 26
+        },
+        {
+          "time": 89.6,
+          "name": "C",
+          "pdfChordIndex": 27
+        },
+        {
+          "time": 90.368,
+          "name": "D",
+          "pdfChordIndex": 28
+        },
+        {
+          "time": 100.352,
+          "name": "Dm",
+          "pdfChordIndex": 29
+        },
+        {
+          "time": 102.4,
+          "name": "D",
+          "pdfChordIndex": 30
+        },
+        {
+          "time": 108.544,
+          "name": "Cadd9",
+          "pdfChordIndex": 31
+        },
+        {
+          "time": 110.08,
+          "name": "G",
+          "pdfChordIndex": 32
+        },
+        {
+          "time": 111.36,
+          "name": "Cadd9",
+          "pdfChordIndex": 33
+        },
+        {
+          "time": 113.152,
+          "name": "G",
+          "pdfChordIndex": 34
+        },
+        {
+          "time": 115.456,
+          "name": "F",
+          "pdfChordIndex": 35
+        },
+        {
+          "time": 116.48,
+          "name": "D",
+          "pdfChordIndex": 36
+        },
+        {
+          "time": 119.246,
+          "name": "D",
+          "pdfChordIndex": 37
+        },
+        {
+          "time": 121.344,
+          "name": "Cadd9",
+          "pdfChordIndex": 38
+        },
+        {
+          "time": 122.88,
+          "name": "G",
+          "pdfChordIndex": 39
+        },
+        {
+          "time": 124.416,
+          "name": "Cadd9",
+          "pdfChordIndex": 40
+        },
+        {
+          "time": 125.952,
+          "name": "G",
+          "pdfChordIndex": 41
+        },
+        {
+          "time": 126.976,
+          "name": "G",
+          "pdfChordIndex": 42
+        },
+        {
+          "time": 128.256,
+          "name": "F",
+          "pdfChordIndex": 43
+        },
+        {
+          "time": 129.28,
+          "name": "D",
+          "pdfChordIndex": 44
+        },
+        {
+          "time": 130.816,
+          "name": "Cadd9",
+          "pdfChordIndex": 45
+        },
+        {
+          "time": 132.352,
+          "name": "G",
+          "pdfChordIndex": 46
+        },
+        {
+          "time": 134.144,
+          "name": "F",
+          "pdfChordIndex": 47
+        },
+        {
+          "time": 135.424,
+          "name": "D",
+          "pdfChordIndex": 48
+        },
+        {
+          "time": 137.472,
+          "name": "Cadd9",
+          "pdfChordIndex": 49
+        },
+        {
+          "time": 138.752,
+          "name": "G",
+          "pdfChordIndex": 50
+        },
+        {
+          "time": 140.544,
+          "name": "F",
+          "pdfChordIndex": 51
+        },
+        {
+          "time": 141.312,
+          "name": "C",
+          "pdfChordIndex": 52
+        },
+        {
+          "time": 142.08,
+          "name": "D",
+          "pdfChordIndex": 53
+        },
+        {
+          "time": 143.872,
+          "name": "Cadd9",
+          "pdfChordIndex": 54
+        },
+        {
+          "time": 145.408,
+          "name": "G",
+          "pdfChordIndex": 55
+        },
+        {
+          "time": 147.2,
+          "name": "F",
+          "pdfChordIndex": 56
+        },
+        {
+          "time": 148.224,
+          "name": "C",
+          "pdfChordIndex": 57
+        },
+        {
+          "time": 148.736,
+          "name": "D",
+          "pdfChordIndex": 58
+        },
+        {
+          "time": 158.208,
+          "name": "Dm",
+          "pdfChordIndex": 59
+        },
+        {
+          "time": 160.512,
+          "name": "D",
+          "pdfChordIndex": 60
+        },
+        {
+          "time": 166.144,
+          "name": "Cadd9",
+          "pdfChordIndex": 61
+        },
+        {
+          "time": 167.936,
+          "name": "G",
+          "pdfChordIndex": 62
+        },
+        {
+          "time": 169.472,
+          "name": "Cadd9",
+          "pdfChordIndex": 63
+        },
+        {
+          "time": 171.008,
+          "name": "G",
+          "pdfChordIndex": 64
+        },
+        {
+          "time": 172.4,
+          "name": "G",
+          "pdfChordIndex": 65
+        },
+        {
+          "time": 173.312,
+          "name": "F",
+          "pdfChordIndex": 66
+        },
+        {
+          "time": 174.336,
+          "name": "D",
+          "pdfChordIndex": 67
+        },
+        {
+          "time": 179.2,
+          "name": "Cadd9",
+          "pdfChordIndex": 68
+        },
+        {
+          "time": 180.736,
+          "name": "G",
+          "pdfChordIndex": 69
+        },
+        {
+          "time": 182.272,
+          "name": "Cadd9",
+          "pdfChordIndex": 70
+        },
+        {
+          "time": 183.808,
+          "name": "G",
+          "pdfChordIndex": 71
+        },
+        {
+          "time": 185.286,
+          "name": "G",
+          "pdfChordIndex": 72
+        },
+        {
+          "time": 185.856,
+          "name": "F",
+          "pdfChordIndex": 73
+        },
+        {
+          "time": 186.88,
+          "name": "D",
+          "pdfChordIndex": 74
+        },
+        {
+          "time": 188.672,
+          "name": "Cadd9",
+          "pdfChordIndex": 75
+        },
+        {
+          "time": 190.208,
+          "name": "G",
+          "pdfChordIndex": 76
+        },
+        {
+          "time": 192,
+          "name": "F",
+          "pdfChordIndex": 77
+        },
+        {
+          "time": 193.28,
+          "name": "D",
+          "pdfChordIndex": 78
+        },
+        {
+          "time": 195.584,
+          "name": "G",
+          "pdfChordIndex": 79
+        },
+        {
+          "time": 198.656,
+          "name": "D",
+          "pdfChordIndex": 80
+        },
+        {
+          "time": 206.08,
+          "name": "Cadd9",
+          "pdfChordIndex": 81
+        },
+        {
+          "time": 207.616,
+          "name": "G",
+          "pdfChordIndex": 82
+        },
+        {
+          "time": 209.152,
+          "name": "Cadd9",
+          "pdfChordIndex": 83
+        },
+        {
+          "time": 210.688,
+          "name": "G",
+          "pdfChordIndex": 84
+        },
+        {
+          "time": 212.736,
+          "name": "F",
+          "pdfChordIndex": 85
+        },
+        {
+          "time": 213.76,
+          "name": "D",
+          "pdfChordIndex": 86
+        },
+        {
+          "time": 215.89,
+          "name": "D",
+          "pdfChordIndex": 87
+        },
+        {
+          "time": 218.88,
+          "name": "Cadd9",
+          "pdfChordIndex": 88
+        },
+        {
+          "time": 220.416,
+          "name": "G",
+          "pdfChordIndex": 89
+        },
+        {
+          "time": 221.952,
+          "name": "Cadd9",
+          "pdfChordIndex": 90
+        },
+        {
+          "time": 223.488,
+          "name": "G",
+          "pdfChordIndex": 91
+        },
+        {
+          "time": 223.944,
+          "name": "G",
+          "pdfChordIndex": 92
+        },
+        {
+          "time": 225.536,
+          "name": "F",
+          "pdfChordIndex": 93
+        },
+        {
+          "time": 226.56,
+          "name": "D",
+          "pdfChordIndex": 94
+        },
+        {
+          "time": 228.352,
+          "name": "Cadd9",
+          "pdfChordIndex": 95
+        },
+        {
+          "time": 229.888,
+          "name": "G",
+          "pdfChordIndex": 96
+        },
+        {
+          "time": 231.68,
+          "name": "F",
+          "pdfChordIndex": 97
+        },
+        {
+          "time": 232.704,
+          "name": "D",
+          "pdfChordIndex": 98
+        },
+        {
+          "time": 234.752,
+          "name": "Cadd9",
+          "pdfChordIndex": 99
+        },
+        {
+          "time": 236.032,
+          "name": "G",
+          "pdfChordIndex": 100
+        },
+        {
+          "time": 237.824,
+          "name": "F",
+          "pdfChordIndex": 101
+        },
+        {
+          "time": 238.336,
+          "name": "C",
+          "pdfChordIndex": 102
+        },
+        {
+          "time": 239.104,
+          "name": "D",
+          "pdfChordIndex": 103
+        },
+        {
+          "time": 241.152,
+          "name": "Cadd9",
+          "pdfChordIndex": 104
+        },
+        {
+          "time": 242.432,
+          "name": "G",
+          "pdfChordIndex": 105
+        },
+        {
+          "time": 243.968,
+          "name": "F",
+          "pdfChordIndex": 106
+        },
+        {
+          "time": 244.992,
+          "name": "C",
+          "pdfChordIndex": 107
+        },
+        {
+          "time": 245.76,
+          "name": "D",
+          "pdfChordIndex": 108
+        },
+        {
+          "time": 247.296,
+          "name": "Cadd9",
+          "pdfChordIndex": 109
+        },
+        {
+          "time": 248.832,
+          "name": "G",
+          "pdfChordIndex": 110
+        },
+        {
+          "time": 250.88,
+          "name": "F",
+          "pdfChordIndex": 111
+        },
+        {
+          "time": 251.904,
+          "name": "D",
+          "pdfChordIndex": 112
+        },
+        {
+          "time": 253.696,
+          "name": "Cadd9",
+          "pdfChordIndex": 113
+        },
+        {
+          "time": 255.232,
+          "name": "G",
+          "pdfChordIndex": 114
+        },
+        {
+          "time": 256.768,
+          "name": "F",
+          "pdfChordIndex": 115
+        },
+        {
+          "time": 257.536,
+          "name": "C",
+          "pdfChordIndex": 116
+        },
+        {
+          "time": 258.304,
+          "name": "D",
+          "pdfChordIndex": 117
+        },
+        {
+          "time": 260.096,
+          "name": "Cadd9",
+          "pdfChordIndex": 118
+        },
+        {
+          "time": 261.376,
+          "name": "G",
+          "pdfChordIndex": 119
+        },
+        {
+          "time": 263.168,
+          "name": "F",
+          "pdfChordIndex": 120
+        },
+        {
+          "time": 263.936,
+          "name": "C",
+          "pdfChordIndex": 121
+        },
+        {
+          "time": 264.704,
+          "name": "D",
+          "pdfChordIndex": 122
+        },
+        {
+          "time": 265.728,
+          "name": "F",
+          "pdfChordIndex": 123
+        },
+        {
+          "time": 266.496,
+          "name": "C",
+          "pdfChordIndex": 124
+        },
+        {
+          "time": 267.776,
+          "name": "G",
+          "pdfChordIndex": 125
+        },
+        {
+          "time": 269.568,
+          "name": "F",
+          "pdfChordIndex": 126
+        },
+        {
+          "time": 270.336,
+          "name": "C",
+          "pdfChordIndex": 127
+        },
+        {
+          "time": 271.104,
+          "name": "D",
+          "pdfChordIndex": 128
+        },
+        {
+          "time": 272.384,
+          "name": "F",
+          "pdfChordIndex": 129
+        },
+        {
+          "time": 273.152,
+          "name": "C",
+          "pdfChordIndex": 130
+        },
+        {
+          "time": 274.176,
+          "name": "G",
+          "pdfChordIndex": 131
+        },
+        {
+          "time": 275.968,
+          "name": "F",
+          "pdfChordIndex": 132
+        },
+        {
+          "time": 276.736,
+          "name": "C",
+          "pdfChordIndex": 133
+        },
+        {
+          "time": 277.504,
+          "name": "D",
+          "pdfChordIndex": 134
+        },
+        {
+          "time": 280.32,
+          "name": "Dm",
+          "pdfChordIndex": 135
+        },
+        {
+          "time": 281.856,
+          "name": "C/D",
+          "pdfChordIndex": 136
+        },
+        {
+          "time": 283.648,
+          "name": "Dm",
+          "pdfChordIndex": 137
+        },
+        {
+          "time": 285.696,
+          "name": "C/D",
+          "pdfChordIndex": 138
+        },
+        {
+          "time": 288,
+          "name": "Dm7",
+          "pdfChordIndex": 139
+        },
+        {
+          "time": 290.304,
+          "name": "G/D",
+          "pdfChordIndex": 140
+        },
+        {
+          "time": 292.352,
+          "name": "Dm",
+          "pdfChordIndex": 141
+        },
+        {
+          "time": 294.816,
+          "name": "Dm",
+          "pdfChordIndex": 142
+        },
+        {
+          "time": 297.216,
+          "name": "C/D",
+          "pdfChordIndex": 143
+        },
+        {
+          "time": 298.24,
+          "name": "Dm",
+          "pdfChordIndex": 144
+        },
+        {
+          "time": 299.52,
+          "name": "C/D",
+          "pdfChordIndex": 145
+        },
+        {
+          "time": 301.056,
+          "name": "Dm7",
+          "pdfChordIndex": 146
+        },
+        {
+          "time": 302.336,
+          "name": "G/D",
+          "pdfChordIndex": 147
+        },
+        {
+          "time": 303.872,
+          "name": "D",
+          "pdfChordIndex": 148
+        }
+      ],
+      "corrected": false
+    },
+    "after": {
+      "shift": 0,
+      "changes": [
+        {
+          "time": 0,
+          "name": "D",
+          "pdfChordIndex": 0
+        },
+        {
+          "time": 50.176,
+          "name": "Cadd9",
+          "pdfChordIndex": 1
+        },
+        {
+          "time": 51.712,
+          "name": "G",
+          "pdfChordIndex": 2
+        },
+        {
+          "time": 53.504,
+          "name": "Cadd9",
+          "pdfChordIndex": 3
+        },
+        {
+          "time": 54.784,
+          "name": "G",
+          "pdfChordIndex": 4
+        },
+        {
+          "time": 57.088,
+          "name": "F",
+          "pdfChordIndex": 5
+        },
+        {
+          "time": 58.112,
+          "name": "D",
+          "pdfChordIndex": 6
+        },
+        {
+          "time": 61.259,
+          "name": "D",
+          "pdfChordIndex": 7
+        },
+        {
+          "time": 63.232,
+          "name": "Cadd9",
+          "pdfChordIndex": 8
+        },
+        {
+          "time": 64.512,
+          "name": "G",
+          "pdfChordIndex": 9
+        },
+        {
+          "time": 66.304,
+          "name": "Cadd9",
+          "pdfChordIndex": 10
+        },
+        {
+          "time": 67.84,
+          "name": "G",
+          "pdfChordIndex": 11
+        },
+        {
+          "time": 69.313,
+          "name": "G",
+          "pdfChordIndex": 12
+        },
+        {
+          "time": 70.144,
+          "name": "F",
+          "pdfChordIndex": 13
+        },
+        {
+          "time": 71.168,
+          "name": "D",
+          "pdfChordIndex": 14
+        },
+        {
+          "time": 72.96,
+          "name": "Cadd9",
+          "pdfChordIndex": 15
+        },
+        {
+          "time": 74.24,
+          "name": "G",
+          "pdfChordIndex": 16
+        },
+        {
+          "time": 76.288,
+          "name": "F",
+          "pdfChordIndex": 17
+        },
+        {
+          "time": 77.568,
+          "name": "D",
+          "pdfChordIndex": 18
+        },
+        {
+          "time": 79.36,
+          "name": "Cadd9",
+          "pdfChordIndex": 19
+        },
+        {
+          "time": 80.64,
+          "name": "G",
+          "pdfChordIndex": 20
+        },
+        {
+          "time": 82.688,
+          "name": "F",
+          "pdfChordIndex": 21
+        },
+        {
+          "time": 83.456,
+          "name": "C",
+          "pdfChordIndex": 22
+        },
+        {
+          "time": 83.968,
+          "name": "D",
+          "pdfChordIndex": 23
+        },
+        {
+          "time": 86.016,
+          "name": "Cadd9",
+          "pdfChordIndex": 24
+        },
+        {
+          "time": 87.296,
+          "name": "G",
+          "pdfChordIndex": 25
+        },
+        {
+          "time": 89.088,
+          "name": "F",
+          "pdfChordIndex": 26
+        },
+        {
+          "time": 89.6,
+          "name": "C",
+          "pdfChordIndex": 27
+        },
+        {
+          "time": 90.368,
+          "name": "D",
+          "pdfChordIndex": 28
+        },
+        {
+          "time": 100.352,
+          "name": "Dm",
+          "pdfChordIndex": 29
+        },
+        {
+          "time": 102.4,
+          "name": "D",
+          "pdfChordIndex": 30
+        },
+        {
+          "time": 108.544,
+          "name": "Cadd9",
+          "pdfChordIndex": 31
+        },
+        {
+          "time": 110.08,
+          "name": "G",
+          "pdfChordIndex": 32
+        },
+        {
+          "time": 111.36,
+          "name": "Cadd9",
+          "pdfChordIndex": 33
+        },
+        {
+          "time": 113.152,
+          "name": "G",
+          "pdfChordIndex": 34
+        },
+        {
+          "time": 115.456,
+          "name": "F",
+          "pdfChordIndex": 35
+        },
+        {
+          "time": 116.48,
+          "name": "D",
+          "pdfChordIndex": 36
+        },
+        {
+          "time": 119.246,
+          "name": "D",
+          "pdfChordIndex": 37
+        },
+        {
+          "time": 121.344,
+          "name": "Cadd9",
+          "pdfChordIndex": 38
+        },
+        {
+          "time": 122.88,
+          "name": "G",
+          "pdfChordIndex": 39
+        },
+        {
+          "time": 124.416,
+          "name": "Cadd9",
+          "pdfChordIndex": 40
+        },
+        {
+          "time": 125.952,
+          "name": "G",
+          "pdfChordIndex": 41
+        },
+        {
+          "time": 127.232,
+          "name": "G",
+          "pdfChordIndex": 42
+        },
+        {
+          "time": 128.256,
+          "name": "F",
+          "pdfChordIndex": 43
+        },
+        {
+          "time": 129.024,
+          "name": "D",
+          "pdfChordIndex": 44
+        },
+        {
+          "time": 130.816,
+          "name": "Cadd9",
+          "pdfChordIndex": 45
+        },
+        {
+          "time": 132.352,
+          "name": "G",
+          "pdfChordIndex": 46
+        },
+        {
+          "time": 134.144,
+          "name": "F",
+          "pdfChordIndex": 47
+        },
+        {
+          "time": 135.424,
+          "name": "D",
+          "pdfChordIndex": 48
+        },
+        {
+          "time": 137.472,
+          "name": "Cadd9",
+          "pdfChordIndex": 49
+        },
+        {
+          "time": 138.752,
+          "name": "G",
+          "pdfChordIndex": 50
+        },
+        {
+          "time": 140.8,
+          "name": "F",
+          "pdfChordIndex": 51
+        },
+        {
+          "time": 141.568,
+          "name": "C",
+          "pdfChordIndex": 52
+        },
+        {
+          "time": 142.08,
+          "name": "D",
+          "pdfChordIndex": 53
+        },
+        {
+          "time": 143.872,
+          "name": "Cadd9",
+          "pdfChordIndex": 54
+        },
+        {
+          "time": 145.408,
+          "name": "G",
+          "pdfChordIndex": 55
+        },
+        {
+          "time": 147.2,
+          "name": "F",
+          "pdfChordIndex": 56
+        },
+        {
+          "time": 148.224,
+          "name": "C",
+          "pdfChordIndex": 57
+        },
+        {
+          "time": 148.736,
+          "name": "D",
+          "pdfChordIndex": 58
+        },
+        {
+          "time": 158.208,
+          "name": "Dm",
+          "pdfChordIndex": 59
+        },
+        {
+          "time": 160.512,
+          "name": "D",
+          "pdfChordIndex": 60
+        },
+        {
+          "time": 166.144,
+          "name": "Cadd9",
+          "pdfChordIndex": 61
+        },
+        {
+          "time": 167.936,
+          "name": "G",
+          "pdfChordIndex": 62
+        },
+        {
+          "time": 169.472,
+          "name": "Cadd9",
+          "pdfChordIndex": 63
+        },
+        {
+          "time": 171.008,
+          "name": "G",
+          "pdfChordIndex": 64
+        },
+        {
+          "time": 172.4,
+          "name": "G",
+          "pdfChordIndex": 65
+        },
+        {
+          "time": 173.312,
+          "name": "F",
+          "pdfChordIndex": 66
+        },
+        {
+          "time": 174.336,
+          "name": "D",
+          "pdfChordIndex": 67
+        },
+        {
+          "time": 179.2,
+          "name": "Cadd9",
+          "pdfChordIndex": 68
+        },
+        {
+          "time": 180.736,
+          "name": "G",
+          "pdfChordIndex": 69
+        },
+        {
+          "time": 182.272,
+          "name": "Cadd9",
+          "pdfChordIndex": 70
+        },
+        {
+          "time": 183.808,
+          "name": "G",
+          "pdfChordIndex": 71
+        },
+        {
+          "time": 185.286,
+          "name": "G",
+          "pdfChordIndex": 72
+        },
+        {
+          "time": 185.856,
+          "name": "F",
+          "pdfChordIndex": 73
+        },
+        {
+          "time": 186.88,
+          "name": "D",
+          "pdfChordIndex": 74
+        },
+        {
+          "time": 188.672,
+          "name": "Cadd9",
+          "pdfChordIndex": 75
+        },
+        {
+          "time": 190.208,
+          "name": "G",
+          "pdfChordIndex": 76
+        },
+        {
+          "time": 192,
+          "name": "F",
+          "pdfChordIndex": 77
+        },
+        {
+          "time": 193.28,
+          "name": "D",
+          "pdfChordIndex": 78
+        },
+        {
+          "time": 195.584,
+          "name": "G",
+          "pdfChordIndex": 79
+        },
+        {
+          "time": 198.656,
+          "name": "D",
+          "pdfChordIndex": 80
+        },
+        {
+          "time": 206.08,
+          "name": "Cadd9",
+          "pdfChordIndex": 81
+        },
+        {
+          "time": 207.616,
+          "name": "G",
+          "pdfChordIndex": 82
+        },
+        {
+          "time": 209.152,
+          "name": "Cadd9",
+          "pdfChordIndex": 83
+        },
+        {
+          "time": 210.688,
+          "name": "G",
+          "pdfChordIndex": 84
+        },
+        {
+          "time": 212.736,
+          "name": "F",
+          "pdfChordIndex": 85
+        },
+        {
+          "time": 213.76,
+          "name": "D",
+          "pdfChordIndex": 86
+        },
+        {
+          "time": 215.89,
+          "name": "D",
+          "pdfChordIndex": 87
+        },
+        {
+          "time": 218.88,
+          "name": "Cadd9",
+          "pdfChordIndex": 88
+        },
+        {
+          "time": 220.416,
+          "name": "G",
+          "pdfChordIndex": 89
+        },
+        {
+          "time": 221.952,
+          "name": "Cadd9",
+          "pdfChordIndex": 90
+        },
+        {
+          "time": 223.488,
+          "name": "G",
+          "pdfChordIndex": 91
+        },
+        {
+          "time": 223.944,
+          "name": "G",
+          "pdfChordIndex": 92
+        },
+        {
+          "time": 225.536,
+          "name": "F",
+          "pdfChordIndex": 93
+        },
+        {
+          "time": 226.56,
+          "name": "D",
+          "pdfChordIndex": 94
+        },
+        {
+          "time": 228.352,
+          "name": "Cadd9",
+          "pdfChordIndex": 95
+        },
+        {
+          "time": 229.888,
+          "name": "G",
+          "pdfChordIndex": 96
+        },
+        {
+          "time": 231.68,
+          "name": "F",
+          "pdfChordIndex": 97
+        },
+        {
+          "time": 232.704,
+          "name": "D",
+          "pdfChordIndex": 98
+        },
+        {
+          "time": 234.752,
+          "name": "Cadd9",
+          "pdfChordIndex": 99
+        },
+        {
+          "time": 236.032,
+          "name": "G",
+          "pdfChordIndex": 100
+        },
+        {
+          "time": 237.824,
+          "name": "F",
+          "pdfChordIndex": 101
+        },
+        {
+          "time": 238.336,
+          "name": "C",
+          "pdfChordIndex": 102
+        },
+        {
+          "time": 239.104,
+          "name": "D",
+          "pdfChordIndex": 103
+        },
+        {
+          "time": 241.152,
+          "name": "Cadd9",
+          "pdfChordIndex": 104
+        },
+        {
+          "time": 242.432,
+          "name": "G",
+          "pdfChordIndex": 105
+        },
+        {
+          "time": 244.224,
+          "name": "F",
+          "pdfChordIndex": 106
+        },
+        {
+          "time": 245.248,
+          "name": "C",
+          "pdfChordIndex": 107
+        },
+        {
+          "time": 245.76,
+          "name": "D",
+          "pdfChordIndex": 108
+        },
+        {
+          "time": 247.296,
+          "name": "Cadd9",
+          "pdfChordIndex": 109
+        },
+        {
+          "time": 248.832,
+          "name": "G",
+          "pdfChordIndex": 110
+        },
+        {
+          "time": 250.88,
+          "name": "F",
+          "pdfChordIndex": 111
+        },
+        {
+          "time": 251.904,
+          "name": "D",
+          "pdfChordIndex": 112
+        },
+        {
+          "time": 253.696,
+          "name": "Cadd9",
+          "pdfChordIndex": 113
+        },
+        {
+          "time": 255.232,
+          "name": "G",
+          "pdfChordIndex": 114
+        },
+        {
+          "time": 256.768,
+          "name": "F",
+          "pdfChordIndex": 115
+        },
+        {
+          "time": 257.536,
+          "name": "C",
+          "pdfChordIndex": 116
+        },
+        {
+          "time": 258.304,
+          "name": "D",
+          "pdfChordIndex": 117
+        },
+        {
+          "time": 260.096,
+          "name": "Cadd9",
+          "pdfChordIndex": 118
+        },
+        {
+          "time": 261.376,
+          "name": "G",
+          "pdfChordIndex": 119
+        },
+        {
+          "time": 263.168,
+          "name": "F",
+          "pdfChordIndex": 120
+        },
+        {
+          "time": 263.68,
+          "name": "C",
+          "pdfChordIndex": 121
+        },
+        {
+          "time": 264.448,
+          "name": "D",
+          "pdfChordIndex": 122
+        },
+        {
+          "time": 265.728,
+          "name": "F",
+          "pdfChordIndex": 123
+        },
+        {
+          "time": 266.496,
+          "name": "C",
+          "pdfChordIndex": 124
+        },
+        {
+          "time": 267.776,
+          "name": "G",
+          "pdfChordIndex": 125
+        },
+        {
+          "time": 269.568,
+          "name": "F",
+          "pdfChordIndex": 126
+        },
+        {
+          "time": 270.336,
+          "name": "C",
+          "pdfChordIndex": 127
+        },
+        {
+          "time": 271.104,
+          "name": "D",
+          "pdfChordIndex": 128
+        },
+        {
+          "time": 272.384,
+          "name": "F",
+          "pdfChordIndex": 129
+        },
+        {
+          "time": 273.152,
+          "name": "C",
+          "pdfChordIndex": 130
+        },
+        {
+          "time": 274.176,
+          "name": "G",
+          "pdfChordIndex": 131
+        },
+        {
+          "time": 275.968,
+          "name": "F",
+          "pdfChordIndex": 132
+        },
+        {
+          "time": 276.736,
+          "name": "C",
+          "pdfChordIndex": 133
+        },
+        {
+          "time": 277.504,
+          "name": "D",
+          "pdfChordIndex": 134
+        },
+        {
+          "time": 280.32,
+          "name": "Dm",
+          "pdfChordIndex": 135
+        },
+        {
+          "time": 281.856,
+          "name": "C/D",
+          "pdfChordIndex": 136
+        },
+        {
+          "time": 283.648,
+          "name": "Dm",
+          "pdfChordIndex": 137
+        },
+        {
+          "time": 285.696,
+          "name": "C/D",
+          "pdfChordIndex": 138
+        },
+        {
+          "time": 288,
+          "name": "Dm7",
+          "pdfChordIndex": 139
+        },
+        {
+          "time": 290.304,
+          "name": "G/D",
+          "pdfChordIndex": 140
+        },
+        {
+          "time": 292.352,
+          "name": "Dm",
+          "pdfChordIndex": 141
+        },
+        {
+          "time": 294.816,
+          "name": "Dm",
+          "pdfChordIndex": 142
+        },
+        {
+          "time": 297.216,
+          "name": "C/D",
+          "pdfChordIndex": 143
+        },
+        {
+          "time": 298.24,
+          "name": "Dm",
+          "pdfChordIndex": 144
+        },
+        {
+          "time": 299.52,
+          "name": "C/D",
+          "pdfChordIndex": 145
+        },
+        {
+          "time": 301.056,
+          "name": "Dm7",
+          "pdfChordIndex": 146
+        },
+        {
+          "time": 302.336,
+          "name": "G/D",
+          "pdfChordIndex": 147
+        },
+        {
+          "time": 303.872,
+          "name": "D",
+          "pdfChordIndex": 148
+        }
+      ],
+      "corrected": true
+    },
+    "stateBefore": {
+      "anchors": {
+        "7": "1:0"
+      },
+      "skips": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true,
+        "6": true
+      },
+      "repeats": [
+        {
+          "source": 7,
+          "time": 37.098
+        },
+        {
+          "source": 9,
+          "time": 53.206
+        },
+        {
+          "source": 14,
+          "time": 59.648
+        },
+        {
+          "source": 15,
+          "time": 66.091
+        },
+        {
+          "source": 16,
+          "time": 69.313
+        }
+      ],
+      "mode": "auto",
+      "autoOptOut": false
+    },
+    "stateAfter": {
+      "anchors": {
+        "0@33.877": "1:0"
+      },
+      "skips": {},
+      "repeats": [
+        {
+          "source": 0,
+          "time": 33.877
+        },
+        {
+          "source": 0,
+          "time": 37.098
+        },
+        {
+          "source": 2,
+          "time": 53.206
+        },
+        {
+          "source": 6,
+          "time": 59.648
+        }
+      ],
+      "mode": "auto",
+      "autoOptOut": false,
+      "pdfStart": 33.877
+    },
+    "pages": [
+      {
+        "number": 1,
+        "chords": [
+          {
+            "name": "D",
+            "x": 0.0700946068548387,
+            "y": 0.024726682505741664,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.23625201612903224,
+            "y": 0.024726682505741664,
+            "width": 0.05934481686827958,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "G",
+            "x": 0.4736196236559139,
+            "y": 0.024726682505741664,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.01075268817204301,
+            "y": 0.03613081650431615,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "G",
+            "x": 0.10569976478494623,
+            "y": 0.03613081650431615,
+            "width": 0.011867385752688156,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "F",
+            "x": 0.34306737231182793,
+            "y": 0.03613081650431615,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "D",
+            "x": 0.4024094422043011,
+            "y": 0.03613081650431615,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "D",
+            "x": 0.03448944892473118,
+            "y": 0.04753495050289063,
+            "width": 0.011867385752688177,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.2955939180107527,
+            "y": 0.04753495050289063,
+            "width": 0.059344816868279526,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "G",
+            "x": 0.4380146169354838,
+            "y": 0.04753495050289063,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.05822622647849462,
+            "y": 0.05893908450146511,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "G",
+            "x": 0.17691011424731182,
+            "y": 0.05893908450146511,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "G",
+            "x": 0.34306754032258063,
+            "y": 0.05893908450146511,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "F",
+            "x": 0.3905409946236559,
+            "y": 0.05893908450146511,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "D",
+            "x": 0.44988289650537633,
+            "y": 0.05893908450146511,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.08196300403225805,
+            "y": 0.08744941949790132,
+            "width": 0.05934481686827957,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "G",
+            "x": 0.15317330309139784,
+            "y": 0.08744941949790132,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "F",
+            "x": 0.0700946068548387,
+            "y": 0.0988535534964758,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "D",
+            "x": 0.2243835685483871,
+            "y": 0.0988535534964758,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254614
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.05822622647849462,
+            "y": 0.1102576874950503,
+            "width": 0.05934481686827956,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "G",
+            "x": 0.12943654233870966,
+            "y": 0.1102576874950503,
+            "width": 0.01186738575268817,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "F",
+            "x": 0.15317330309139784,
+            "y": 0.1102576874950503,
+            "width": 0.01186738575268817,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "C",
+            "x": 0.2125152889784946,
+            "y": 0.1102576874950503,
+            "width": 0.011867385752688198,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "D",
+            "x": 0.25998874327956983,
+            "y": 0.1102576874950503,
+            "width": 0.011867385752688198,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.01075268817204301,
+            "y": 0.12166182149362476,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.08196300403225805,
+            "y": 0.12166182149362476,
+            "width": 0.011867385752688184,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.10569976478494623,
+            "y": 0.12166182149362476,
+            "width": 0.011867385752688156,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C",
+            "x": 0.16504168346774192,
+            "y": 0.12166182149362476,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.2125152889784946,
+            "y": 0.12166182149362476,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm",
+            "x": 0.01075268817204301,
+            "y": 0.15017215649006097,
+            "width": 0.023736743951612904,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.08196300403225805,
+            "y": 0.15017215649006097,
+            "width": 0.011867385752688184,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.30746236559139783,
+            "y": 0.15017215649006097,
+            "width": 0.059344816868279526,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.5329616935483871,
+            "y": 0.15017215649006097,
+            "width": 0.011867385752688087,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.10569976478494623,
+            "y": 0.16157629048863545,
+            "width": 0.05934481686827954,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.25998874327956983,
+            "y": 0.16157629048863545,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.3905409946236559,
+            "y": 0.16157629048863545,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.5685667002688172,
+            "y": 0.16157629048863545,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.05822622647849462,
+            "y": 0.17298042448720993,
+            "width": 0.011867385752688177,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.41427772177419353,
+            "y": 0.17298042448720993,
+            "width": 0.059344816868279526,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.5923035954301075,
+            "y": 0.17298042448720993,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.05822622647849462,
+            "y": 0.18438455848578442,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.2837254704301075,
+            "y": 0.18438455848578442,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.34306754032258063,
+            "y": 0.18438455848578442,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.3905409946236559,
+            "y": 0.18438455848578442,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.5092247983870968,
+            "y": 0.18438455848578442,
+            "width": 0.011867385752688087,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.08196300403225805,
+            "y": 0.21289489348222063,
+            "width": 0.05934481686827957,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.15317330309139784,
+            "y": 0.21289489348222063,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.0700946068548387,
+            "y": 0.2242990274807951,
+            "width": 0.01186738575268817,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "D",
+            "x": 0.2243835685483871,
+            "y": 0.2242990274807951,
+            "width": 0.01186738575268817,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.05822622647849462,
+            "y": 0.23570316147936962,
+            "width": 0.05934481686827956,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "G",
+            "x": 0.15317330309139784,
+            "y": 0.23570316147936962,
+            "width": 0.01186738575268817,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "F",
+            "x": 0.24812046370967739,
+            "y": 0.23570316147936962,
+            "width": 0.011867385752688198,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "C",
+            "x": 0.30746236559139783,
+            "y": 0.23570316147936962,
+            "width": 0.011867385752688142,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "D",
+            "x": 0.3549358198924731,
+            "y": 0.23570316147936962,
+            "width": 0.011867385752688198,
+            "height": 0.0054080949552546
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.01075268817204301,
+            "y": 0.24710729547794408,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.09383138440860214,
+            "y": 0.24710729547794408,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.17691011424731182,
+            "y": 0.24710729547794408,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C",
+            "x": 0.23625201612903224,
+            "y": 0.24710729547794408,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.2837254704301075,
+            "y": 0.24710729547794408,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm",
+            "x": 0.01075268817204301,
+            "y": 0.27561763047438026,
+            "width": 0.023736743951612904,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.01075268817204301,
+            "y": 0.30412798526966023,
+            "width": 0.011867385752688172,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.034489465725806454,
+            "y": 0.30412798526966023,
+            "width": 0.059344816868279554,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.10569976478494623,
+            "y": 0.30412798526966023,
+            "width": 0.011867385752688156,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.12943654233870966,
+            "y": 0.30412798526966023,
+            "width": 0.05934481686827958,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.20064684139784944,
+            "y": 0.30412798526966023,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.2243835685483871,
+            "y": 0.30412798526966023,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.24812046370967739,
+            "y": 0.30412798526966023,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.27185719086021504,
+            "y": 0.30412798526966023,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.01075268817204301,
+            "y": 0.30983005226894744,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.08196300403225805,
+            "y": 0.30983005226894744,
+            "width": 0.011867385752688184,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.10569976478494623,
+            "y": 0.30983005226894744,
+            "width": 0.05934481686827954,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.17691011424731182,
+            "y": 0.30983005226894744,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.01075268817204301,
+            "y": 0.347711833372931,
+            "width": 0.011867385752688172,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.034489465725806454,
+            "y": 0.347711833372931,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.05822622647849462,
+            "y": 0.347711833372931,
+            "width": 0.011867385752688177,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.08196300403225805,
+            "y": 0.37052010137007996,
+            "width": 0.05934481686827957,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.15317330309139784,
+            "y": 0.37052010137007996,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.0700946068548387,
+            "y": 0.3819242353686545,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "D",
+            "x": 0.2243835685483871,
+            "y": 0.3819242353686545,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "G",
+            "x": 0.12943654233870966,
+            "y": 0.3933283693672289,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.034489465725806454,
+            "y": 0.4218387043636651,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.37867254704301073,
+            "y": 0.4218387043636651,
+            "width": 0.05934481686827958,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.5448299731182795,
+            "y": 0.4218387043636651,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.01075268817204301,
+            "y": 0.43324283836223965,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "G",
+            "x": 0.16504168346774192,
+            "y": 0.43324283836223965,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "F",
+            "x": 0.36680426747311823,
+            "y": 0.43324283836223965,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "D",
+            "x": 0.5448299731182795,
+            "y": 0.43324283836223965,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "D",
+            "x": 0.034489465725806454,
+            "y": 0.44464697236081413,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.30746236559139783,
+            "y": 0.44464697236081413,
+            "width": 0.059344816868279526,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "G",
+            "x": 0.4261461693548387,
+            "y": 0.44464697236081413,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254572
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.01075268817204301,
+            "y": 0.4560511063593886,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.1887783938172043,
+            "y": 0.4560511063593886,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.36680426747311823,
+            "y": 0.4560511063593886,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.4261461693548387,
+            "y": 0.4560511063593886,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.6160403225806451,
+            "y": 0.4560511063593886,
+            "width": 0.011867385752688087,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.14130492271505377,
+            "y": 0.4845614413558248,
+            "width": 0.059344816868279554,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.27185719086021504,
+            "y": 0.4845614413558248,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.04635784610215053,
+            "y": 0.4959655753543993,
+            "width": 0.011867385752688177,
+            "height": 0.005408094955254683
+          },
+          {
+            "name": "D",
+            "x": 0.20064684139784944,
+            "y": 0.4959655753543993,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254683
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.01075268817204301,
+            "y": 0.5073697093529738,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.11756814516129033,
+            "y": 0.5073697093529738,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.2243835685483871,
+            "y": 0.5073697093529738,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C",
+            "x": 0.24812046370967739,
+            "y": 0.5073697093529738,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.34306754032258063,
+            "y": 0.5073697093529738,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.10569976478494623,
+            "y": 0.5187738433515483,
+            "width": 0.05934481686827954,
+            "height": 0.0054080949552545166
+          },
+          {
+            "name": "G",
+            "x": 0.23625201612903224,
+            "y": 0.5187738433515483,
+            "width": 0.01186738575268817,
+            "height": 0.0054080949552545166
+          },
+          {
+            "name": "F",
+            "x": 0.08196300403225805,
+            "y": 0.5301779773501227,
+            "width": 0.011867385752688184,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C",
+            "x": 0.12943654233870966,
+            "y": 0.5301779773501227,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.23625201612903224,
+            "y": 0.5301779773501227,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.05822622647849462,
+            "y": 0.5415821113486972,
+            "width": 0.05934481686827956,
+            "height": 0.005408094955254739
+          },
+          {
+            "name": "G",
+            "x": 0.24812046370967739,
+            "y": 0.5415821113486972,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254739
+          },
+          {
+            "name": "F",
+            "x": 0.27185719086021504,
+            "y": 0.5415821113486972,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254739
+          },
+          {
+            "name": "D",
+            "x": 0.37867254704301073,
+            "y": 0.5415821113486972,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254739
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.08196300403225805,
+            "y": 0.5700924463451335,
+            "width": 0.05934481686827957,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.17691011424731182,
+            "y": 0.5700924463451335,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.27185719086021504,
+            "y": 0.5700924463451335,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C",
+            "x": 0.2955939180107527,
+            "y": 0.5700924463451335,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.3905409946236559,
+            "y": 0.5700924463451335,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Cadd9",
+            "x": 0.034489465725806454,
+            "y": 0.5814965803437079,
+            "width": 0.059344816868279554,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G",
+            "x": 0.16504168346774192,
+            "y": 0.5814965803437079,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.3193306451612903,
+            "y": 0.5814965803437079,
+            "width": 0.011867385752688142,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C",
+            "x": 0.34306754032258063,
+            "y": 0.5814965803437079,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.4380146169354838,
+            "y": 0.5814965803437079,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.4973565188172042,
+            "y": 0.5814965803437079,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C",
+            "x": 0.01075268817204301,
+            "y": 0.5929007143422823,
+            "width": 0.011867385752688172,
+            "height": 0.005408094955254739
+          },
+          {
+            "name": "G",
+            "x": 0.10569976478494623,
+            "y": 0.5929007143422823,
+            "width": 0.011867385752688156,
+            "height": 0.005408094955254739
+          },
+          {
+            "name": "F",
+            "x": 0.16504168346774192,
+            "y": 0.5929007143422823,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254739
+          },
+          {
+            "name": "C",
+            "x": 0.01075268817204301,
+            "y": 0.6043048483408568,
+            "width": 0.011867385752688172,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.10569976478494623,
+            "y": 0.6043048483408568,
+            "width": 0.011867385752688156,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "F",
+            "x": 0.16504168346774192,
+            "y": 0.6043048483408568,
+            "width": 0.01186738575268817,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C",
+            "x": 0.01075268817204301,
+            "y": 0.6157089823394314,
+            "width": 0.011867385752688172,
+            "height": 0.0054080949552545166
+          },
+          {
+            "name": "G",
+            "x": 0.10569976478494623,
+            "y": 0.6157089823394314,
+            "width": 0.011867385752688156,
+            "height": 0.0054080949552545166
+          },
+          {
+            "name": "F",
+            "x": 0.16504168346774192,
+            "y": 0.6157089823394314,
+            "width": 0.01186738575268817,
+            "height": 0.0054080949552545166
+          },
+          {
+            "name": "C",
+            "x": 0.01075268817204301,
+            "y": 0.6271131163380058,
+            "width": 0.011867385752688172,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.10569976478494623,
+            "y": 0.6271131163380058,
+            "width": 0.011867385752688156,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm",
+            "x": 0.01075268817204301,
+            "y": 0.6867472337055516,
+            "width": 0.023736743951612904,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C/D",
+            "x": 0.04635784610215053,
+            "y": 0.6867472337055516,
+            "width": 0.03560610047043011,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm",
+            "x": 0.09383138440860214,
+            "y": 0.6867472337055516,
+            "width": 0.023736743951612904,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C/D",
+            "x": 0.12943654233870966,
+            "y": 0.6867472337055516,
+            "width": 0.03560610047043011,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm7",
+            "x": 0.17691011424731182,
+            "y": 0.6867472337055516,
+            "width": 0.035606100470430085,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G/D",
+            "x": 0.2243835685483871,
+            "y": 0.6867472337055516,
+            "width": 0.03560610047043006,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm",
+            "x": 0.27185719086021504,
+            "y": 0.6867472337055516,
+            "width": 0.023736743951612904,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm",
+            "x": 0.30746236559139783,
+            "y": 0.6867472337055516,
+            "width": 0.02373674395161285,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C/D",
+            "x": 0.34306754032258063,
+            "y": 0.6867472337055516,
+            "width": 0.03560610047043011,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm",
+            "x": 0.3905409946236559,
+            "y": 0.6867472337055516,
+            "width": 0.023736743951612904,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "C/D",
+            "x": 0.4261461693548387,
+            "y": 0.6867472337055516,
+            "width": 0.03560610047043011,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "Dm7",
+            "x": 0.4736196236559139,
+            "y": 0.6867472337055516,
+            "width": 0.03560610047043011,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "G/D",
+            "x": 0.5210932459677419,
+            "y": 0.6867472337055516,
+            "width": 0.03560610047043011,
+            "height": 0.005408094955254628
+          },
+          {
+            "name": "D",
+            "x": 0.5685667002688172,
+            "y": 0.6867472337055516,
+            "width": 0.011867385752688198,
+            "height": 0.005408094955254628
+          }
+        ],
+        "rightToLeft": false
+      }
+    ]
+  }
+]

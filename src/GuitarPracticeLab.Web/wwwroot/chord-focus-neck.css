@@ -1,0 +1,18 @@
+#fullscreenChords{display:flex;flex-direction:column;padding:8px 12px;gap:6px;background:#192a3c;overflow:hidden}#fullscreenChords[hidden]{display:none}
+#stageCurrentCard,#stageCurrentCard.matched{display:flex;flex:1;flex-direction:column;gap:6px;min-height:0;border:0;box-shadow:none}
+.chord-focus-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);align-items:center;gap:16px}.chord-focus-current{display:flex;align-items:baseline;gap:8px}.chord-focus-current small,.chord-focus-next small{font-size:12px;color:#b7cadf}.chord-focus-current strong{font-size:38px;color:#8ae0af;line-height:1.1}.chord-focus-next{display:flex;gap:8px;align-items:baseline;justify-content:flex-end}.chord-focus-next strong{font-size:24px;color:#ffcf76}
+.chord-focus-current,.chord-focus-next{min-width:0;white-space:nowrap;overflow:hidden}.chord-focus-current strong,.chord-focus-next strong{min-width:0;overflow:hidden;text-overflow:ellipsis}.chord-focus-current small,.chord-focus-next small{flex-shrink:0}#stageMatch{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chord-focus-lyrics{font-size:clamp(14px,1.9vw,18px);line-height:1.15;text-align:center;min-width:0;width:100%;height:2.3em;min-height:2.3em;max-height:2.3em;overflow:hidden}.chord-focus-lyrics p{height:1.15em;line-height:1.15;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#stageFocusLyrics{color:#eef4ff}#stageNextLyrics{color:#a5b8cd}
+#stageDiagram,body.chord-focus #stageDiagram{width:100%;height:auto;min-height:145px;aspect-ratio:auto;flex:1;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 45% 40%,#252925,#111617 85%)}#stageDiagram svg{display:block;width:100%;height:100%}
+.chord-focus-change{display:flex;align-items:center;gap:10px;color:#b7cadf;font-size:12px}.chord-focus-change #stageCountdown{flex:1;width:auto;height:5px;margin:0;accent-color:#ffcf76}#stageShapeCaption{font-size:11px;color:#b7cadf;text-align:center;margin:0}#stageShapeCaption:empty{display:none}
+@media(max-height:520px){.chord-focus-current strong{font-size:28px}.chord-focus-next strong{font-size:20px}#fullscreenChords{padding:4px 10px;gap:4px}.chord-focus-heading{gap:8px}#stageDiagram,body.chord-focus #stageDiagram{min-height:120px}.chord-focus-lyrics{font-size:15px}}
+
+.player-speed{width:74px;flex:0 0 74px;min-height:36px;height:36px;margin:0;padding:3px 7px;font-size:13px;font-variant-numeric:tabular-nums}#readerBottom #stageSpeed{flex:0 0 74px}.readerbar .player-speed{min-width:74px}.spread .player-speed{min-height:32px;height:32px}
+@media(max-width:700px){.player-speed,#readerBottom #stageSpeed{width:68px;min-width:68px;flex-basis:68px;padding:3px;font-size:12px}}
+
+/* Chord cards below the neck already identify the current and upcoming chords. */
+body.chord-focus .chord-focus-current,body.chord-focus .chord-focus-next,body.chord-focus .chord-focus-change{display:none}
+body.chord-focus .chord-focus-heading{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;width:100%}
+body.chord-focus #stageCurrentCard{min-width:0}
+body.chord-focus #stageBeats .beat-heading{display:none}
+body.chord-focus #stageBeats{flex-basis:66px}

@@ -7,8 +7,8 @@ public sealed record GuitarChord(string Name, int[] Notes, int[] Required)
         [""]=[0,4,7], ["m"]=[0,3,7], ["5"]=[0,7], ["7"]=[0,4,7,10], ["maj7"]=[0,4,7,11],
         ["m7"]=[0,3,7,10], ["sus2"]=[0,2,7], ["sus4"]=[0,5,7], ["dim"]=[0,3,6], ["aug"]=[0,4,8],
         ["dim7"]=[0,3,6,9], ["m7b5"]=[0,3,6,10], ["6"]=[0,4,7,9], ["m6"]=[0,3,7,9],
-        ["add9"]=[0,2,4,7], ["madd9"]=[0,2,3,7], ["6add9"]=[0,2,4,7,9],
-        ["9"]=[0,2,4,7,10], ["m9"]=[0,2,3,7,10], ["maj9"]=[0,2,4,7,11],
+        ["add9"]=[0,2,4,7], ["add11"]=[0,4,5,7], ["madd11"]=[0,3,5,7], ["madd9"]=[0,2,3,7], ["6add9"]=[0,2,4,7,9],
+        ["9"]=[0,2,4,7,10], ["m9"]=[0,2,3,7,10], ["m11"]=[0,2,3,5,7,10], ["maj9"]=[0,2,4,7,11],
         ["7sus4"]=[0,5,7,10], ["7sus2"]=[0,2,7,10], ["7b5"]=[0,4,6,10], ["7#5"]=[0,4,8,10], ["7b9"]=[0,1,4,7,10], ["7#9"]=[0,3,4,7,10]
     };
     public static GuitarChord Parse(string name)
@@ -38,12 +38,14 @@ public sealed class ChordDetector
     readonly double[,] gram=new double[Count,Count];
     readonly double[] hann=new double[Size], weights=new double[Bins];
     readonly Complex[] fft=new Complex[Size];
-    public ChordDetector()
+    readonly double tuningCents;
+    public ChordDetector(double tuningCents = 0)
     {
+        this.tuningCents = tuningCents;
         for(int i=0;i<Size;i++) hann[i]=.5-.5*Math.Cos(2*Math.PI*i/(Size-1));
         for(int i=0;i<Bins;i++) weights[i]=1/Math.Sqrt(Math.Max(70,i*(double)Rate/Size));
         for(int n=0;n<Count;n++) {
-            var t=templates[n]=new double[Bins];double f=440*Math.Pow(2,(FirstMidi+n-69)/12.0);
+            var t=templates[n]=new double[Bins];double f=440*Math.Pow(2,(FirstMidi+n-69+tuningCents/100)/12.0);
             for(int h=1;h<=7;h++) {
                 double bin=f*h*Size/Rate;
                 for(int k=Math.Max(1,(int)bin-4);k<Math.Min(Bins,(int)bin+5);k++)
@@ -94,7 +96,7 @@ public sealed class ChordDetector
             double left = fft[bin - 1].Magnitude, middle = fft[bin].Magnitude, right = fft[bin + 1].Magnitude;
             if (middle <= left || middle <= right) continue;
             double correction = .5 * (left - right) / (left - 2 * middle + right);
-            double midi = 69 + 12 * Math.Log2((bin + correction) * Rate / Size / 440.0);
+            double midi = 69 + 12 * Math.Log2((bin + correction) * Rate / Size / 440.0) - tuningCents/100;
             int note = (int)Math.Round(midi);
             if (Math.Abs(midi - note) <= .40) chroma[note % 12] += middle * middle / bin;
         }

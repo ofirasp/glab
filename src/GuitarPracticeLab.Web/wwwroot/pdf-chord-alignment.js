@@ -1,5 +1,11 @@
 ((root)=>{
 'use strict';
+function identity(pdf,analysis,alternates={},rules={}){
+ if(!pdf||!analysis?.changes?.length)return '';
+ const parts=[pdf.id,pdf.variant||'',pdf.pdfVersion||pdf.updated,analysis.changes,alternates];
+ if(Object.keys(rules).length)parts.push(rules);return JSON.stringify(parts);
+}
+function storageKey(id,value){let hash=2166136261;for(const c of value)hash=Math.imul(hash^c.charCodeAt(0),16777619);return 'guitar-auto-pdf-'+id+'-'+(hash>>>0);}
 function normalize(name){const s=String(name||'').trim().replace(/♯/g,'#').replace(/♭/g,'b').replace(/Δ/g,'maj').replace(/−/g,'m');const m=/^([A-G])([#b]?)(.*)$/.exec(s);if(!m)return s;const pitch=({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12)%12;return pitch+':'+m[3].replace(/^maj(?=$|\/)/,'').replace(/^min/,'m');}
 function positions(pages,direction='auto',titleRtl=false){
  const ordered=[];
@@ -14,9 +20,20 @@ function positions(pages,direction='auto',titleRtl=false){
 }
 function align(changes,hits,anchors={},skips={}){
  if(changes.length>1500||hits.length>3000)throw Error('This sheet is too large for automatic sync. Use manual follow.');
+ // Guided analysis already identifies each printed occurrence, including
+ // consecutive equal names. Use those identities only for a compatible PDF;
+ // saved user anchors still take precedence over automatic assignments.
+ const guided=changes.length>0&&Math.max(...changes.map(c=>c.pdfChordIndex??-1))===hits.length-1&&changes.every(c=>Number.isInteger(c.pdfChordIndex)&&c.pdfChordIndex>=0&&normalize(hits[c.pdfChordIndex]?.name)===normalize(c.name));
  const rows=[];
- changes.forEach((c,sourceIndex)=>{if(skips[sourceIndex]||!c.name||!Number.isFinite(c.time))return;const n=normalize(c.name);const choices=[];hits.forEach((h,j)=>{if(normalize(h.name)===n&&(!anchors[sourceIndex]||anchors[sourceIndex]===h.key))choices.push(j);});if(choices.length>120)throw Error('Too many repeated chords. Use manual follow for this sheet.');if(choices.length)rows.push({sourceIndex,time:c.time,name:n,choices});});
+ changes.forEach((c,sourceIndex)=>{if(skips[sourceIndex]||!c.name||!Number.isFinite(c.time))return;const n=normalize(c.name);const choices=[];hits.forEach((h,j)=>{if(normalize(h.name)===n&&(!anchors[sourceIndex]||anchors[sourceIndex]===h.key)&&(!guided||anchors[sourceIndex]||j===c.pdfChordIndex))choices.push(j);});if(choices.length>120)throw Error('Too many repeated chords. Use manual follow for this sheet.');if(choices.length)rows.push({sourceIndex,time:c.time,name:n,choices});});
  if(!rows.length)return changes.map((c,i)=>({sourceIndex:i,time:c.time,hit:null,confident:false,skipped:!!skips[i]}));
+ // A recording that opens on the sheet's opening chord starts there by
+ // default. Otherwise a later repeated verse can win the global path score.
+ // Explicit user anchors and recordings with an omitted/different intro keep
+ // their normal behavior.
+ const opening=rows[0];
+ if(opening?.sourceIndex===0&&opening.time<=3&&!anchors[0]&&hits.length&&normalize(hits[0].name)===opening.name)
+  opening.choices=[0];
  const cost=(a,b,repeated=false)=>b>a?Math.min(3,(b-a-1)*.14):b===a?(repeated?0:1.8):3.5+Math.min(2,(a-b)*.025);
  const forward=[],back=[],parents=[];
  rows.forEach((row,i)=>{forward[i]=row.choices.map(j=>i?Infinity:j*.06);parents[i]=row.choices.map(()=>-1);if(i)row.choices.forEach((j,k)=>rows[i-1].choices.forEach((prev,l)=>{const score=forward[i-1][l]+cost(prev,j,row.name===rows[i-1].name);if(score<forward[i][k]){forward[i][k]=score;parents[i][k]=l;}}));});
@@ -24,6 +41,30 @@ function align(changes,hits,anchors={},skips={}){
  let k=forward.at(-1).indexOf(Math.min(...forward.at(-1)));const chosen=[];for(let i=rows.length-1;i>=0;i--){chosen[i]=k;k=parents[i][k];}
  const result=changes.map((c,i)=>({sourceIndex:i,time:c.time,hit:null,confident:false,skipped:!!skips[i]}));
  rows.forEach((row,i)=>{const k=chosen[i],j=row.choices[k],score=forward[i][k]+back[i][k];const alternative=Math.min(...row.choices.map((other,l)=>other===j?Infinity:forward[i][l]+back[i][l]));const confident=!!anchors[row.sourceIndex]||alternative-score>=.65;result[row.sourceIndex]={sourceIndex:row.sourceIndex,time:row.time,hit:hits[j],confident,margin:alternative-score};});return result;
+}
+// A correction on a guided occurrence or a locally added bar is a new
+// continuation point. Do not let stale automatic assignments pull later entries
+// back to an earlier verse. An unmatched next chord stays for manual review.
+function continueFromAnchors(entries,changes,hits,anchors={},skips={}){
+ const result=entries.map(e=>({...e}));let cursor=-1,active=false,repeatMode=false;
+ for(let i=0;i<changes.length;i++){
+  const c=changes[i],anchor=anchors[i]&&hits.findIndex(h=>h.key===anchors[i]);
+  if(Number.isInteger(anchor)&&anchor>=0){cursor=anchor;active=true;repeatMode=!!c.repeat;continue;}
+  if(!active||skips[i]||!c.name)continue;
+  if(c.repeat&&!repeatMode){result[i]={...result[i],hit:hits[cursor],confident:true};continue;}
+  let next=cursor+1;
+  // A held/duplicate detection does not consume a different printed chord.
+  // Conversely, repeated printed symbols of the held chord need not create
+  // extra audio changes before the next distinct chord can be followed.
+  if(normalize(c.name)===normalize(hits[cursor]?.name)&&normalize(hits[next]?.name)!==normalize(c.name)){
+   result[i]={...result[i],hit:hits[cursor],confident:true};continue;
+  }
+  while(next<hits.length&&normalize(hits[next].name)===normalize(hits[cursor]?.name)&&normalize(c.name)!==normalize(hits[next].name))next++;
+  if(next<hits.length&&normalize(hits[next].name)===normalize(c.name)){
+   cursor=next;result[i]={...result[i],hit:hits[cursor],confident:true};
+  }else result[i]={...result[i],hit:null,confident:false,blockedByManualOrder:true,nextHit:hits[next]||null};
+ }
+ return result;
 }
 // A saved later bar can resolve earlier uncertain bars of the same held detection only.
 function resolveHeldBars(entries,changes,hits,anchors={},skips={}){
@@ -90,5 +131,5 @@ function indexAt(time,changes,rhythm,skips={}){
  for(let i=0;i<changes.length;i++){const c=changes[i];if(skips[i]||!c.name)continue;const boundary=pulse?anchor+Math.round((c.time-anchor)/pulse)*pulse:c.time;if(boundary<=time+.00001)selected=i;else break;}
  return selected;
 }
-const api={normalize,positions,align,indexAt,resolveHeldBars,editSection,migrateTimelineState};root.PdfChordAlignment=api;if(typeof module!=='undefined')module.exports=api;
+const api={identity,storageKey,normalize,positions,align,indexAt,resolveHeldBars,continueFromAnchors,editSection,migrateTimelineState};root.PdfChordAlignment=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

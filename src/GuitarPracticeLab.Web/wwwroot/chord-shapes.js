@@ -8,18 +8,35 @@
     '': [0,4,7], m:[0,3,7], '5':[0,7], '7':[0,4,7,10], maj7:[0,4,7,11],
     m7:[0,3,7,10], sus2:[0,2,7], sus4:[0,5,7], dim:[0,3,6], aug:[0,4,8],
     dim7:[0,3,6,9], m7b5:[0,3,6,10], '6':[0,4,7,9], m6:[0,3,7,9],
-    '6add9':[0,2,4,7,9], add9:[0,2,4,7], madd9:[0,2,3,7], '9':[0,2,4,7,10], m9:[0,2,3,7,10], m11:[0,2,3,7,10,5],
+    '6add9':[0,2,4,7,9], add9:[0,2,4,7], add11:[0,4,5,7], madd11:[0,3,5,7], madd9:[0,2,3,7], '9':[0,2,4,7,10], m9:[0,2,3,7,10], m11:[0,2,3,7,10,5],
     maj9:[0,2,4,7,11], '7sus4':[0,5,7,10], '7sus2':[0,2,7,10],
     '7b5':[0,4,6,10], '7#5':[0,4,8,10], '7b9':[0,1,4,7,10], '7#9':[0,3,4,7,10]
   };
   const open = {
     C:[-1,3,2,0,1,0], D:[-1,-1,0,2,3,2], E:[0,2,2,1,0,0], F:[1,3,3,2,1,1],
-    G:[3,2,0,0,0,3], A:[-1,0,2,2,2,0], B:[-1,2,4,4,4,2],
-    Bm11:[-1,2,0,2,2,0], Am:[-1,0,2,2,1,0], Dm:[-1,-1,0,2,3,1], Em:[0,2,2,0,0,0],
+    G:[3,2,0,0,0,3], 'G#':[4,6,6,5,4,4], Ab:[4,6,6,5,4,4], A:[-1,0,2,2,2,0], B:[-1,2,4,4,4,2],
+    Dadd11:[-1,-1,0,0,3,2], A6:[-1,0,2,2,2,2], Bm11:[-1,2,0,2,2,0], Am:[-1,0,2,2,1,0], Dm:[-1,-1,0,2,3,1], Em:[0,2,2,0,0,0],
     C7:[-1,3,2,3,1,0], D7:[-1,-1,0,2,1,2], E7:[0,2,0,1,0,0], G7:[3,2,0,0,0,1], A7:[-1,0,2,0,2,0],
-    Cmaj7:[-1,3,2,0,0,0], Dmaj7:[-1,-1,0,2,2,2], Emaj7:[0,2,1,1,0,0], Amaj7:[-1,0,2,1,2,0],
+    Fmaj7:[-1,-1,3,2,1,0], Cmaj7:[-1,3,2,0,0,0], Dmaj7:[-1,-1,0,2,2,2], Emaj7:[0,2,1,1,0,0], Amaj7:[-1,0,2,1,2,0],
     Am7:[-1,0,2,0,1,0], Dm7:[-1,-1,0,2,1,1], Em7:[0,2,0,0,0,0],
     Dsus2:[-1,-1,0,2,3,0], Dsus4:[-1,-1,0,2,3,3], Asus2:[-1,0,2,2,0,0], Asus4:[-1,0,2,2,3,0]
+  };
+  // Movable E- and A-root forms, low E to high e. Keep these familiar
+  // barre choices ahead of the automatically generated compact voicings.
+  const barreForms = {
+    '': [[4,[0,2,2,1,0,0]],[9,[-1,0,2,2,2,0]]],
+    m: [[4,[0,2,2,0,0,0]],[9,[-1,0,2,2,1,0]]],
+    '7': [[4,[0,2,0,1,0,0]],[9,[-1,0,2,0,2,0]]],
+    maj7: [[4,[0,2,1,1,0,0]],[9,[-1,0,2,1,2,0]]],
+    m7: [[4,[0,2,0,0,0,0]],[9,[-1,0,2,0,1,0]]],
+    sus2: [[9,[-1,0,2,2,0,0]]],
+    sus4: [[4,[0,2,2,2,0,0]],[9,[-1,0,2,2,3,0]]],
+    '7sus4': [[4,[0,2,0,2,0,0]],[9,[-1,0,2,0,3,0]]],
+    '7sus2': [[9,[-1,0,2,0,0,0]]],
+    dim7: [[4,[0,1,2,0,2,0]]],
+    m7b5: [[4,[0,1,2,0,3,0]]],
+    '9': [[4,[0,2,0,1,0,2]]],
+    m9: [[4,[0,2,0,0,0,2]]]
   };
   function parse(name) {
     const match = /^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/.exec(name.replaceAll('♯','#').replaceAll('♭','b'));
@@ -31,8 +48,11 @@
     const bass = match[4] ? pitch(match[4], match[5]) : root;
     const notes = qualities[quality].map(n => (n + root) % 12);
     if (!notes.includes(bass)) notes.push(bass);
-    // Extended minor elevenths commonly omit the fifth on six-string guitar.
-    const requiredNotes = quality === 'm11' ? notes.filter(n => n !== (root + 7) % 12 || n === bass) : notes;
+    // Six-tone extended ninths with an added slash bass can omit the perfect
+    // fifth. Keep the named bass, root, third, seventh and ninth mandatory.
+    const omitFifth = ['m11','add11','madd11'].includes(quality)
+      || (['9','m9','maj9'].includes(quality) && notes.length > 5);
+    const requiredNotes = omitFifth ? notes.filter(n => n !== (root + 7) % 12 || n === bass) : notes;
     return { root, bass, quality, notes, requiredNotes };
   }
   function valid(frets, chord, stringPitches = tuning) {
@@ -69,8 +89,16 @@
       const score = (preferred ? (labels ? -90 : -100) : 0) + max * 2 + (max - min) * 3 + frets.filter(f => f < 0).length * 2 + (fingering.barre ? 5 : 0);
       result.push({ frets: [...frets], ...fingering, labels: labels ?? fingering.labels, score });
     }
-    if (open[name]) add(open[name], true);
+    const preferred = open[name.replaceAll('♯','#').replaceAll('♭','b')];
+    if (preferred) add(preferred, true);
     if (name === 'G') add([3,-1,0,0,0,3], true, [2,null,null,null,null,3]);
+    if (chord.bass === chord.root) {
+      for (const [root, form] of barreForms[chord.quality] || []) {
+        const fret = (chord.root - root + 12) % 12 || 12;
+        const voicing = form.map(f => f < 0 ? -1 : f + fret);
+        add(voicing, true, fingers(voicing)?.labels);
+      }
+    }
     // Generate compact voicings up to fret 12, with all chord tones and requested bass.
     for (let start = 0; start <= 9; start++) {
       const choices = stringPitches.map(n => [-1, ...Array.from({length:4}, (_,i) => start + i).filter(f => chord.notes.includes((n + f) % 12))]);

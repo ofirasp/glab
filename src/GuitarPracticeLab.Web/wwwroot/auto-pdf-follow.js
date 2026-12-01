@@ -1,12 +1,16 @@
 (()=>{
 'use strict';
-let pendingAuto=null,unmatched=null,syncSeekTime=null,syncSeekFrame=0;
+let pendingAuto=null,unmatched=null,syncSeekTime=null,syncSeekFrame=0,cueFallback=false;
 let identity='',stored=null,entries=[],hits=[],loading=false,generation=0,enabled=false,suspended=false,correcting=null,lastHit='',selected=0;
 let syncChanges=[],skipIndexes={},pdfPages=[],editorOpen=false,editorPage=1,editorZoom=1,imageToken=0,imageURL=null,previewAudio=null,previewTimer=null,undo=[];
 const el=id=>document.getElementById(id),pdf=()=>alternatePdf||song;
-function key(){const p=pdf(),a=activeChordAnalysis();if(!p||!a?.changes?.length)return '';return JSON.stringify([p.id,p.variant||'',p.pdfVersion||p.updated,a.changes,window.GuitarChordViewer?.alternates?.()||{}]);}
-function storageKey(){let hash=2166136261;for(const c of identity)hash=Math.imul(hash^c.charCodeAt(0),16777619);return 'guitar-auto-pdf-'+pdf().id+'-'+(hash>>>0);}
-function defaultAuto(value){return value?.mode==='auto'||Object.keys(value?.anchors||{}).length>0;}
+function key(){return PdfChordAlignment.identity(pdf(),activeChordAnalysis(),window.GuitarChordViewer?.alternates?.()||{},extractionRulesForView());}
+function storageKey(){return PdfChordAlignment.storageKey(pdf().id,identity);}
+function choiceKey(){return 'guitar-auto-pdf-choice-'+(song?.id||pdf()?.id||'');}
+function defaultAuto(value){
+ try{const choice=localStorage.getItem(choiceKey());if(choice==='manual'||choice==='auto')return choice==='auto';}catch{}
+ return value?.autoOptOut!==true;
+}
 function sectionId(index=selected){return syncChanges[index]?.id??String(index);}
 function isSkipped(index=selected){return !!stored?.skips?.[sectionId(index)];}
 function anchorAt(index=selected){return stored?.anchors?.[sectionId(index)];}
@@ -31,7 +35,7 @@ function alignCurrent(){
   const prior=aligned[i-1];
   aligned.push({sourceIndex:i,time:c.time,hit:skipIndexes[i]?null:chosen||prior?.hit||null,confident:!skipIndexes[i]&&(!!chosen||!!prior?.confident),skipped:!!skipIndexes[i]});
  });
- return PdfChordAlignment.resolveHeldBars(aligned,syncChanges,mappedHits,anchors,skipIndexes);
+ return PdfChordAlignment.continueFromAnchors(PdfChordAlignment.resolveHeldBars(aligned,syncChanges,mappedHits,anchors,skipIndexes),syncChanges,mappedHits,anchors,skipIndexes);
 }
 function checkpoint(){undo.push({anchors:{...stored.anchors},skips:{...stored.skips},repeats:(stored.repeats||[]).map(r=>({...r})),mode:stored.mode,selected,following,suspended});if(undo.length>50)undo.shift();}
 function previousMapped(){for(let i=selected-1;i>=0;i--){if(isSkipped(i)||!syncChanges[i]?.name)continue;return entries[i]?.hit?{index:i,hit:hits.find(h=>h.key===entries[i].hit.key)||entries[i].hit}:null;}return null;}
@@ -64,11 +68,11 @@ async function loadRemote(current,url){
   const response=await fetch(url,{cache:'no-store'});
   if(!response.ok)throw Error('Could not load PDF sync from the Pi.');
   const value=await response.json();if(identity!==current)return;
-  if(value?.anchors&&typeof value.anchors==='object'){stored=value;enabled=defaultAuto(value);try{localStorage.setItem(storageKey(),JSON.stringify(value));}catch{}}
+  if(value?.anchors&&typeof value.anchors==='object'){stored=value;enabled=defaultAuto(value)&&entries.some(e=>e.hit);try{localStorage.setItem(storageKey(),JSON.stringify(value));}catch{}}
   else if(stored)save(); // Migrate existing corrections from this browser once.
  }catch(error){if(identity===current)status(error.message||'Could not load PDF sync from the Pi.');throw error;}
 }
-function refreshUI(){const next=key();if(next!==identity){const wasAuto=enabled;identity=next;pendingAuto=null;unmatched=null;generation++;stored=null;syncChanges=[];entries=[];hits=[];loading=false;enabled=false;suspended=false;correcting=null;undo=[];stopPreview();el('cancelPdfCorrection').hidden=true;clear();if(next)try{const value=JSON.parse(localStorage.getItem(storageKey())||'null');if(value?.anchors&&typeof value.anchors==='object'){stored=value;enabled=defaultAuto(value);}}catch{}if(next){remoteLoad=loadRemote(next,syncUrl());remoteLoad.then(()=>{if(identity===next&&stored&&!loading)void prepare(false);}).catch(()=>{});}if(!stored&&wasAuto&&next)status('The PDF or chord choices changed. Use Analyze → Sync PDF to update Auto Follow.');}
+function refreshUI(){const next=key();if(next!==identity){cueFallback=false;const wasAuto=enabled;identity=next;pendingAuto=null;unmatched=null;generation++;stored=null;syncChanges=[];entries=[];hits=[];loading=false;enabled=false;suspended=false;correcting=null;undo=[];stopPreview();el('cancelPdfCorrection').hidden=true;clear();if(next)try{const value=JSON.parse(localStorage.getItem(storageKey())||'null');if(value?.anchors&&typeof value.anchors==='object'){stored=value;enabled=defaultAuto(value)&&entries.some(e=>e.hit);}}catch{}if(next){remoteLoad=loadRemote(next,syncUrl());remoteLoad.then(()=>{if(identity===next&&!loading)void prepare(false);}).catch(()=>{});}if(!stored&&wasAuto&&next)status('The PDF or chord choices changed. Use Analyze → Sync PDF to update Auto Follow.');}
  el('pdfSyncResetAll').disabled=loading||!stored||!Object.keys(stored.anchors||{}).length&&!Object.keys(stored.skips||{}).length&&!(stored.repeats||[]).length;
  el('pdfSyncPrevious').disabled=loading||selected<=0;el('pdfSyncNext').disabled=loading||selected>=entries.length-1&&!repeatCandidate();
  el('pdfSyncDirection').disabled=loading||!stored;el('pdfSyncClose').disabled=loading||busy;el('pdfSyncSeek').disabled=loading||busy||!entries.length;el('pdfSyncStart').disabled=loading||busy||!entries.length;
@@ -77,18 +81,18 @@ function refreshUI(){const next=key();if(next!==identity){const wasAuto=enabled;
  el('syncPdfButton').disabled=!next||loading||isRecordingFollow()||takingSongRecording;
  el('pdfFollowMode').disabled=!entries.some(e=>e.hit)||isRecordingFollow()||takingSongRecording;
  el('pdfFollowMode').value=enabled?'auto':'manual';
- el('autoPdfToggle').checked=enabled;el('autoPdfToggle').disabled=!next||loading||isRecordingFollow()||takingSongRecording;
- el('autoPdfResume').hidden=!enabled||!suspended;el('autoPdfFix').hidden=!enabled||unmatched===null;
+ el('markCue').hidden=el('cuesButton').hidden=enabled;el('autoPdfToggle').checked=enabled;el('autoPdfToggle').disabled=!next||loading||isRecordingFollow()||takingSongRecording;
+ el('autoPdfResume').hidden=true;el('autoPdfFix').hidden=!enabled||unmatched===null;
 }
-async function prepare(announce=true){refreshUI();if(!identity){status('Analyze chords first, then sync the PDF.');return;}if(loading)return;loading=true;const version=++generation,current=identity,p=pdf();el('pdfSyncStatus').textContent='Reading chord positions and matching the sequence…';refreshUI();try{await remoteLoad;if(version!==generation||current!==key())return;const params=new URLSearchParams({v:p.updated,order:'2'});if(p.variant)params.set('variant',p.variant);const response=await fetch(`${api}/${encodeURIComponent(p.id)}/chords?${params}`);if(!response.ok)throw Error('PDF chord text is unavailable. Check poppler-utils on the Pi.');const pages=await response.json();if(version!==generation||current!==key())return;pdfPages=pages;hits=PdfChordAlignment.positions(pages,stored?.direction||'auto',/[\u0590-\u05ff]/.test(song?.title||''));if(!hits.length)throw Error('No selectable chord text found. Use Manual Follow for scanned sheets.');stored??={anchors:{},skips:{},repeats:[],mode:'manual'};entries=alignCurrent();save();selected=Math.max(0,chordIndexAt((takePlayback??audio).currentTime,syncChanges));renderReview();if(editorOpen)void showSelected();if(announce)status('PDF sync prepared. Review uncertain sections before enabling Auto PDF.');}catch(e){if(version===generation){enabled=false;entries=[];el('pdfSyncStatus').textContent=e.message;status(e.message);}}finally{if(version===generation){loading=false;refreshUI();}}}
-function renderReview(){el('pdfSyncUndo').disabled=!undo.length;el('pdfSyncHear').disabled=!syncChanges[selected]?.name||loading;el('pdfSyncResetSection').disabled=!anchorAt()&&!isSkipped()&&!syncChanges[selected]?.repeat;el('pdfSyncResetAll').disabled=!stored||!Object.keys(stored.anchors||{}).length&&!Object.keys(stored.skips||{}).length&&!(stored.repeats||[]).length;const ready=entries.filter(e=>e.confident).length;const skipped=entries.filter(e=>e.skipped).length;el('pdfSyncStatus').textContent=`${ready} aligned · ${skipped} skipped · ${entries.length-ready-skipped} to check.`;const e=entries[selected],c=syncChanges[selected];const reviewTime=syncSeekTime??c?.time??0;el('pdfSyncSeek').max=song?.duration||1;el('pdfSyncSeek').value=reviewTime;el('pdfSyncTime').textContent=clock(reviewTime)+' / '+clock(song?.duration||0);el('pdfSyncSeek').setAttribute('aria-valuetext',el('pdfSyncTime').textContent);el('pdfSyncSection').textContent=c?(c.name===playbackChord(c.name)?c.name:c.name+' → '+playbackChord(c.name)):'No chord';el('pdfSyncDirection').value=stored?.direction||'auto';const printed=hits.findIndex(h=>h.key===e?.hit?.key),nextPrinted=printed>=0?hits[printed+1]:null;el('pdfSyncPrintedNext').textContent=nextPrinted?'Next on PDF: '+nextPrinted.name:'';el('pdfSyncOrdinal').textContent=c?`${selected+1} / ${entries.length} · ${clock(c.time)}${c.repeat?' · next bar':''}`:'';el('pdfSyncConfidence').textContent=isSkipped()?'Skipped for PDF sync':e?.hit?`${anchorAt()?'✓ Saved match':e.confident?'Suggested match':'Check suggestion'} · page ${e.hit.page}`:'No matching chord text in this PDF';el('pdfSyncPrevious').disabled=selected<=0;el('pdfSyncNext').disabled=selected>=entries.length-1&&!repeatCandidate();el('pdfSyncCorrect').disabled=!c?.name||!hits.some(h=>PdfChordAlignment.normalize(playbackChord(h.name))===PdfChordAlignment.normalize(playbackChord(c.name)));el('enableAutoPdf').disabled=!entries.some(e=>e.hit);el('pdfSyncSkip').disabled=loading||!c?.name;el('pdfSyncSkip').textContent=isSkipped()?'Restore':'Skip detection';el('pdfSyncSkip').setAttribute('aria-label',isSkipped()?'Restore skipped detection':'Skip this detection for PDF sync');el('pdfSyncPickHint').textContent=isSkipped()?'Ignored during PDF follow. Restore to match it again.':c?.name?'Tap the matching '+(playbackChord(c.name)||c.name)+' chord on the PDF.':'No chord here. Choose another change.';}
-function setMode(mode){unmatched=null;enabled=mode==='auto';suspended=false;clear();if(stored){stored.mode=enabled?'auto':'manual';save();}refreshUI();update();if(enabled)tick((takePlayback??audio).currentTime);}
+async function prepare(announce=true){refreshUI();if(!identity){status('Analyze chords first, then sync the PDF.');return;}if(loading)return;loading=true;const version=++generation,current=identity,p=pdf();el('pdfSyncStatus').textContent='Reading chord positions and matching the sequence…';refreshUI();try{await remoteLoad;if(version!==generation||current!==key())return;const params=new URLSearchParams({v:p.updated,order:'2'});if(p.variant)params.set('variant',p.variant);const response=await fetch(`${api}/${encodeURIComponent(p.id)}/chords?${params}`);if(!response.ok)throw Error('PDF chord text is unavailable. Check poppler-utils on the Pi.');const pages=await response.json();if(version!==generation||current!==key())return;pdfPages=pages;hits=PdfChordAlignment.positions(pages,stored?.direction||'auto',/[\u0590-\u05ff]/.test(song?.title||''));if(!hits.length)throw Error('No selectable chord text found. Use saved cues for scanned sheets.');stored??={anchors:{},skips:{},repeats:[]};entries=alignCurrent();enabled=defaultAuto(stored)&&entries.some(e=>e.hit);stored.autoOptOut=!defaultAuto(stored);stored.mode=enabled?'auto':'manual';save();selected=Math.max(0,chordIndexAt((takePlayback??audio).currentTime,syncChanges));renderReview();if(editorOpen)void showSelected();if(announce)status(enabled?'Auto scroll on. Review uncertain sections in Sync PDF.':'PDF sync prepared. Your saved-cue choice is kept.');}catch(e){if(version===generation){enabled=false;entries=[];el('pdfSyncStatus').textContent=e.message;status(e.message);}}finally{if(version===generation){loading=false;refreshUI();if(enabled&&!editorOpen)tick((takePlayback??audio).currentTime);}}}
+function renderReview(){el('pdfSyncUndo').disabled=!undo.length;el('pdfSyncHear').disabled=!syncChanges[selected]?.name||loading;el('pdfSyncResetSection').disabled=!anchorAt()&&!isSkipped()&&!syncChanges[selected]?.repeat;el('pdfSyncResetAll').disabled=!stored||!Object.keys(stored.anchors||{}).length&&!Object.keys(stored.skips||{}).length&&!(stored.repeats||[]).length;const ready=entries.filter(e=>e.confident).length;const skipped=entries.filter(e=>e.skipped).length;el('pdfSyncStatus').textContent=`${ready} aligned · ${skipped} skipped · ${entries.length-ready-skipped} to check.`;const e=entries[selected],c=syncChanges[selected];const reviewTime=syncSeekTime??c?.time??0;el('pdfSyncSeek').max=song?.duration||1;el('pdfSyncSeek').value=reviewTime;el('pdfSyncTime').textContent=clock(reviewTime)+' / '+clock(song?.duration||0);el('pdfSyncSeek').setAttribute('aria-valuetext',el('pdfSyncTime').textContent);el('pdfSyncSection').textContent=c?(c.name===playbackChord(c.name)?c.name:c.name+' → '+playbackChord(c.name)):'No chord';el('pdfSyncDirection').value=stored?.direction||'auto';const printed=hits.findIndex(h=>h.key===e?.hit?.key),nextPrinted=e?.nextHit||(printed>=0?hits[printed+1]:null);el('pdfSyncPrintedNext').textContent=nextPrinted?'Next on PDF: '+nextPrinted.name:'';el('pdfSyncOrdinal').textContent=c?`${selected+1} / ${entries.length} · ${clock(c.time)}${c.repeat?' · next bar':''}`:'';el('pdfSyncConfidence').textContent=isSkipped()?'Skipped for PDF sync':e?.blockedByManualOrder?'Next printed chord differs. Tap it to correct this detection.':e?.hit?`${anchorAt()?'✓ Saved match':e.confident?'Suggested match':'Check suggestion'} · page ${e.hit.page}`:'No matching chord text in this PDF';el('pdfSyncPrevious').disabled=selected<=0;el('pdfSyncNext').disabled=selected>=entries.length-1&&!repeatCandidate();el('pdfSyncCorrect').disabled=!c?.name||!hits.some(h=>PdfChordAlignment.normalize(playbackChord(h.name))===PdfChordAlignment.normalize(playbackChord(c.name)));el('enableAutoPdf').disabled=!entries.some(e=>e.hit);el('pdfSyncSkip').disabled=loading||!c?.name;el('pdfSyncSkip').textContent=isSkipped()?'Restore':'Skip detection';el('pdfSyncSkip').setAttribute('aria-label',isSkipped()?'Restore skipped detection':'Skip this detection for PDF sync');el('pdfSyncPickHint').textContent=isSkipped()?'Ignored during PDF follow. Restore to match it again.':c?.name?'Tap the matching '+(playbackChord(c.name)||c.name)+' chord on the PDF.':'No chord here. Choose another change.';}
+function setMode(mode,userChoice=false){if(userChoice){try{localStorage.setItem(choiceKey(),mode==='auto'?'auto':'manual');}catch{}if(stored)stored.autoOptOut=mode!=='auto';}unmatched=null;enabled=mode==='auto';suspended=false;clear();if(stored){stored.mode=enabled?'auto':'manual';save();}refreshUI();update();if(enabled)tick((takePlayback??audio).currentTime);}
 function showHit(hit){if(!hit||!pageReady||page!==hit.page)return false;const targets=[...document.querySelectorAll('.chordtarget')];const target=targets.find(e=>e.dataset.pdfChordKey===hit.key);if(!target)return false;
  document.querySelectorAll('.auto-pdf-highlight').forEach(e=>{if(e!==target)e.classList.remove('auto-pdf-highlight');});target.classList.add('auto-pdf-highlight');const viewport=el('pdfViewport'),rect=target.getBoundingClientRect(),view=viewport.getBoundingClientRect();const top=Math.max(0,viewport.scrollTop+rect.top-view.top+rect.height/2-viewport.clientHeight/2);let left=viewport.scrollLeft;if(rect.left<view.left)left+=rect.left-view.left-12;else if(rect.right>view.right)left+=rect.right-view.right+12;viewport.scrollTo({top,left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return true;
 }
-function tick(time){refreshUI();if(editorOpen)return true;if(!enabled)return false;if(isRecordingFollow()){clear();return false;}if(suspended)return true;const i=PdfChordAlignment.indexAt(time,syncChanges,SongRhythmPoints.at(song?.rhythm,time),skipIndexes),entry=entries[i];if(!entry?.hit){clear();if(i>=0&&unmatched!==sectionId(i)){unmatched=sectionId(i);status('No PDF position for '+(syncChanges[i]?.name||'this chord')+'. Tap Match PDF.');}return true;}if(unmatched!==null){unmatched=null;el('autoPdfFix').hidden=true;status('Auto PDF Follow on.');}const hit=entry.hit;if(!pageReady)return true;const token=hit.key+':'+zoom+':'+page+':'+el('pdfViewport').clientHeight;if(lastHit===token&&[...document.querySelectorAll('.auto-pdf-highlight')].some(target=>target.dataset.pdfChordKey===hit.key))return true;if(page!==hit.page){clear();void renderPage(hit.page);return true;}if(showHit(hit))lastHit=token;return true;}
-function pause(){if(enabled&&!suspended){suspended=true;clear();refreshUI();update();status('Auto PDF paused for manual navigation. Tap Resume Auto PDF to continue.');}}
-function resetCorrections(all){if(!stored)return;checkpoint();if(all){stored.anchors={};stored.skips={};stored.repeats=[];}else{delete stored.anchors[sectionId()];if(stored.skips)delete stored.skips[sectionId()];if(syncChanges[selected]?.repeat){const id=sectionId();stored.repeats=(stored.repeats||[]).filter(r=>r.source+'@'+r.time.toFixed(3)!==id);selected=Math.max(0,selected-1);}}entries=alignCurrent();clear();save();renderReview();if(all){setMode('manual');setFollow(Boolean(song?.cues.length));status('PDF sync corrections cleared. Manual recorded follow restored; your Follow marks are unchanged.');}else status('Section correction cleared. The automatic estimate is shown again.');if(editorOpen)void showSelected();}
+function tick(time){refreshUI();if(editorOpen)return true;if(!enabled)return false;if(isRecordingFollow()){clear();return false;}if(suspended)return true;const i=PdfChordAlignment.indexAt(time,syncChanges,SongRhythmPoints.at(song?.rhythm,time),skipIndexes),entry=entries[i];if(!entry?.hit){clear();const canUseCues=following&&!alternatePdf&&song?.cues?.length>0;if(canUseCues&&!cueFallback)activeCue=null;cueFallback=canUseCues;if(i>=0&&unmatched!==sectionId(i)){unmatched=sectionId(i);status(canUseCues?'Using your saved PDF follow for this section. Tap Match PDF to review the automatic match.':'No PDF position for '+(syncChanges[i]?.name||'this chord')+'. Tap Match PDF.');}return !canUseCues;}cueFallback=false;if(unmatched!==null){unmatched=null;el('autoPdfFix').hidden=true;status('Auto scroll on.');}const hit=entry.hit;if(!pageReady)return true;const token=hit.key+':'+zoom+':'+page+':'+el('pdfViewport').clientHeight;if(lastHit===token&&[...document.querySelectorAll('.auto-pdf-highlight')].some(target=>target.dataset.pdfChordKey===hit.key))return true;if(page!==hit.page){clear();void renderPage(hit.page);return true;}if(showHit(hit))lastHit=token;return true;}
+function pause(){if(!(takePlayback??audio).paused&&!isRecordingFollow())return;if(enabled&&!suspended){suspended=true;clear();refreshUI();update();status('PDF browsing. Play resumes scrolling.');}}
+function resetCorrections(all){if(!stored)return;checkpoint();if(all){stored.anchors={};stored.skips={};stored.repeats=[];}else{delete stored.anchors[sectionId()];if(stored.skips)delete stored.skips[sectionId()];if(syncChanges[selected]?.repeat){const id=sectionId();stored.repeats=(stored.repeats||[]).filter(r=>r.source+'@'+r.time.toFixed(3)!==id);selected=Math.max(0,selected-1);}}entries=alignCurrent();clear();save();renderReview();if(all){setMode(defaultAuto(stored)&&entries.some(e=>e.hit)?'auto':'manual');if(!enabled)tickManual();status('PDF sync corrections cleared. Your Follow marks are unchanged.');}else status('Section correction cleared. The automatic estimate is shown again.');if(editorOpen)void showSelected();}
 el('pdfSyncResetSection').onclick=()=>resetCorrections(false);el('pdfSyncResetAll').onclick=()=>resetCorrections(true);
 function stopPreview(){clearTimeout(previewTimer);if(previewAudio){previewAudio.pause();previewAudio.removeAttribute('src');previewAudio.load();previewAudio=null;}el('pdfSyncHear').textContent='♪ Hear bar';}
 function stopEditor(){cancelAnimationFrame(syncSeekFrame);syncSeekFrame=0;syncSeekTime=null;pendingAuto=null;editorOpen=false;stopPreview();imageToken++;if(imageURL){URL.revokeObjectURL(imageURL);imageURL=null;}el('pdfSyncImage').removeAttribute('src');el('pdfSyncTargets').replaceChildren();clear();}
@@ -131,7 +135,7 @@ async function replaceDetectedChord(choice){
 el('pdfSyncDirection').onchange=()=>{if(!stored||loading)return;stopPreview();stored.direction=el('pdfSyncDirection').value;hits=PdfChordAlignment.positions(pdfPages,stored.direction,/[\u0590-\u05ff]/.test(song?.title||''));entries=alignCurrent();save();clear();void showSelected();};
 el('pdfSyncSkip').onclick=()=>{if(!stored)return;stopPreview();checkpoint();stored.skips??={};if(isSkipped())delete stored.skips[sectionId()];else{stored.skips[sectionId()]=true;delete stored.anchors[sectionId()];}entries=alignCurrent();save();clear();void showSelected();};
 el('syncPdfButton').onclick=openEditor;el('autoPdfFix').onclick=()=>openEditor(true);
-el('pdfSyncClose').onclick=()=>{if(loading||busy)return;if((pendingAuto===identity&&pendingAuto)||Object.keys(stored?.anchors||{}).length>0){if(entries.some(e=>e.hit)){setMode('auto');closeEditor();status('Auto PDF Follow on.');return;}status('Auto PDF could not be enabled: '+(el('pdfSyncStatus').textContent||'No matching PDF positions found.'));}closeEditor();};
+el('pdfSyncClose').onclick=()=>{if(loading||busy)return;if((pendingAuto===identity&&pendingAuto)||(defaultAuto(stored)&&Object.keys(stored?.anchors||{}).length>0)){if(entries.some(e=>e.hit)){setMode('auto',pendingAuto===identity);closeEditor();status('Auto scroll on.');return;}status('Auto PDF could not be enabled: '+(el('pdfSyncStatus').textContent||'No matching PDF positions found.'));}closeEditor();};
 el('pdfSyncDialog').addEventListener('close',stopEditor);
 el('pdfSyncDialog').addEventListener('cancel',()=>stopEditor());
 el('pdfSyncPrevious').onclick=()=>selectSection(-1);el('pdfSyncNext').onclick=()=>selectSection(1);
@@ -145,18 +149,41 @@ el('pdfSyncStart').onclick=()=>{cancelAnimationFrame(syncSeekFrame);seekSync(0);
 el('pdfSyncNow').onclick=()=>{stopPreview();selected=Math.max(0,chordIndexAt((takePlayback??audio).currentTime,syncChanges));void showSelected();};
 el('pdfSyncCorrect').onclick=()=>void showSelected();
 el('pdfSyncPagePrevious').onclick=()=>void renderEditorPage(editorPage-1);el('pdfSyncPageNext').onclick=()=>void renderEditorPage(editorPage+1);
+// Some Pi touchscreens report mouse pointers. Pan explicitly, but keep taps
+// on printed chords and native scrollbar dragging as separate actions.
+const syncViewport=el('pdfSyncViewport');let sheetDrag=null,suppressSheetClick=false;
+syncViewport.addEventListener('pointerdown',event=>{
+ if(!editorOpen||event.isPrimary===false||event.pointerType==='mouse'&&event.button!==0)return;
+ suppressSheetClick=false;
+ const box=syncViewport.getBoundingClientRect(),x=event.clientX-box.left-syncViewport.clientLeft,y=event.clientY-box.top-syncViewport.clientTop;
+ if(x<0||y<0||x>=syncViewport.clientWidth||y>=syncViewport.clientHeight)return;
+ sheetDrag={id:event.pointerId,x:event.clientX,y:event.clientY,left:syncViewport.scrollLeft,top:syncViewport.scrollTop,moved:false};
+});
+syncViewport.addEventListener('pointermove',event=>{
+ if(!sheetDrag||sheetDrag.id!==event.pointerId)return;
+ const dx=event.clientX-sheetDrag.x,dy=event.clientY-sheetDrag.y;
+ if(!sheetDrag.moved&&Math.hypot(dx,dy)<6)return;
+ if(!sheetDrag.moved){sheetDrag.moved=true;suppressSheetClick=true;syncViewport.setPointerCapture(event.pointerId);syncViewport.classList.add('panning');}
+ event.preventDefault();syncViewport.scrollLeft=sheetDrag.left-dx;syncViewport.scrollTop=sheetDrag.top-dy;
+},{passive:false});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,event=>{
+ if(sheetDrag?.id!==event.pointerId)return;sheetDrag=null;syncViewport.classList.remove('panning');
+ if(syncViewport.hasPointerCapture(event.pointerId))syncViewport.releasePointerCapture(event.pointerId);
+});
+syncViewport.addEventListener('click',event=>{if(suppressSheetClick&&event.detail!==0){event.preventDefault();event.stopImmediatePropagation();suppressSheetClick=false;}},true);
+syncViewport.addEventListener('dragstart',event=>event.preventDefault());
 function zoomEditor(delta){editorZoom=delta===0?1:Math.max(.75,Math.min(3,editorZoom+delta));void renderEditorPage(editorPage,entries[selected]?.hit?.page===editorPage?entries[selected].hit.key:null);}
 el('pdfSyncZoomIn').onclick=()=>zoomEditor(.25);el('pdfSyncZoomOut').onclick=()=>zoomEditor(-.25);el('pdfSyncZoomFit').onclick=()=>zoomEditor(0);
 el('pdfSyncUndo').onclick=()=>{if(!undo.length||!stored)return;stopPreview();const prior=undo.pop();stored.anchors=prior.anchors;stored.skips=prior.skips||{};stored.repeats=prior.repeats||[];selected=prior.selected;setMode(prior.mode||'manual');suspended=prior.suspended;setFollow(prior.following);entries=alignCurrent();save();void showSelected();};
 el('pdfSyncHear').onclick=()=>{if(previewAudio){stopPreview();return;}const c=syncChanges[selected];if(!c)return;const player=new Audio(audio.currentSrc||audio.src);previewAudio=player;player.volume=audio.volume;player.muted=audio.muted;player.playbackRate=audio.playbackRate;const next=syncChanges.slice(selected+1).find(change=>change.name),bar=repeatCandidate();const start=Math.max(0,c.time),end=Math.min(song.duration,next?.time??song.duration,bar?.time??song.duration);el('pdfSyncHear').textContent='■ Stop preview';player.addEventListener('timeupdate',()=>{if(previewAudio===player&&player.currentTime>=end)stopPreview();});player.addEventListener('loadedmetadata',async()=>{if(previewAudio!==player)return;try{player.currentTime=start;await player.play();if(previewAudio!==player){player.pause();return;}previewTimer=setTimeout(stopPreview,(end-start)/player.playbackRate*1000+500);}catch(e){if(previewAudio===player){stopPreview();el('pdfSyncPickHint').textContent='Could not preview audio: '+e.message;}}},{once:true});player.addEventListener('error',()=>{if(previewAudio===player){stopPreview();el('pdfSyncPickHint').textContent='Audio preview unavailable.';}});player.load();};
-el('pdfSyncManual').onclick=()=>{setMode('manual');tickManual();closeEditor(false);status('Manual recorded Follow restored. Your marks are unchanged.');};
-el('enableAutoPdf').onclick=()=>{setMode('auto');closeEditor(false);status('Auto PDF Follow on. Your recorded cues are unchanged.');};
-el('autoPdfToggle').onchange=()=>{if(el('autoPdfToggle').checked){if(entries.some(e=>e.hit)){setMode('auto');status('Auto PDF Follow on.');}else{el('autoPdfToggle').checked=false;openEditor(true);}}else{setMode('manual');tickManual();status('Manual recorded Follow restored. Your sync corrections are kept.');}};
-el('pdfFollowMode').onchange=()=>{setMode(el('pdfFollowMode').value);if(!enabled)tickManual();};
-function tickManual(){setFollow(Boolean(song?.cues.length));activeCue=null;}
-function resume(){if(!enabled)return;suspended=false;lastHit='';refreshUI();update();tick((takePlayback??audio).currentTime);status('Auto PDF Follow resumed.');}
+el('pdfSyncManual').onclick=()=>{setMode('manual',true);tickManual();closeEditor(false);status('Saved cues selected. Your marks are unchanged.');};
+el('enableAutoPdf').onclick=()=>{setMode('auto',true);closeEditor(false);status('Auto scroll on. Your recorded cues are unchanged.');};
+el('autoPdfToggle').onchange=()=>{if(el('autoPdfToggle').checked){if(entries.some(e=>e.hit)){setMode('auto',true);status('Auto scroll on.');}else{el('autoPdfToggle').checked=false;openEditor(true);}}else{setMode('manual',true);tickManual();status('Saved cues selected. Your sync corrections are kept.');}};
+el('pdfFollowMode').onchange=()=>{setMode(el('pdfFollowMode').value,true);if(!enabled)tickManual();};
+function tickManual(){setFollow(Boolean(song?.cues.length)&&!(takePlayback??audio).paused);activeCue=null;}
+function resume(){if(!enabled)return;suspended=false;lastHit='';refreshUI();update();tick((takePlayback??audio).currentTime);status('Auto scroll on.');}
 el('autoPdfResume').onclick=resume;
-for(const type of ['wheel','pointerdown','keydown'])el('pdfViewport').addEventListener(type,event=>{if(correcting!==null||event.target.closest('.chordtarget'))return;pause();},{passive:true});
+for(const type of ['wheel','pointerdown','keydown'])el('pdfViewport').addEventListener(type,event=>{if(correcting!==null||event.type==='pointerdown'&&event.target.closest('.chordtarget'))return;pause();},{passive:true});
 for(const id of ['previous','next','recordFollow'])el(id).addEventListener('click',pause,{capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview();});
 window.addEventListener('pagehide',stopPreview);
@@ -166,9 +193,40 @@ function timelineChanged(previous,next){
  let old;try{old=JSON.parse(identity);}catch{return;}
  if(JSON.stringify(old[3])!==JSON.stringify(previous.changes)||activeChordAnalysis()!==next)return;
  const updated=key();if(updated===identity)return;
- stored=PdfChordAlignment.migrateTimelineState(previous,next,stored);identity=updated;generation++;loading=false;undo=[];unmatched=null;clear();save();
+ const pdfStart=markedPdfStart(previous);
+ stored=PdfChordAlignment.migrateTimelineState(previous,next,stored);
+ if(pdfStart!==null){
+  stored.pdfStart=pdfStart;const source=next.changes.findLastIndex(c=>c.time<=pdfStart);
+  if(source>=0&&PdfChordAlignment.normalize(next.changes[source].name)===PdfChordAlignment.normalize(hits[0]?.name)){
+   const repeat=pdfStart>next.changes[source].time+.001,id=String(source)+(repeat?'@'+pdfStart.toFixed(3):'');stored.anchors[id]=hits[0].key;
+   if(repeat&&!stored.repeats.some(r=>r.source===source&&Math.abs(r.time-pdfStart)<.001))stored.repeats.push({source,time:pdfStart});
+  }
+ }
+ identity=updated;generation++;loading=false;undo=[];unmatched=null;clear();save();
  if(hits.length){entries=alignCurrent();selected=Math.max(0,chordIndexAt(audio.currentTime,syncChanges));refreshUI();}
  else void prepare(false);
 }
-window.AutoPdfFollow={tick,refreshUI,setMode,pause,resume,timelineChanged,state:()=>({enabled,suspended})};refreshUI();
+function extractionRulesChanged(previous,next){
+ if(!stored||!identity||!previous||!next||previous.changes.length!==next.changes.length||previous.changes.some((c,i)=>c.time!==next.changes[i].time)){refreshUI();return;}
+ identity=key();generation++;loading=false;undo=[];unmatched=null;stopPreview();clear();
+ if(hits.length){entries=alignCurrent();save();refreshUI();update();tick((takePlayback??audio).currentTime);}
+ else{save();void prepare(false);}
+}
+function positionAt(time){
+ if(!enabled||suspended||!entries.length)return null;
+ const i=PdfChordAlignment.indexAt(time,syncChanges,SongRhythmPoints.at(song?.rhythm,time),skipIndexes);
+ const hit=entries[i]?.hit;return hit?{key:hit.key,page:hit.page,x:hit.x,y:hit.y}:null;
+}
+function markedPdfStart(analysis=activeChordAnalysis()){
+ if(!stored||!hits.length||!analysis?.changes?.length)return null;
+ if(Number.isFinite(stored.pdfStart)&&stored.pdfStart>0&&stored.pdfStart<song.duration)return stored.pdfStart;
+ const base=analysis.changes;
+ for(const [id,key] of Object.entries(stored.anchors||{})){
+  const source=Number(id);if(id.includes('@')||!Number.isInteger(source)||source<=1||key!==hits[0].key||!base[source])continue;
+  if(PdfChordAlignment.normalize(base[source].name)!==PdfChordAlignment.normalize(hits[0].name))continue;
+  if(Array.from({length:source-1},(_,i)=>i+1).every(i=>stored.skips?.[String(i)]))return base[source].time;
+ }
+ return null;
+}
+window.AutoPdfFollow={positionAt,tick,refreshUI,setMode,pause,resume,timelineChanged,extractionRulesChanged,markedPdfStart,ready:()=>remoteLoad,state:()=>({enabled,suspended})};refreshUI();
 })();

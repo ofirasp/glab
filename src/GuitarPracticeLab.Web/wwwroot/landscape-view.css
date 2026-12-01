@@ -1,0 +1,2 @@
+#landscapeHint{display:none}
+@media(orientation:portrait) and (max-width:700px){#landscapeHint{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;background:#101d2e;color:#e7f2ff}#landscapeHint svg{width:92px;height:92px;fill:none;stroke:#83d9b8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#landscapeHint h2{margin:0;font:650 24px system-ui}#landscapeHint p{margin:0;color:#b8cde4;font:15px/1.5 system-ui}body{overflow:hidden!important}}

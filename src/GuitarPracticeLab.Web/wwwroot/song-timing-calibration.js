@@ -8,6 +8,7 @@
   const say=text=>$('calibrationStatus').textContent=text;
   const display=()=>{$('calibrationOffset').textContent=(draft>=0?'+':'')+draft+' ms';};
   function stop(){capture?.abort();capture=null;clocks.forEach(clearTimeout);clocks=[];for(const tone of tones){try{tone.stop();}catch{}}tones=[];$('calibrationPulse').classList.remove('flash','heard','strum');previewing=false;tempo.disabled=false;$('startTimingCalibration').textContent='Start calibration';$('previewTimingCalibration').textContent='♪ Hear pulse';for(const id of ['applyTimingCalibration','calibrationMinus','calibrationPlus'])$(id).disabled=false;}
+  document.addEventListener('pi-audio-output-changing',()=>{stop();say('Start calibration when ready.');});
   function close(){if(typeof busy!=='undefined'&&busy)return;stop();requestVersion++;if(standalone){location.href='/practice.html';return;}dismissDialog('timingCalibrationDialog');}
   function pulse(time,index,mode='strum'){
     const oscillator=context.createOscillator(),gain=context.createGain();oscillator.type='sine';oscillator.frequency.value=2400;
@@ -21,7 +22,7 @@
     if(!standalone)openDialog('timingCalibrationDialog');const version=++requestVersion;loaded=false;$('startTimingCalibration').disabled=true;
     $('calibrationSuggestion').textContent='—';$('calibrationPulse').textContent='♪';$('calibrationBeats').replaceChildren(...Array.from({length:8},()=>document.createElement('i')));
     say('Loading the microphone…');
-    try{const result=await PiMicrophone.load(device);if(version!==requestVersion||!dialog.open)return;loaded=result.available&&!result.missing;draft=GuitarTimingAdjustment.get(device.value);display();say(loaded?'First hear the slow pulse, or press Start. Wait for the count-in before strumming.':result.message||'Choose an available microphone.');}
+    try{const result=await PiMicrophone.load(device);if(version!==requestVersion||!dialog.open)return;loaded=result.available&&!result.missing;draft=GuitarTimingAdjustment.get(device.value);display();say(loaded?'Ready to measure.':result.message||'Choose an available microphone.');}
     catch(error){say(error.message);}
     finally{if(version===requestVersion)$('startTimingCalibration').disabled=!loaded;}
   }

@@ -1,0 +1,24 @@
+((root)=>{'use strict';
+const activities={warmup:{title:'Warm up',url:'/warmup-fitness.html?group=warmup&start=first',note:'Begin with easy movement, loosen shoulders and hands, then play a few relaxed notes. No strength work or forced stretches.'},changes:{title:'1 Minute Changes',url:'/practice.html?tab=practice&routineExercise=changes',note:'Choose a useful chord pair. Aim for relaxed, clean changes. Keep the pair for two rounds, then review or choose another.'},match:{title:'Song chord match',url:'/song-library.html',note:'Choose a familiar song and tap Chord match. Work on clean changes in a short passage; slow the song if needed.'},bar:{title:'Change After a Bar',url:'/bar-changes.html',note:'Keep a steady, comfortable tempo. Use a simple strum and prepare the next chord before the bar ends.'},strum:{title:'Strumming Timing',url:'/mic-practice.html?mode=timing',note:'Choose one pattern. Keep the arm moving evenly; slow down until the strokes are relaxed and regular.'},scales:{title:'Scales',url:'/scale-practice.html',note:'Use one scale position. Play slowly and evenly before increasing tempo, then make a short phrase with those notes.'},find:{title:'Find the Notes',url:'/fretboard-map.html?mode=quiz',note:'Work on a small area of the fretboard. Say the note name before you play it.'},song:{title:'Play a song',url:'/song-library.html',note:'Apply the skill in one chosen song. Repeat a tricky passage slowly, then finish with a comfortable play-through.'},rest:{title:'Recovery break',url:null,note:'Put the guitar down. Stand or change position, release your hands, and breathe. Resume comfortably.'}};
+const goals={balanced:{label:'Balanced practice',drills:['changes','match'],share:.4,why:'Clean changes first, then chord timing in a song. Finish by applying the work musically.'},changes:{label:'Chord changes',drills:['changes','bar'],share:.35,why:'Short chord-change rounds build familiarity, then bar practice puts those changes into rhythm.'},rhythm:{label:'Rhythm & strumming',drills:['strum','bar'],share:.35,why:'Establish a steady strum before adding chord changes. Carry that groove into a song.'},notes:{label:'Notes & scales',drills:['scales','find'],share:.4,why:'Explore one scale position, recall the notes, then use the sounds in a song.'},songs:{label:'Song preparation',drills:['match','changes'],share:.55,why:'Check the song’s changes, isolate a useful chord pair, then spend most of the remaining time on the song.'}};
+function generate(minutes,goal='balanced'){
+ minutes=Math.max(5,Math.min(60,Math.round(Number(minutes)||10)));if(!goals[goal])goal='balanced';const config=goals[goal],total=minutes*60,warm=(minutes<10?1:minutes<20?2:Math.min(5,Math.round(minutes*.15)))*60,restCount=minutes>=20?Math.min(4,Math.floor(minutes/10)):0,restBudget=restCount*30,song=Math.max(60,Math.round(minutes*config.share)*60),budget=total-warm-restBudget-song;
+ // Each block has an explicit purpose. Long sessions repeat short blocks,
+ // rather than stretching a single concentration task to fill the duration.
+ const drills=minutes<8?config.drills.slice(0,1):config.drills;
+ let first=drills.length===1?budget:Math.max(60,Math.round(budget*.55/60)*60);first=Math.min(budget-(drills.length>1?60:0),first);
+ if(drills.length>1){const changeCap=6*60;if(drills[0]==='changes')first=Math.min(first,changeCap);if(drills[1]==='changes')first=budget-Math.min(changeCap,Math.max(60,Math.round((budget-first)/60)*60));}
+ const blocks=[{kind:'warmup',seconds:warm}],queues=drills.map((kind,i)=>({kind,left:i===0?first:budget-first}));
+ while(queues.some(q=>q.left>0))for(const q of queues){if(q.left<=0)continue;const seconds=Math.min(q.kind==='changes'?60:180,q.left);blocks.push({kind:q.kind,seconds});q.left-=seconds;}
+ let songLeft=song;while(songLeft>0){const seconds=Math.min(300,songLeft);blocks.push({kind:'song',seconds});songLeft-=seconds;}
+ const steps=[];let elapsed=0,rests=0,rounds=0;
+ for(let i=0;i<blocks.length;i++){const block=blocks[i];steps.push({...activities[block.kind],...block,round:block.kind==='changes'?++rounds:undefined});elapsed+=block.seconds;
+  const remainingBlocks=blocks.length-i-1,remainingRests=restCount-rests,target=(total-restBudget)/(restCount+1)*(rests+1);
+  if(remainingRests>0&&remainingBlocks>0&&block.kind!=='warmup'&&(elapsed>=target||remainingBlocks<=remainingRests)){steps.push({...activities.rest,kind:'rest',seconds:30});rests++;}}
+ // Very short block lists can need a final recovery slot before the last song.
+ while(rests<restCount){const last=steps.length-1;steps.splice(last,0,{...activities.rest,kind:'rest',seconds:30});rests++;}
+ if(steps.reduce((sum,s)=>sum+s.seconds,0)!==total)throw new Error('Routine duration mismatch');
+ return {version:1,minutes,goal,why:config.why,steps};
+}
+const api={generate,goals,activities};root.GuitarRoutinePlan=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);

@@ -2,7 +2,7 @@ const assert=require('assert/strict'),a=require('../src/GuitarPracticeLab.Web/ww
 const names=['G','C','D','G','Em','C','D','G'];const hits=names.map((name,i)=>({name,key:'1:'+i,page:1,x:.1,y:i/10,width:.04,height:.01}));const changes=names.map((name,i)=>({name,time:i*4}));
 let result=a.align(changes,hits);assert.deepEqual(result.map(r=>r.hit.key),hits.map(h=>h.key));assert.ok(result.every(r=>r.confident));
 result=a.align([{name:'X',time:0},{name:'D',time:3}],hits);assert.equal(result[0].hit,null);
-result=a.align([{name:'G',time:0}],hits);assert.equal(result[0].confident,false);result=a.align([{name:'G',time:0}],hits,{0:'1:7'});assert.equal(result[0].hit.key,'1:7');assert.equal(result[0].confident,true);
+result=a.align([{name:'G',time:0}],hits);assert.equal(result[0].hit.key,'1:0');assert.equal(result[0].confident,true);result=a.align([{name:'G',time:0}],hits,{0:'1:7'});assert.equal(result[0].hit.key,'1:7');assert.equal(result[0].confident,true);
 assert.equal(a.normalize('F♯m'),a.normalize('Gbm'));assert.notEqual(a.normalize('G'),a.normalize('G5'));
 const repeated=a.align([...changes,...changes.map(c=>({...c,time:c.time+32}))],hits,{8:'1:0'});assert.equal(repeated[8].hit.key,'1:0');assert.equal(repeated.length,16);
 const edited=[{name:'G',time:0},{name:'D',time:2.23},{name:'C',time:4}];assert.equal(a.indexAt(2.1,edited,null),0);assert.equal(a.indexAt(2.1,edited,{bpm:120,meter:'4/4',firstDownbeat:0}),1);assert.equal(a.indexAt(2.1,edited,{bpm:120,meter:'4/4',firstDownbeat:.2}),0);assert.equal(a.indexAt(2.25,edited,{bpm:120,meter:'4/4',firstDownbeat:.2}),1);assert.equal(a.indexAt(2.2,edited,{bpm:60,meter:'6/8',firstDownbeat:0}),0);assert.equal(a.indexAt(2.34,edited,{bpm:60,meter:'6/8',firstDownbeat:0}),1);
@@ -51,3 +51,39 @@ assert.deepEqual(migrated.anchors,{0:'g',2:'em','2@16.000':'em2',3:'c'});assert.
 const sameNameSplit=a.migrateTimelineState(longAnalysis,{changes:[{time:0,name:'G'},{time:4,name:'G'},{time:12,name:'Em'},{time:20,name:'C'}]},marks);assert.equal(sameNameSplit.anchors[1],'g');assert.deepEqual(sameNameSplit.repeats,[{source:1,time:8},{source:2,time:16}]);
 const deleted=a.migrateTimelineState(longAnalysis,{changes:[{time:0,name:'G'},{time:20,name:'C'}]},marks);assert.equal(deleted.anchors[1],'c');assert.equal(deleted.anchors['1@16.000'],undefined);assert.deepEqual(deleted.skips,{1:true});assert.equal(marks.anchors[1],'em');
 console.log('PASS split/delete migration retains unrelated PDF anchors, skips, repeats, Auto mode and reading order');
+
+const openingHits=['A','Asus4','D','A','Bm','A','A','Asus4','D'].map((name,i)=>({name,key:'p:'+i,page:1,x:.1,y:i/10,width:.04,height:.01}));
+const openingAudio=['A','Bm','A','A','Asus4','D'].map((name,i)=>({name,time:.5+i*4}));
+assert.equal(a.align(openingAudio,openingHits)[0].hit.key,'p:0');
+assert.equal(a.align(openingAudio,openingHits,{0:'p:5'})[0].hit.key,'p:5');
+console.log('PASS opening chord defaults to first PDF occurrence; explicit later start remains authoritative.');
+
+const heldNames=[...Array(8).fill('C'),'F','C'];
+const heldHits=heldNames.map((name,i)=>({name,key:'held:'+i}));
+const heldChanges=heldNames.map((name,i)=>({name,time:i*2.4,pdfChordIndex:i}));
+assert.deepEqual(a.align(heldChanges,heldHits).map(e=>e.hit.key),heldHits.map(h=>h.key));
+assert.equal(a.align(heldChanges,heldHits,{2:'held:5'})[2].hit.key,'held:5');
+const stale=heldChanges.map(c=>({...c,pdfChordIndex:999}));
+assert.doesNotThrow(()=>a.align(stale,heldHits));
+console.log('PASS timed identical PDF occurrences, explicit correction precedence and incompatible occurrence fallback');
+
+const loopHits=['C','G','C'].map((name,i)=>({name,key:'loop:'+i}));const loopChanges=[0,1,0,1,2].map((pdfChordIndex,i)=>({name:loopHits[pdfChordIndex].name,time:i*2,pdfChordIndex}));assert.deepEqual(a.align(loopChanges,loopHits).map(e=>e.hit.key),['loop:0','loop:1','loop:0','loop:1','loop:2']);console.log('PASS guided interlude loops revisit their PDF positions before the next verse');
+
+const manualHits=['C','C','C','C','F'].map((name,i)=>({name,key:'manual:'+i}));
+const manualChanges=[{time:0,name:'C',pdfChordIndex:0},{time:2,name:'C',repeat:true},{time:4,name:'C',pdfChordIndex:1},{time:6,name:'F',pdfChordIndex:4}];
+const staleEntries=manualChanges.map((c,i)=>({time:c.time,hit:manualHits[0],confident:true}));
+const continued=a.continueFromAnchors(staleEntries,manualChanges,manualHits,{1:'manual:2'});
+assert.equal(continued[2].hit.key,'manual:3');assert.equal(continued[3].hit.key,'manual:4');
+const blocked=a.continueFromAnchors(staleEntries,manualChanges.map((c,i)=>i===2?{...c,name:'G'}:c),manualHits,{1:'manual:2'});
+assert.equal(blocked[2].hit,null);assert.equal(blocked[2].blockedByManualOrder,true);
+console.log('PASS saved repeat marks establish forward continuation and wrong detections cannot jump to another section');
+{
+const heldPositions=['G','G','F','C'].map((name,i)=>({name,key:'held:'+i}));
+const heldChanges=['G','G','G','F','C'].map((name,i)=>({name,time:i}));
+const heldEntries=heldChanges.map((c,i)=>({time:c.time,hit:i===0?heldPositions[0]:null,confident:i===0}));
+assert.deepEqual(a.continueFromAnchors(heldEntries,heldChanges,heldPositions,{0:'held:0'}).map(e=>e.hit?.key),['held:0','held:1','held:1','held:2','held:3']);
+const duplicatedPrint=['D','D','Cadd9','G'].map((name,i)=>({name,key:'verse:'+i}));
+const verseChanges=['D','Cadd9','G'].map((name,i)=>({name,time:i}));
+assert.deepEqual(a.continueFromAnchors(verseChanges.map(c=>({time:c.time,hit:null})),verseChanges,duplicatedPrint,{0:'verse:0'}).slice(1).map(e=>e.hit.key),['verse:2','verse:3']);
+console.log('PASS held detections reuse their PDF spot and duplicate printed holds do not block the next distinct chord');
+}

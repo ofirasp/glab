@@ -83,6 +83,7 @@
     starting=true;
     const songId=song?.id;
     try{
+      if(songAudioUnlock)await songAudioUnlock;
       audio.pause();
       const list=await PiMicrophone.load(device);
       if(song?.id!==songId)return;
@@ -94,7 +95,7 @@
   }
 
   async function listen() {
-    if (!validRun() || capture || audio.paused || document.hidden || takingSongRecording) return;
+    if (primingSongAudio || !validRun() || capture || audio.paused || document.hidden || takingSongRecording) return;
     const current = run;
     const controller = new AbortController();
     capture = controller;
@@ -127,7 +128,7 @@
 
   toggle.onclick = () => {
     if (validRun()) { stop(); status('Chord match off.'); return; }
-    audio.pause();
+    if(!primingSongAudio)audio.pause();
     void startDirect();
   };
   device.onchange = () => {

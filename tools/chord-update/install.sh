@@ -29,7 +29,7 @@ for name,allowed in json.loads(m.read_text()).items():
  if value not in [allowed['before'],allowed['after'],*allowed.get('compatible',[]),*allowed.get('preserve',[])]:raise SystemExit('Local changes found in '+name+'. Please sync the Pi source before installing. No app files changed.')
 print('Source compatibility checked.')
 PY
-sudo apt-get install -y poppler-utils alsa-utils swayidle playerctl python3-pymupdf
+sudo apt-get install -y poppler-utils alsa-utils pulseaudio-utils swayidle playerctl python3-pymupdf nodejs
 mkdir -p "$backup/source" "$stage"
 python3 - <<'PY'
 import json,os,shutil
@@ -107,6 +107,23 @@ PYCODE
 # Build before touching the running service.
 dotnet publish "$project" -c Release -o "$stage"
 install -m 644 "$project/continuous-pdf.py" "$stage/continuous-pdf.py"
+# Record the actual published build, so Song Studio offers only newer updates.
+CHORD_STAGE="$stage" CHORD_INSTALLER="$bundle/install.sh" python3 - <<'RELEASE_RECORD'
+import hashlib,json,os,zipfile
+from pathlib import Path
+manifest=json.loads(Path(os.environ['CHORD_MANIFEST']).read_text())
+identity={'sources':{name:entry['after'] for name,entry in manifest.items()},'installer':hashlib.sha256(Path(os.environ['CHORD_INSTALLER']).read_bytes()).hexdigest()}
+release_id=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+record={'releaseId':release_id,'builtAt':None}
+archive=Path(os.environ['CHORD_INSTALLER']).resolve().parents[1]/'update.zip'
+if archive.is_file():
+    try:
+        with zipfile.ZipFile(archive) as bundle:published=json.loads(bundle.comment)
+        if published.get('releaseId')==release_id:record['builtAt']=published.get('builtAt')
+    except (ValueError,zipfile.BadZipFile):pass
+(Path(os.environ['CHORD_STAGE'])/'pi-app-release.json').write_text(json.dumps(record))
+RELEASE_RECORD
+
 sudo systemctl stop guitar-practice-lab
 service_stopped=1
 mv "$lab/published" "$backup/published"

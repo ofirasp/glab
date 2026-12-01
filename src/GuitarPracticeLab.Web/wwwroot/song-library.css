@@ -11,7 +11,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .top .button:first-child{margin-left:0}
 #songTitle{flex:1;min-width:0;margin:0;padding:0 4px;display:block;text-align:center;white-space:nowrap;text-overflow:ellipsis}
 .split{display:grid;grid-template-columns:minmax(0,3fr) minmax(180px,1fr);gap:8px;min-height:0}
-.sheet{display:grid;grid-template-rows:40px minmax(0,1fr)42px;min-width:0;min-height:0;background:#19283a;border-radius:10px;overflow:hidden}
+.sheet{display:grid;min-width:0;min-height:0;background:#19283a;border-radius:10px;overflow:hidden}
 .pagebar{position:relative;display:flex;align-items:center;gap:4px;padding:0 4px}
 .pagebar button{min-width:40px;min-height:34px;font-size:21px;padding:0}
 #simpleVersionControl{display:flex;align-items:center;gap:4px;padding:0 6px;min-height:36px;font-size:13px;white-space:nowrap;cursor:pointer}
@@ -95,8 +95,6 @@ button.danger{background:#592a32;border-color:#c36a79;color:#fff}
 .volumecontrols input{width:100%;min-width:0;height:40px;margin:0;accent-color:#77adff;touch-action:pan-y}
 .volumecontrols output{font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
 .reader-volume{display:none}
-body.reader .sheet{grid-template-rows:40px minmax(0,1fr)42px 48px 42px 34px}
-body.reader.reader-controls-collapsed .sheet{grid-template-rows:minmax(0,1fr)34px}
 body.reader .reader-volume{display:grid;padding:0 8px;border-top:1px solid #40546e;grid-template-columns:76px minmax(0,1fr) 40px}
 
 /* Chord targets scale with the PDF image without changing Follow coordinates. */
@@ -217,8 +215,6 @@ body.chord-focus #stageBeatGraphic{height:62px}
 
 .beat-heading>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .beat-heading>div{flex-shrink:0}
-
-body.split-bar-view .sheet{grid-template-rows:82px minmax(0,1fr)42px}
 .pagebar>#stageBeats{flex:1;min-width:0;padding:0 3px}
 .pagebar .beat-heading{height:27px}
 .pagebar #stageBeatGraphic{height:50px}
@@ -230,11 +226,14 @@ body.split-bar-view .sheet{grid-template-rows:82px minmax(0,1fr)42px}
 #readerBottom #readerControlsToggle{flex:0 0 auto;min-height:36px;margin:0;border-radius:9px}
 #readerBottom #stagePlay{min-width:58px;min-height:36px}
 #readerBottom #stageScore{max-width:125px;overflow:hidden;text-overflow:ellipsis}
-body.reader .sheet{grid-template-rows:40px minmax(0,1fr)42px 48px 42px 44px}
-body.reader.reader-controls-collapsed .sheet{grid-template-rows:minmax(0,1fr)44px}
 
 #alternatePreview{min-height:0;max-height:275px}
 #alternatePreview svg{width:100%;height:100%;max-height:275px}
+#alternateChordDialog[open]{grid-template-rows:44px minmax(0,1fr)40px 44px}
+#alternateChordDialog .chordbody{grid-template-rows:minmax(0,1fr)}
+#alternateChordDialog #alternatePreview{height:100%;display:flex;align-items:center;justify-content:center}
+#alternateChordDialog #alternatePreview svg{width:auto;max-width:100%;height:100%;max-height:100%;aspect-ratio:1}
+.alternate-shape-navigation button{min-width:110px}.alternate-shape-navigation span{font-size:13px;text-align:center}
 
 #songCountIn[open]{position:fixed;inset:0;width:min(280px,calc(100vw - 32px));height:min(300px,calc(100dvh - 32px));max-width:none;max-height:none;margin:auto;border:1px solid #6884a6;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101827fa}
 #songCountIn::backdrop{background:#050b1466}
@@ -267,13 +266,7 @@ body.reader.reader-controls-collapsed .sheet{grid-template-rows:minmax(0,1fr)44p
 /* The music is the main surface; extra controls remain available on demand. */
 body.clean-song .split{grid-template-columns:minmax(0,1fr)}
 body.clean-song .companion,body.clean-song .top>strong{display:none}
-body.clean-song .sheet{grid-template-rows:40px minmax(0,1fr)44px}
-body.clean-song.split-bar-view .sheet{grid-template-rows:82px minmax(0,1fr)44px}
 body.clean-song .readerbar,body.clean-song .reader-volume{display:none!important}
-body.clean-song.controls-open .sheet,body.clean-song.follow-recording .sheet{grid-template-rows:40px minmax(0,1fr)42px 44px}
-body.clean-song.split-bar-view.controls-open .sheet,body.clean-song.split-bar-view.follow-recording .sheet{grid-template-rows:82px minmax(0,1fr)42px 44px}
-body.clean-song.reader.reader-controls-collapsed .sheet{grid-template-rows:minmax(0,1fr)44px}
-body.clean-song.reader.reader-controls-collapsed.follow-recording .sheet{grid-template-rows:minmax(0,1fr)42px 44px}
 body.clean-song.follow-recording #readerControls[hidden]{display:contents!important}
 body.clean-song #readerBottom{padding:3px 8px;gap:8px}
 body.clean-song #stageScore{display:none}
@@ -331,9 +324,6 @@ body.clean-song #stageVolumeControls{display:flex;flex:0 0 118px;align-items:cen
 body.clean-song #stageMute{flex:0 0 30px;min-width:30px;min-height:36px;padding:3px;font-size:16px}
 body.clean-song #stageVolume{width:85px;min-width:0;min-height:30px;margin:0;accent-color:#8bb7f2}
 @media(max-width:700px){body.clean-song #readerBottom{gap:4px}body.clean-song #stageVolumeControls{flex-basis:92px}body.clean-song #stageVolume{width:59px}}
-
-body.clean-song.chord-focus .sheet{grid-template-rows:minmax(0,1fr)44px}
-body.clean-song.chord-focus.controls-open .sheet,body.clean-song.chord-focus.follow-recording .sheet{grid-template-rows:minmax(0,1fr)42px 44px}
 
 body.chord-focus #follow{display:none}
 
@@ -426,3 +416,94 @@ button.song-action-icon{flex:0 0 44px;min-width:44px;width:44px;height:42px;min-
 .player-icon{display:inline-block;vertical-align:middle;pointer-events:none}.readerbar #readerPlay{min-width:44px}#toolsBack,#toolsForward{min-width:44px}#stageTransport #stagePlay{min-width:44px}
 
 #notesMatchScores{flex-shrink:0;gap:8px}#notesMatchScores[hidden]{display:none}#notesMatchScores>div{padding:5px 9px}#notesMatchScores p{margin:2px 0;font-size:12px}
+
+.notes-image-frame{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;border-radius:10px}.notes-image-frame #noteImageViewport{height:100%;width:100%;touch-action:none;cursor:grab}.notes-image-frame #noteImageViewport:active{cursor:grabbing}.notes-image-frame .image-side{position:absolute;top:50%;transform:translateY(-50%);width:44px;min-width:44px;height:56px;padding:0;border:1px solid #abc1da;background:#15273be8;color:white;font-size:38px;line-height:1;z-index:2;box-shadow:0 2px 8px #0005}.notes-image-frame .previous{left:7px}.notes-image-frame .next{right:7px}.notes-image-frame .image-side:disabled{opacity:.25}.notes-image-toolbar #noteImageCount{max-width:none}
+
+#extractionRulesDialog{width:min(740px,calc(100vw - 24px));height:min(420px,calc(100dvh - 24px));overflow:hidden}#extractionRulesDialog[open]{display:flex;flex-direction:column;gap:8px}#extractionRulesDialog>p{margin:0}#extractionRuleList{flex:1;min-height:40px;overflow:auto;display:flex;flex-direction:column;gap:5px}.extraction-rule-row{display:flex;align-items:center;gap:12px;padding:4px 10px;background:#122238;border-radius:8px}.extraction-rule-row strong{flex:1}.extraction-rule-row button{width:44px;min-height:38px;padding:6px}.extraction-rule-row svg{width:20px;height:20px}.extraction-rule-form{display:grid;grid-template-columns:minmax(130px,1.6fr) 20px minmax(70px,.7fr) minmax(115px,1.2fr) 44px;gap:8px;align-items:end}.extraction-rule-form label{display:flex;flex-direction:column;gap:4px;font-size:12px}.extraction-rule-form select{width:100%;min-width:0;min-height:40px}.extraction-rule-form>span{align-self:center;font-size:22px}#extractionRuleStatus{min-height:18px}#extractionRulesDialog .dialogfoot{margin:0;flex-shrink:0}#extractionRuleSummary{font-size:12px}
+
+.analysis-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.analysis-actions{display:flex;gap:8px;flex-wrap:wrap}.analysis-options select{max-width:100%}
+
+.analysis-lyrics{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.analysis-lyrics input{width:24px;height:24px;flex:0 0 24px;margin:0}
+
+#noteImageViewport{scrollbar-width:none}#noteImageViewport::-webkit-scrollbar{display:none;width:0;height:0}
+
+#pdfSyncViewport{scrollbar-width:auto;scrollbar-color:#7e96b0 #263c53}#pdfSyncViewport::-webkit-scrollbar{display:block;width:14px;height:14px}
+#pdfSyncViewport::-webkit-scrollbar-track,#pdfSyncViewport::-webkit-scrollbar-corner{background:#263c53}#pdfSyncViewport::-webkit-scrollbar-thumb{background:#7e96b0;border:3px solid #263c53;border-radius:8px}
+body:not(.pdf-playing) #pdfViewport{overflow:scroll;scrollbar-width:auto;scrollbar-color:auto}
+body:not(.pdf-playing) #pdfViewport::-webkit-scrollbar{display:block;width:14px;height:14px}
+body:not(.pdf-playing) #pdfViewport::-webkit-scrollbar-track,body:not(.pdf-playing) #pdfViewport::-webkit-scrollbar-corner{background:#263c53}
+body:not(.pdf-playing) #pdfViewport::-webkit-scrollbar-thumb{background:#7e96b0;border:3px solid #263c53;border-radius:8px}
+body.pdf-playing #pdfViewport{scrollbar-width:none}body.pdf-playing #pdfViewport::-webkit-scrollbar{display:none;width:0;height:0}
+
+#noteImageViewport.image-zoomed{touch-action:none}
+
+/* Library arrows share the existing footer, leaving the full list height for songs. */
+#libraryDialog{width:min(900px,calc(100vw - 16px));height:min(760px,calc(100dvh - 16px));grid-template-rows:36px minmax(0,1fr)40px;gap:6px;padding:10px}
+#libraryDialog .library-body{display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:0 0 4px;min-height:0}
+#libraryDialog #search{flex:0 0 36px;min-height:36px;margin:0;padding:6px 8px}
+.song-browser{display:flex;min-height:0;flex:1}
+#songList{display:flex;flex:1;flex-direction:column;gap:6px;min-height:0;overflow:hidden;outline-offset:-2px}
+#songList .songrow{flex:0 0 auto;margin:0;min-height:58px;padding:6px 8px;gap:6px}
+#songList .songrow strong{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+#songList .songrow small{margin-top:2px;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#libraryDialog .song-list-arrow{position:relative;display:grid;place-items:center;justify-self:center;width:44px;height:40px;min-height:40px;padding:4px;border-radius:9px;background:#253e56;border:1px solid #688da8}
+#libraryDialog .song-list-arrow::before{content:"";position:absolute;inset:-2px 0}
+.song-list-arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#libraryDialog #libraryCount{margin-left:auto;font-size:12px;color:#b8ccdf}
+#libraryDialog .dialoghead button,#libraryDialog .dialogfoot>button{min-height:36px;height:36px}
+#libraryDialog .dialoghead h2{font-size:19px}
+#libraryDialog .library-nav{display:flex;gap:6px;flex:0 0 auto}
+#libraryDialog .dialogfoot{gap:10px}
+#songList .songrow button{min-width:64px;min-height:38px;height:38px;padding:4px 8px}
+
+/* Controls have their own top row; hidden rows collapse without taking PDF space. */
+.sheet{grid-template-areas:"toolbar" "pagebar" "stage" "readerbar" "volume" "bottom";grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
+#readerTopBar{grid-area:toolbar;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:start;padding:4px 8px;background:#142438;min-width:0}
+#readerHeaderLeft{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;min-height:36px}
+#readerHeaderLeft #stageBeatCaption{flex:0 1 auto;min-width:0;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#b9cde6}
+#readerHeaderLeft #simpleVersionControl{min-height:36px;font-size:12px;padding:0}
+#readerExtraControls{display:flex;flex-wrap:wrap;flex:1 1 auto;gap:5px;min-width:0;padding:0}
+#readerExtraControls button{flex:0 0 auto;min-height:36px;padding:4px 8px;font-size:12px}
+#readerExtraControls #zoomIn,#readerExtraControls #zoomOut{flex:0 0 34px;font-size:21px;padding:0}
+#readerExtraControls #previous,#readerExtraControls #next{min-width:34px;font-size:21px;padding:0 8px}
+#readerExtraControls #pageNumber{margin:0 2px;font-size:12px;align-self:center}
+#readerExtraControls .auto-pdf-check{min-height:36px;display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+#readerHeaderLeft #rhythmButtons{display:flex;align-items:center;gap:4px;padding-left:7px;border-left:1px solid #566b82}
+#readerHeaderLeft #rhythmButtons button{min-height:36px;padding:3px 7px;font-size:12px;margin:0}
+#readerTopBar #stageTrack{display:inline-flex;min-height:36px;margin:0;padding:4px 9px;font-size:12px}
+#readerTopBar #readerControlsToggle{min-height:36px;min-width:38px;width:38px;margin:0;padding:4px 8px;border-radius:9px;white-space:nowrap}
+#readerPageControls{grid-area:pagebar}
+#readerStage{grid-area:stage}
+#readerBar{grid-area:readerbar}
+.reader-volume{grid-area:volume}
+#readerBottom{grid-area:bottom}
+body.follow-recording #readerExtraControls[hidden]{display:flex!important}
+body.clean-song #stageBeats,body.reader #stageBeats{flex-basis:62px}
+body.chord-focus #stageBeats{flex-basis:66px}
+body.chord-focus #readerExtraControls #follow{display:inline-flex}
+@media(max-width:900px){#readerTopBar{gap:5px;padding:3px 6px}#readerExtraControls{gap:4px}#readerExtraControls button{padding:4px 6px}#readerHeaderLeft #stageBeatCaption{display:none}}
+
+#readerHeaderLeft #simpleVersion{width:auto;min-width:94px;height:36px;min-height:36px;margin:0;padding:3px 24px 3px 8px;font-size:12px}#readerControlsToggle.active{background:#29486c;border-color:#6ca8e9}#readerControlsToggle svg{display:block}
+
+/* The header owns the reveal button; collapsed controls consume no sheet row. */
+.top #stageBeatCaption{flex:0 0 auto;max-width:165px;font-size:11px;color:#b9cde6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+header.top #readerControlsToggle{flex:0 0 38px;min-width:38px;width:38px;min-height:36px;padding:4px;border-radius:9px}
+.top #readerControlsToggle svg{transition:transform .16s ease}
+.top #readerControlsToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#readerTopBar{grid-template-columns:minmax(0,1fr)}
+body.follow-recording #readerTopBar[hidden]{display:grid!important}
+@media(max-width:900px){.top #stageBeatCaption{max-width:120px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.top #readerControlsToggle svg{transition:none}}
+
+body.pdf-playing #pdfViewport{overflow:hidden;touch-action:none;overscroll-behavior:none}
+#follow,#autoPdfResume,#recordFollow{display:none!important}
+
+/* The PDF tools and the shared chord/vocal actions occupy separate groups. */
+#pdfViewControls{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+body.chord-focus #pdfViewControls{display:none}
+#readerRightActions{display:flex;align-items:center;gap:5px;margin-left:auto;flex:0 0 auto}
+#readerHeaderLeft #rhythmButtons{flex:0 0 auto}
+#readerTopBar #readerRightActions button{display:inline-flex;align-items:center;justify-content:center;min-width:38px;width:38px;min-height:36px;padding:5px}
+#readerRightActions svg{width:24px;height:24px;display:block;pointer-events:none}
+#readerRightActions .reader-action-divider{width:1px;height:24px;flex:0 0 1px;margin:0 6px;background:#536d88}
+#readerTopBar #stageTrack[aria-pressed=true]{background:#29486c;border-color:#83b4cf}

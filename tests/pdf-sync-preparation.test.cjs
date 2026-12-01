@@ -1,0 +1,12 @@
+const assert=require('assert/strict'),a=require('../src/GuitarPracticeLab.Web/wwwroot/pdf-chord-alignment.js'),p=require('../src/GuitarPracticeLab.Web/wwwroot/pdf-sync-preparation.js');
+const song={id:'11111111-1111-1111-1111-111111111111',pdfVersion:'pdf-v1',updated:'2026-11-30T00:00:00Z',title:'Practice',chordAnalysis:{changes:[{time:0,name:'C'},{time:4,name:'Gsus4'},{time:8,name:'Am'}]},extractionRules:{Gsus4:'G'}};
+const pages=[{number:1,chords:['C','Gsus4','Am'].map((name,i)=>({name,x:i/4,y:.1,width:.05,height:.02}))}];
+const expectedIdentity=JSON.stringify([song.id,'',song.pdfVersion,song.chordAnalysis.changes,{},song.extractionRules]);
+assert.equal(a.identity(song,song.chordAnalysis,{},song.extractionRules),expectedIdentity);
+let hash=2166136261;for(const c of expectedIdentity)hash=Math.imul(hash^c.charCodeAt(0),16777619);
+const plan=p.prepare({song,pages});assert.equal(plan.key,`guitar-auto-pdf-${song.id}-${hash>>>0}`);assert.equal(plan.aligned,3);assert.equal(plan.toCheck,0);assert.deepEqual(plan.state,{anchors:{},skips:{},repeats:[],mode:'auto'});
+assert.notEqual(p.prepare({song:{...song,chordAnalysis:{changes:[{time:1,name:'C'}]}},pages}).key,plan.key);
+const hebrew={...song,title:'תרגול',chordAnalysis:{changes:[{time:0,name:'Am'},{time:4,name:'Gsus4'},{time:8,name:'C'}]}};assert.equal(p.prepare({song:hebrew,pages}).aligned,3);
+assert.throws(()=>p.prepare({song,pages:[]}),/No selectable/);assert.throws(()=>p.prepare({song:{...song,chordAnalysis:null},pages}),/Analyze chords/);
+assert.throws(()=>p.prepare({song:{...song,chordAnalysis:{changes:[{time:0,name:'F#'}]}},pages}),/No analyzed chords/);
+console.log('PASS shared browser/Pi identity, extraction rules, Hebrew order, Auto mode, timeline invalidation and clear scanned/unmatched/no-analysis errors');

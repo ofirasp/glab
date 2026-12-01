@@ -1,4 +1,6 @@
-# Chord popup update
+# Chord analysis and practice update
+
+Analyzer changes use [practical cross-track review](QUALITY.md); numerical comparisons are optional. Lyric assistance remains experimental, with known Brown Eyed Girl errors still under investigation.
 
 Run `bash tools/chord-update/install.sh` on the Pi from the repository root.
 The installer also works from the standalone update ZIP's extracted directory.
@@ -101,3 +103,39 @@ Auto PDF Follow preview: Songs → Tools → Analyze → Analyze chords, then Sy
 Import can find a uniquely named original MP3 in recordings and offers capo selection plus automatic chord/rhythm analysis. Unidentified meter defaults to 4/4. Existing audio, manual chord corrections and saved rhythm are preserved on reimport.
 
 The song control panel includes an Auto PDF checkbox (off = recorded Manual Follow). Sync PDF can clear a section correction or all PDF sync corrections without deleting Follow cues. Library refreshes when opened, including songs imported from Mac Song Studio.
+
+Analyze chords now defaults to Follow PDF order. The previous Audio estimate remains selectable. Restore previous analysis recovers an earlier version; manually corrected versions survive repeated automatic drafts. Song Studio 2.4.6 → Edit → Prepare lyric hints (English / Hebrew) saves optional hints without replacing the timeline. Then use Analyze chords on the Pi. Load lyric hints can import a prepared JSON file manually. Review and edit estimated times; word hints are not exact chord-change boundaries.
+
+Song Studio uploads can now request server-side Sync PDF after chord analysis. This update installs Node.js for the Pi-side runner, which uses the same JavaScript matcher and storage identity as the browser. Automatic preparation creates a new Auto PDF setup only when that identity has no saved setup; existing anchors, skips, repeats and follow mode are retained. The Mac can also prepare lyric hints from its already-separated vocals before analysis. These are separate upload checkboxes.
+
+PDF version selection is remembered separately for each song in the Pi browser.
+Main, Simple and Auto PDF choices survive reopening and browser reloads; delayed
+Simple discovery restores the saved choice without changing the audio track.
+An unavailable saved version falls back to the opened sheet.
+
+Sync PDF editing now shows horizontal/vertical scrollbars and supports mouse-style
+Pi touch dragging as well as native touch. Dragging over a printed chord pans
+without saving it; a deliberate tap still saves the match. Wheel and scrollbar
+navigation remain available. The alternate chord chooser includes Previous/count/
+Next shape browsing; Use this chord saves the exact previewed voicing. Chord Focus
+uses the displayed PDF's shape preference, including Auto versions, and updates
+when the shape changes while paused. Chords and vocals/backing actions have a
+spaced divider. Exercise list paging arrows are paired together above the list.
+
+Exercise list pages now fill the available height with complete measured rows
+and section headings. The former three-choice cap and vertical centering have
+been removed; arrow paging and exercise/timer selection stay independent.
+
+A saved first-PDF match following explicitly skipped opening detections is now
+kept when reanalyzing on the Pi. The printed verse cannot be consumed during
+that ignored instrumental lead-in; the ordinary analyzer path is unchanged
+without a marked start. Invalid/impossible starts do not replace saved analysis.
+Held detections reuse their printed position, and repeated printed holds do
+not block the next distinct chord. If an automatic position is unresolved on
+the main PDF, the reader can continue with its existing recorded Follow cues
+instead of freezing; the review action stays available. Original timelines
+and prior sync identities remain recoverable.
+
+Audio settings keeps speaker selection, microphone timing, the pulse and fine
+adjustment visible together in landscape. Instructions are available through
+the small info button. The same layout is used in Songs and global settings.

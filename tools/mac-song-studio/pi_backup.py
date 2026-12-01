@@ -2,7 +2,7 @@
 import io,json,os,shutil,sys,tarfile,tempfile,time
 from pathlib import Path,PurePosixPath
 ROOTS=['GuitarPracticeLab','.config/guitar-lab-browser','.config/guitar-lab-lessons','.config/chromium','.config/wireplumber','.local/state/wireplumber']
-SKIP={'bin','obj','published','backups','updates','logs','incoming','node_modules','__pycache__','Cache','Code Cache','GPUCache','ShaderCache','GrShaderCache','DawnCache','Crash Reports','BrowserMetrics'}
+SKIP={'.playback-cache','bin','obj','published','backups','updates','logs','incoming','node_modules','__pycache__','Cache','Code Cache','GPUCache','ShaderCache','GrShaderCache','DawnCache','Crash Reports','BrowserMetrics'}
 TRANSIENT={'request.json','agent.lock','status.json','status.tmp','SingletonLock','SingletonSocket','SingletonCookie','DevToolsActivePort'}
 def allowed(name):
  p=PurePosixPath(name)
@@ -17,10 +17,14 @@ def selected(home):
     file=Path(directory)/name
     if name not in TRANSIENT and file.is_file() and not file.is_symlink():yield file
 
-def backup(home,stream):
+def backup(home,stream,progress=None):
+ files=list(selected(home));total=sum(file.stat().st_size for file in files);done=0
+ if progress:progress(5)
  with tarfile.open(fileobj=stream,mode='w|gz') as archive:
   info=json.dumps({'format':'guitar-lab-backup','version':1,'created':time.time(),'roots':ROOTS}).encode();member=tarfile.TarInfo('GuitarLab-backup.json');member.size=len(info);archive.addfile(member,io.BytesIO(info))
-  for file in selected(home):archive.add(file,arcname=file.relative_to(home).as_posix(),recursive=False)
+  for file in files:
+   size=file.stat().st_size;archive.add(file,arcname=file.relative_to(home).as_posix(),recursive=False);done+=size
+   if progress:progress(5+80*done/max(1,total))
 
 def restore(home,source):
  stamp=time.strftime('%Y%m%d-%H%M%S')+'-'+str(os.getpid());safety=home/'GuitarPracticeLab/backups'/('before-restore-'+stamp)
@@ -58,5 +62,11 @@ def restore(home,source):
  return {'files':len(names),'safety':str(safety)}
 if __name__=='__main__':
  home=Path.home()
- if sys.argv[1]=='backup':backup(home,sys.stdout.buffer)
+ if sys.argv[1]=='backup':
+  last=[-1]
+  def report(value):
+   percent=int(value)
+   if percent>last[0]:
+    last[0]=percent;print('GPL_EVENT '+json.dumps({'type':'progress','stage':'send','percent':percent,'message':'Copying Pi data to this Mac…'}),file=sys.stderr,flush=True)
+  backup(home,sys.stdout.buffer,report)
  elif sys.argv[1]=='restore':print(json.dumps(restore(home,sys.argv[2])))

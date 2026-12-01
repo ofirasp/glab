@@ -4,24 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Songs · Guitar Practice Lab</title>
-<link rel="stylesheet" href="song-library.css?v=player-icons">
-<script src="chord-shapes.js?v=minor-eleventh" defer></script>
+<link rel="stylesheet" href="song-library.css?v=sync-scroll-shape-picker-25">
+<script src="chord-shapes.js?v=barre-families-4" defer></script>
 <script src="chord-diagram.js" defer></script>
-<script src="chord-viewer.js?v=auto-pdf-pick" defer></script>
+<script src="chord-viewer.js?v=alternate-shape-picker-2" defer></script>
 <script src="/lesson-links.js" defer></script>
 <script src="/playback-wake-lock.js" defer></script>
 <script src="rhythm-points.js?v=bar-boundaries" defer></script>
 <script src="clean-chord-bars.js?v=1" defer></script>
-<script src="song-library.js?v=player-icons" defer></script>
+<link rel="stylesheet" href="song-riffs.css?v=refresh-timing-13">
+<link rel="stylesheet" href="chord-focus-neck.css?v=quiet-focus-12"><script src="guitar-neck-surface.js?v=tuner-fit-2" defer></script><script src="chord-focus-neck.js?v=riff-background-paused-10" defer></script><script src="chord-focus-lyrics.js?v=supplied-and-fragmented-5" defer></script>
+<script src="song-library-pager.js?v=touch-arrows-1" defer></script>
+<script src="song-library.js?v=marked-pdf-start-26" defer></script>
+<script src="riff-pdf-view.js?v=hidden-scrollbars-3" defer></script><script src="riff-note-timing.js?v=refresh-1" defer></script><script src="song-riffs.js?v=refresh-timing-13" defer></script>
 <script src="/pi-microphone.js?v=chord-age" defer></script>
 <script src="/song-recording.js?v=count-in-beeps" defer></script>
 <script src="/chord-change-timing.js?v=1" defer></script>
 <script src="/timing-adjustment.js?v=count-in" defer></script>
-<script src="/song-chord-match.js?v=direct-start-player-chord-match" defer></script>
+<script src="/song-chord-match.js?v=safari-unlock-direct-start-player-chord-match" defer></script>
 <script src="/song-timeline-editor.js?v=full-section-preview" defer></script>
-<script src="/guitar-strum-timing.js?v=shared-pcm" defer></script><script src="/song-timing-calibration.js?v=bar-calibration-scope" defer></script>
+<script src="/guitar-strum-timing.js?v=shared-pcm" defer></script><script src="/song-timing-calibration.js?v=compact-info-3" defer></script>
 <script src="/touch-keyboard.js?v=explicit-tap" defer></script>
-<link rel="stylesheet" href="/auto-pdf-follow.css?v=sync-error-layout"><script src="/pdf-chord-alignment.js?v=preserve-sync-marks" defer></script><script src="/auto-pdf-follow.js?v=auto-if-synced" defer></script><script src="/import-song-setup.js" defer></script><link rel="stylesheet" href="/media-controls.css?v=shared"><script src="/media-controls.js?v=shared" defer></script><link rel="stylesheet" href="/navigation-controls.css?v=shared"><script src="/navigation-controls.js?v=shared" defer></script></head>
+<link rel="stylesheet" href="/auto-pdf-follow.css?v=editor-pan-3"><script src="/pdf-chord-alignment.js?v=held-print-continuation-2" defer></script><script src="/auto-pdf-follow.js?v=marked-start-cue-fallback-6" defer></script><script src="/song-extraction-rules.js?v=1" defer></script><script src="/import-song-setup.js" defer></script><link rel="stylesheet" href="/media-controls.css?v=shared"><script src="/media-controls.js?v=shared" defer></script><link rel="stylesheet" href="/navigation-controls.css?v=shared"><script src="/navigation-controls.js?v=shared" defer></script><script src="/routine-session.js?v=entry-source-3" defer></script><script src="/routine-badge.js?v=entry-source-3" defer></script><link rel="stylesheet" href="/audio-output-settings.css?v=compact-info-2"><script src="/audio-output-settings.js?v=compact-info-2" defer></script></head>
 <body>
 <header class="top">
   <a href="/practice.html" class="button">‹ Back</a>
@@ -33,27 +37,28 @@
   <h1 id="songTitle" dir="auto">Choose a song</h1>
   <div id="takeRecordingBanner" hidden><span id="takeRecordingStatus" role="status"></span><button id="stopTake" class="danger">Stop</button></div>
   <button id="stopRecordFollow" class="danger" hidden>Stop recording</button>
+  <span id="stageBeatCaption"></span>
   <button id="chordFocusToggle" hidden aria-pressed="false">Chord Focus</button>
+  <button id="readerControlsToggle" type="button" aria-expanded="false" aria-controls="readerExtraControls readerControls rhythmButtons" hidden aria-label="Show controls" title="Show controls"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <button id="readerToggle" aria-pressed="false">FullScreen</button>
 </header>
 <main class="split">
   <section class="sheet" aria-label="Chord sheet">
+    <div id="readerTopBar" class="reader-topbar"><div id="readerHeaderLeft"><span id="cleanChordMatchStatus" hidden>Chord match on</span><span id="chordTimingFeedback" hidden role="status"></span><div id="readerExtraControls" class="cuebar" hidden><label id="simpleVersionControl" hidden><select id="simpleVersion" aria-label="PDF version"></select></label><button id="markCue" disabled>Mark here</button><button id="cuesButton" disabled>Cues <span id="cueCount">0</span></button><button id="follow" hidden aria-pressed="false" disabled>Follow</button><button id="readerFollowDown" class="follow-down" aria-label="Scroll PDF down" hidden>↓</button><div id="pdfViewControls"><label class="auto-pdf-check" title="Scroll using the synced PDF chord positions"><input id="autoPdfToggle" type="checkbox" disabled> Auto scroll</label><button id="zoomOut" aria-label="Zoom out" disabled>−</button><span id="pageNumber">No PDF selected</span><button id="zoomIn" aria-label="Zoom in" disabled>+</button><button id="previous" aria-label="Previous page" disabled>‹</button><button id="next" aria-label="Next page" disabled>›</button></div><button id="autoPdfFix" hidden>Match PDF</button><button id="watchLesson" hidden disabled>Watch lesson ↗</button><div id="readerRightActions"><button id="chordListButton" aria-label="Chords" title="Chords" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 3v18M10 3v18M15 3v18M20 3v18M5 4h15M5 10h15M5 16h15M5 21h15"/><circle cx="10" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="13" r="2" fill="currentColor"/></svg></button><span class="reader-action-divider" aria-hidden="true"></span><button id="stageTrack" disabled aria-label="Original vocals; switch to backing" title="Original vocals; switch to backing"></button></div></div><div id="autoPdfActions"><button id="autoPdfResume" hidden>Resume Auto PDF</button><button id="cancelPdfCorrection" hidden>Cancel correction</button></div><div id="rhythmButtons" role="group" aria-label="Rhythm controls"><button id="stageSyncBar" title="Tap on beat 1">Bar starts now</button><button id="addRhythmPoint" title="Mark a new bar alignment on beat 1">+ #</button><button id="stageSetRhythm">Set rhythm</button></div></div></div>
     <div id="readerPageControls" class="pagebar">
-      <button id="previous" aria-label="Previous page" disabled>‹</button>
-      <button id="next" aria-label="Next page" disabled>›</button>
+
+
       <div id="chordStrip" hidden aria-label="Previous, current and upcoming chords">
         <span id="playingChord" hidden></span>
       </div>
     </div>
     <div id="readerStage">
       <section id="fullscreenChords" hidden aria-label="Play along chords">
-        <div class="chord-card history"><small>Previous</small><strong id="stagePrevious">—</strong></div>
-        <div id="stageCurrentCard" class="chord-card current"><div><small>Current</small><strong id="stageCurrent">—</strong><span id="stageMatch"></span></div><div id="stageDiagram"></div></div>
-        <div class="chord-card upcoming"><small>Next</small><strong id="stageNext">—</strong><progress id="stageCountdown" max="1" value="0" aria-label="Time until next chord"></progress><small id="stageSeconds"></small></div>
-        <div class="chord-card later"><small>Upcoming</small><strong id="stageLater">—</strong></div>
+        <div id="stageCurrentCard" class="chord-focus-guitar"><div class="chord-focus-heading"><div class="chord-focus-current"><small>Current</small><strong id="stageCurrent">—</strong><span id="stageMatch"></span></div><div class="chord-focus-lyrics"><p id="stageFocusLyrics" dir="auto"></p><p id="stageNextLyrics" dir="auto"></p></div><div class="chord-focus-next"><small>Next</small><strong id="stageNext">—</strong></div></div><div id="stageDiagram"></div></div>
+        <p id="stageShapeCaption"></p><div class="chord-focus-change"><progress id="stageCountdown" max="1" value="0" aria-label="Time until next chord"></progress><span id="stageSeconds"></span></div>
       </section>
       <section id="stageBeats" hidden aria-label="Chord beats and bars">
-        <div class="beat-heading"><label id="simpleVersionControl" hidden><input id="simpleVersion" type="checkbox" role="switch"> Simple</label><span id="stageBeatCaption"></span><span id="cleanChordMatchStatus" hidden>Chord match on</span><span id="chordTimingFeedback" hidden role="status"></span><button id="stageTrack" disabled aria-label="Switch original and backing track">Original</button><div id="rhythmButtons" role="group" aria-label="Rhythm controls"><button id="stageSyncBar" title="Tap on beat 1">Bar starts now</button><button id="addRhythmPoint" title="Mark a new bar alignment on beat 1">+ #</button><button id="stageSetRhythm">Set rhythm</button></div></div>
+
         <div id="stageBeatGraphic"></div>
       </section>
     <div id="pdfViewport" tabindex="0" aria-label="Scroll chord sheet">
@@ -64,24 +69,14 @@
 
     </div>
     <div id="readerControls">
-      <div class="cuebar">
-        <button id="readerFollowDown" class="follow-down" aria-label="Scroll PDF down" hidden>↓</button>
-        <button id="follow" aria-pressed="false" disabled>Follow off</button><label class="auto-pdf-check" title="Use PDF chord sync instead of recorded follow"><input id="autoPdfToggle" type="checkbox" disabled> Auto PDF</label><button id="autoPdfFix" hidden>Match PDF</button>
-        <span id="pageNumber">No PDF selected</span>
-        <button id="zoomOut" aria-label="Zoom out" disabled>−</button>
-        <button id="zoomIn" aria-label="Zoom in" disabled>+</button>
-        <button id="markCue" disabled>Mark here</button>
-        <button id="watchLesson" hidden disabled>Watch lesson ↗</button>
-        <button id="chordListButton" disabled>Chords</button>
-        <button id="cuesButton" disabled>Cues <span id="cueCount">0</span></button>
-      </div>
+
       <div class="readerbar" id="readerBar">
         <button id="readerChordMatch" class="song-action-icon" aria-label="Chord match" title="Chord match" aria-pressed="false" disabled><svg viewBox="0 0 26 24" width="25" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h12v17H4zM8 3v17M12 3v10M4 8h12M4 13h9"/><circle cx="8" cy="10" r="1.5" fill="currentColor"/><path d="m15 17 3 3 5-6"/></svg></button>
         <button id="readerBack" disabled aria-label="Back 5 seconds" title="Back 5 seconds"><svg class="player-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 5v14L3 12l9-7Zm10 0v14l-9-7 9-7Z"/></svg></button>
         <button id="readerPlay" class="primary" disabled aria-label="Play" title="Play"><svg class="player-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z"/></svg></button>
 
         <button id="readerForward" disabled aria-label="Forward 5 seconds" title="Forward 5 seconds"><svg class="player-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 5v14l9-7-9-7Zm10 0v14l9-7-9-7Z"/></svg></button>
-        <span id="readerClock">0:00 / 0:00</span>
+        <span id="readerClock">0:00 / 0:00</span><select id="readerSpeed" class="player-speed" aria-label="Reader playback speed" disabled></select>
         <button id="readerLoop" aria-pressed="false" disabled>Loop off</button>
         <button id="readerTrack" disabled>Original</button>
         <button id="readerTools" class="song-action-icon" aria-label="Tools" title="Tools" ><svg viewBox="0 0 26 24" width="25" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg></button>
@@ -105,9 +100,10 @@
         <button id="stageStart" aria-label="Restart fullscreen song" title="Go to start">|&lt;</button>
         <input id="stageSeek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Fullscreen song position">
         <div id="stageVolumeControls" class="clean-transport-only"><button id="stageMute" aria-label="Mute song" aria-pressed="false">🔊</button><input id="stageVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Clean view song volume"><output id="stageVolumeValue" for="stageVolume" hidden>100%</output></div>
+        <select id="stageSpeed" class="player-speed" aria-label="Playback speed" disabled></select>
         <span id="stageScore">Chord match off</span>
       </div>
-    <button id="readerControlsToggle" type="button" aria-expanded="false" aria-controls="readerPageControls readerControls" hidden>▴ Controls</button>
+
     </div>
   </section>
   <section class="companion" aria-label="Play along controls">
@@ -125,7 +121,7 @@
         <button id="songStart" aria-label="Go to start" title="Go to start" disabled>|&lt;</button>
         <input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Song position" disabled>
       </div>
-      <div class="spread"><span id="clock">0:00 / 0:00</span><span id="speedLabel">1×</span></div>
+      <div class="spread"><span id="clock">0:00 / 0:00</span><span id="speedLabel" hidden>1×</span><select id="playerSpeed" class="player-speed" aria-label="Song playback speed" disabled></select></div>
     </div>
     <div class="volumecontrols " aria-label="Song volume">
       <button id="songMute" aria-label="Mute song" aria-pressed="false">Mute</button>
@@ -139,7 +135,6 @@
     <div class="sectioncard"><button id="followDown" class="follow-down" aria-label="Scroll PDF down" hidden>↓</button><span class="eyebrow">CURRENT SECTION</span><strong id="currentSection">No cue yet</strong><small id="nextSection">Move the PDF to a section, then tap Mark here.</small></div>
   </section>
 </main>
-<div id="autoPdfActions"><button id="autoPdfResume" hidden>Resume Auto PDF</button><button id="cancelPdfCorrection" hidden>Cancel correction</button></div>
 <footer id="status" role="status">Loading library…</footer>
 <audio id="audio" preload="metadata"></audio>
 <input id="audioFile" type="file" accept=".mp3,audio/mpeg" multiple hidden>
@@ -167,7 +162,7 @@
   <div class="dialogbody stack" id="toolsPlayback" role="tabpanel" aria-labelledby="toolsTabPlayback" hidden>
     <div class="playback-options"><label class="count-in-setting"><input id="cleanSongLayout" type="checkbox" checked> Clean song screen</label>
     <label class="count-in-setting"><input id="songCountInEnabled" type="checkbox" checked> 5-second count-in before playback</label></div>
-    <label class="auto-pdf-mode">PDF follow <select id="pdfFollowMode" disabled><option value="manual">Manual · recorded follow</option><option value="auto">Auto PDF · aligned chords</option></select></label><div class="playback-adjustments"><label>Playback speed <select id="speed" disabled><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label><button id="toolsBack" disabled aria-label="Back 5 seconds" title="Back 5 seconds"><svg class="player-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 5v14L3 12l9-7Zm10 0v14l-9-7 9-7Z"/></svg></button><button id="toolsForward" disabled aria-label="Forward 5 seconds" title="Forward 5 seconds"><svg class="player-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 5v14l9-7-9-7Zm10 0v14l9-7-9-7Z"/></svg></button></div>
+    <label class="auto-pdf-mode" hidden>PDF follow <select id="pdfFollowMode" disabled><option value="manual">Manual · recorded follow</option><option value="auto">Auto PDF · aligned chords</option></select></label><div class="playback-adjustments"><label>Playback speed <select id="speed" disabled><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label><button id="toolsBack" disabled aria-label="Back 5 seconds" title="Back 5 seconds"><svg class="player-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 5v14L3 12l9-7Zm10 0v14l-9-7 9-7Z"/></svg></button><button id="toolsForward" disabled aria-label="Forward 5 seconds" title="Forward 5 seconds"><svg class="player-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 5v14l9-7-9-7Zm10 0v14l9-7-9-7Z"/></svg></button></div>
     <div class="toolactions"><button id="setA" disabled>Set A here</button><button id="setB" disabled>Set B here</button><button id="clearLoop" disabled>Clear A/B</button><button id="toolsLoopToggle" aria-pressed="false" disabled>Loop off</button></div>
     <p id="toolsLoopTimes" class="hint">A — · B —</p>
     <p class="hint">Use −5s / +5s or the song position slider to find a passage. Set A at its start, B at its end, then turn Loop on.</p>
@@ -199,12 +194,22 @@
 <dialog id="analyzeChordsDialog" aria-labelledby="analyzeChordsTitle">
   <div class="dialoghead"><h2 id="analyzeChordsTitle">Analyze chords</h2><button data-close="analyzeChordsDialog">Close</button></div>
   <div class="dialogbody stack">
-    <p class="hint">Compare the original MP3 with chord names found in the main PDF. The detected chord appears above the PDF as the track plays and stays visible until the next chord is detected.</p>
-    <label>Recording pitch relative to PDF <select id="chordAnalysisShift"></select></label>
+    <p class="hint">Analyze the recording using the PDF chords. For a Simple PDF, consistent substitutions are inferred from the regular version.</p>
+    <div class="analysis-options"><label>Mode <select id="chordAnalysisMode"><option value="pdf">Follow PDF order</option><option value="audio">Audio estimate</option></select></label><label>Recording pitch <select id="chordAnalysisShift"></select></label></div>
+    <label class="analysis-lyrics"><input id="chordAnalysisLyrics" type="checkbox" checked> Use saved lyric timing hints <span id="lyricHintCount" class="hint"></span></label>
+    <div class="analysis-actions"><button id="loadLyricHints">Load lyric hints</button><input id="lyricHintFile" type="file" accept="application/json,.json" hidden><button id="restoreChordAnalysis" disabled>Restore previous analysis</button></div>
     <p class="hint">If a sheet says G but the recording sounds A, select +2. A capo at fret 2 commonly needs this shift.</p>
     <p id="chordAnalysisStatus" role="status"></p>
   </div>
-  <div class="dialogfoot"><button id="runChordAnalysis" class="primary">Analyze original MP3</button></div>
+  <div class="dialogfoot"><button id="openExtractionRules">Extraction rules</button><span id="extractionRuleSummary" class="hint"></span><span class="grow"></span><button id="runChordAnalysis" class="primary">Analyze chords</button></div>
+</dialog>
+<dialog id="extractionRulesDialog" aria-labelledby="extractionRulesTitle">
+ <div class="dialoghead"><h2 id="extractionRulesTitle">Extraction rules</h2><button id="cancelExtractionRules">Cancel</button></div>
+ <p class="hint">For this song, replace every detected chord of one name with another. Applies now and to future analyses. PDF text and chord times stay unchanged.</p>
+ <div id="extractionRuleList" aria-label="Saved extraction rules"></div>
+ <div class="extraction-rule-form"><label>From PDF / extraction<select id="extractionRuleFrom" aria-label="Chord to replace"></select></label><span aria-hidden="true">→</span><label>Root<select id="extractionRuleRoot" aria-label="Replacement root"></select></label><label>Type<select id="extractionRuleType" aria-label="Replacement type"></select></label><button id="addExtractionRule" aria-label="Add or update rule" title="Add or update rule">＋</button></div>
+ <p id="extractionRuleStatus" class="hint" role="status"></p>
+ <div class="dialogfoot"><span class="hint">Remove a rule to restore its extracted names.</span><span class="grow"></span><button id="saveExtractionRules" class="primary">Save &amp; apply</button></div>
 </dialog>
 <dialog id="recordReviewDialog" aria-labelledby="recordReviewTitle">
   <div class="dialoghead"><h2 id="recordReviewTitle">Record &amp; Review</h2><button data-close="recordReviewDialog">Close</button></div>
@@ -239,7 +244,7 @@
 
 <dialog id="rhythmPointsDialog" aria-labelledby="rhythmPointsTitle">
   <div class="dialoghead"><h2 id="rhythmPointsTitle">Rhythm points</h2><button data-close="rhythmPointsDialog">Close</button></div>
-  <div class="dialogbody stack"><p class="hint">Tap + # on beat 1 during playback. Each point starts its own bar alignment. Edit its tempo if needed. Independent of Record Follow.</p><div id="rhythmPointsList"></div></div>
+  <div class="dialogbody stack"><p class="hint">Tap + # on beat 1 during playback. Each point starts its own bar alignment. Edit its tempo if needed. Independent of your PDF cues.</p><div id="rhythmPointsList"></div></div>
   <div class="dialogfoot"><button id="pointPlay">Play / Pause</button><span id="pointClock"></span><button id="markRhythmPoint">+ # Mark beat 1 now</button></div>
 </dialog>
 
@@ -285,8 +290,8 @@
 </dialog>
 <dialog id="libraryDialog">
   <div class="dialoghead"><h2>Song library</h2><button data-close="libraryDialog">Close</button></div>
-  <div class="dialogbody"><input id="search" type="search" placeholder="Find a song…" aria-label="Find a song"><div id="songList"></div></div>
-  <div class="dialogfoot"><button id="libraryImport" class="primary">Import PDF</button><span id="libraryCount"></span></div>
+  <div class="dialogbody library-body"><input id="search" type="search" placeholder="Find a song…" aria-label="Find a song"><div class="song-browser"><div id="songList" role="group" tabindex="0" aria-live="polite"></div></div></div>
+  <div class="dialogfoot"><button id="libraryImport" class="primary">Import PDF</button><span id="libraryCount"></span><div class="library-nav" role="group" aria-label="Song pages"><button id="songListUp" class="song-list-arrow" type="button" aria-label="Show earlier songs" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button id="songListDown" class="song-list-arrow" type="button" aria-label="Show more songs" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
 </dialog>
 <dialog id="importDialog">
   <div class="dialoghead"><h2>Import a song</h2><button data-close="importDialog">Cancel</button></div>
@@ -304,8 +309,8 @@
 </dialog>
 <dialog id="cueDialog">
   <div class="dialoghead"><h2>Song cues</h2><button data-close="cueDialog">Close</button></div>
-  <div class="dialogbody"><p class="hint">A cue links the current recording time to a position on the PDF. Tap a cue to jump there; your reading zoom is preserved. Record Follow starts from the current playback position and captures where you stop scrolling or turn a page. Tap or hold ↓, then pause for one second to record a mark.</p><div id="cueList"></div></div>
-  <div class="dialogfoot"><button id="cueMark" class="primary">Mark current position</button><button id="recordFollow">Record Follow</button></div>
+  <div class="dialogbody"><p class="hint">A cue links the current recording time to a position on the PDF. Pause to browse and mark a position. Play resumes scrolling using your saved cues at the current track time.</p><div id="cueList"></div></div>
+  <div class="dialogfoot"><button id="cueMark" class="primary">Mark current position</button><button hidden id="recordFollow">Record Follow</button></div>
 </dialog>
 <dialog id="recordFollowReview" aria-labelledby="recordFollowTitle">
   <div class="dialoghead"><h2 id="recordFollowTitle">Review Follow recording</h2><button data-close="recordFollowReview">Discard</button></div>
@@ -317,18 +322,36 @@
 </dialog>
 <dialog id="markDialog">
   <div class="dialoghead"><h2>Mark this section</h2><button data-close="markDialog">Cancel</button></div>
-  <div class="dialogbody stack"><p id="markSummary"></p><label>Section <select id="cuePart"><option>Verse</option><option>Chorus</option><option>Bridge</option><option>Intro</option><option>Outro</option><option value="custom">Custom…</option></select></label><label id="customCueLabel" hidden>Custom section name <input id="cueName" maxlength="80" placeholder="Verse 2, Solo…"></label><p class="hint">Pause the song and scroll the PDF to the start of the section before marking it. Follow will keep that page position at your chosen zoom.</p></div>
+  <div class="dialogbody stack"><p id="markSummary"></p><label>Section <select id="cuePart"><option>Verse</option><option>Chorus</option><option>Bridge</option><option>Intro</option><option>Outro</option><option value="custom">Custom…</option></select></label><label id="customCueLabel" hidden>Custom section name <input id="cueName" maxlength="80" placeholder="Verse 2, Solo…"></label><p class="hint">Pause the song and scroll the PDF to the start of the section before marking it. Playback uses that page position at your chosen zoom.</p></div>
   <div class="dialogfoot"><button id="saveCue" class="primary">Save cue</button></div>
 </dialog>
 <dialog id="notesDialog" aria-labelledby="songNotesTitle">
   <div class="dialoghead"><h2 id="songNotesTitle">Song notes</h2></div>
-  <div class="notes-tabs" role="tablist" aria-label="Song notes sections"><button id="notesTabNotes" role="tab" aria-selected="true" aria-controls="notesPanelNotes">Notes</button><button id="notesTabImages" role="tab" aria-selected="false" aria-controls="notesPanelImages">Images</button></div>
+  <div class="notes-tabs" role="tablist" aria-label="Song notes sections"><button id="notesTabNotes" role="tab" aria-selected="true" aria-controls="notesPanelNotes">Notes</button><button id="notesTabImages" role="tab" aria-selected="false" aria-controls="notesPanelImages">Images</button><button id="notesTabRiffs" role="tab" aria-selected="false" aria-controls="notesPanelRiffs">Riffs</button></div>
   <div id="notesPanelNotes" class="notes-panel" role="tabpanel" aria-labelledby="notesTabNotes"><div class="notes-metadata"><label>Song title <input id="titleInput" maxlength="160" readonly inputmode="none" tabindex="-1"></label><div class="notes-lesson"><button id="notesWatchLesson" type="button">Watch lesson ↗</button><small id="notesLessonEmpty" hidden>No lesson linked</small></div></div><div class="notes-text"><div class="notes-edit-head"><label for="notesInput">Practice notes</label><button id="editNotes" type="button">Edit</button></div><textarea id="notesInput" readonly inputmode="none" tabindex="-1" maxlength="10000" placeholder="Capo, alternate tuning, fingering reminders…"></textarea></div></div>
 
   <div id="notesMatchScores" class="match-history" hidden><div><p id="chordMatchBest"></p><p id="chordMatchLast"></p></div><div><p id="chordTimingBest"></p><p id="chordTimingLast"></p></div></div>
   <div id="notesPanelImages" class="notes-panel" role="tabpanel" aria-labelledby="notesTabImages" hidden>
-    <div class="notes-image-toolbar"><div class="notes-image-nav"><button id="noteImagePrev" aria-label="Previous image" title="Previous image">‹</button><button id="noteImageNext" aria-label="Next image" title="Next image">›</button></div><span id="noteImageCount" role="status"></span><div class="notes-image-zoom"><button id="noteImageZoomOut" aria-label="Zoom image out" title="Zoom out">−</button><output id="noteImageZoomValue" aria-label="Image zoom">100%</output><button id="noteImageZoomIn" aria-label="Zoom image in" title="Zoom in">+</button><button id="noteImageFit" title="Fit entire image">Fit</button></div></div>
-    <div id="noteImageViewport" class="notes-image-stage" aria-label="Song image; pan to explore when zoomed"><div id="noteImageCanvas" class="notes-image-canvas"><img id="songNoteImage" alt="Song reference image" draggable="false" hidden></div><p id="songNoteImageEmpty">Add reference images from Song Studio on your Mac.</p></div>
+    <div class="notes-image-toolbar"><span id="noteImageCount" role="status"></span><div class="notes-image-zoom"><button id="noteImageZoomOut" aria-label="Zoom image out" title="Zoom out">−</button><output id="noteImageZoomValue" aria-label="Image zoom">100%</output><button id="noteImageZoomIn" aria-label="Zoom image in" title="Zoom in">+</button><button id="noteImageFit" title="Fit entire image">Fit</button></div></div>
+    <div class="notes-image-frame"><div id="noteImageViewport" class="notes-image-stage" aria-label="Song image; pan to explore when zoomed"><div id="noteImageCanvas" class="notes-image-canvas"><img id="songNoteImage" alt="Song reference image" draggable="false" hidden></div><p id="songNoteImageEmpty">Add reference images from Song Studio on your Mac.</p></div><button id="noteImagePrev" class="image-side previous" aria-label="Previous image" title="Previous image">‹</button><button id="noteImageNext" class="image-side next" aria-label="Next image" title="Next image">›</button></div>
+  </div>
+  <div id="notesPanelRiffs" class="notes-panel" role="tabpanel" aria-labelledby="notesTabRiffs" hidden>
+   <div id="riffListHeader" class="riff-top"><strong>Riff parts</strong><button id="riffRefresh" aria-label="Refresh riff parts">↻</button></div>
+   <div id="riffList" class="riff-list"></div><p id="riffEmpty">Upload riff PDF parts from Song Studio → Edit → Riffs.</p>
+   <div id="riffEditor" class="riff-editor" hidden><div class="riff-top"><button id="riffEditorBack" aria-label="Back to riff list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><strong id="riffEditorTitle"></strong></div>
+   <div id="riffDetail" class="riff-detail" hidden>
+    <div class="riff-reference"><div class="riff-pdf-toolbar"><button id="riffPagePrev" aria-label="Previous riff page">‹</button><span id="riffPage"></span><button id="riffPageNext" aria-label="Next riff page">›</button><button id="riffReview">Review notes</button><button id="riffRefreshTiming" title="Read note timing from this PDF again; keep tempo, A–B and techniques">Refresh PDF timing</button><button id="riffExtract">Extract notes</button><span class="grow"></span><button id="riffPdfOut" aria-label="Zoom riff PDF out">−</button><button id="riffPdfFit">Fit</button><button id="riffPdfIn" aria-label="Zoom riff PDF in">+</button></div><div id="riffPdfViewport" class="riff-pdf-viewport"><div id="riffPdfCanvas" class="riff-pdf-canvas"><div id="riffPdfPage" class="riff-pdf-page"><img id="riffPdf" alt="Riff PDF; drag to pan and pinch to zoom" draggable="false"><div id="riffPdfHighlight" class="riff-note-highlight" hidden></div></div></div></div></div>
+
+    <div class="riff-segment">
+     <div class="riff-segment-times"><span>A · <output id="riffStartLabel"></output></span><span>B · <output id="riffEndLabel"></output></span></div>
+     <div id="riffSegment" class="riff-segment-track" aria-label="Selected song segment">
+      <div class="riff-segment-rail"><div id="riffClipBand"></div><i id="riffSegmentPosition"></i></div>
+      <button id="riffStartHandle" class="riff-segment-handle start" role="slider" aria-label="Segment start" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span class="riff-segment-grip"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5m-5 5 5-5 5 5"/></svg></button>
+      <button id="riffEndHandle" class="riff-segment-handle end" role="slider" aria-label="Segment end" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1"><span class="riff-segment-grip"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5m-5 5 5-5 5 5"/></svg></button>
+     </div>
+    </div>
+    <div class="riff-transport"><button id="riffListen" aria-label="Play selected part" title="Play selected part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg></button><span id="riffTrackTime"></span><input id="riffTrack" type="range" min="0" max="1" step="0.01" aria-label="Song position"><label class="riff-speed">Speed <select id="riffSpeed" aria-label="Riff playback speed"></select></label><div class="riff-volume"><button id="riffMute" aria-label="Mute song">Mute</button><input id="riffVolume" type="range" min="0" max="100" value="100" aria-label="Riff volume"><output id="riffVolumeValue">100%</output></div><button id="riffPlayOpen" class="primary">Animation</button></div>
+   </div></div><p id="riffStatus" role="status"></p>
   </div>
   <div class="dialogfoot"><button id="saveNotes" class="primary" hidden>Save notes</button><span class="grow"></span><button id="closeNotes">Close</button></div>
 </dialog>
@@ -347,7 +370,7 @@
   <div class="dialogbody chordbody">
     <div id="chordDiagram" aria-live="polite"></div>
     <div class="chordsettings stack">
-      <label>Guitar tuning <select id="chordTuning"><option value="unknown">Choose tuning…</option><option value="standard">Standard · E A D G B E</option><option value="other">Other tuning</option></select></label>
+      <label>Guitar tuning <select id="chordTuning"><option value="standard" selected>Standard · E A D G B E</option><option value="other">Other tuning</option></select></label>
       <label>Capo <select id="chordCapo"></select></label>
       <button id="chooseAlternateChord">Choose alternate chord</button>
       <button id="restoreOriginalChord" disabled>Restore original</button>
@@ -366,6 +389,7 @@
       <strong id="alternateChoiceName"></strong>
     </div>
   </div>
+  <div class="dialogfoot alternate-shape-navigation"><button id="previousAlternateShape">‹ Previous</button><span id="alternateShapeCount" aria-live="polite"></span><button id="nextAlternateShape">Next ›</button></div>
   <div class="dialogfoot"><span class="hint">Used for playback and Chord match.</span><button id="applyAlternateChord" class="primary">Use this chord</button></div>
 </dialog>
 <dialog id="songCountIn" aria-label="Song starts in five seconds">
@@ -387,9 +411,17 @@
   <section class="pdf-sync-sheet" aria-label="PDF sync preview">
    <div class="pdf-sync-sheet-toolbar"><button id="pdfSyncPagePrevious" aria-label="Previous PDF page">‹</button><span id="pdfSyncPageLabel">PDF</span><button id="pdfSyncPageNext" aria-label="Next PDF page">›</button><button id="pdfSyncNow" aria-label="Select chord at song playhead" title="At song playhead">↦</button><select id="pdfSyncDirection" aria-label="PDF reading order"><option value="auto">Auto order</option><option value="rtl">Right → left</option><option value="ltr">Left → right</option></select><span class="grow"></span><button id="pdfSyncZoomOut" aria-label="Zoom PDF preview out">−</button><button id="pdfSyncZoomFit">Fit</button><button id="pdfSyncZoomIn" aria-label="Zoom PDF preview in">+</button></div>
    <div class="pdf-sync-transport"><button id="pdfSyncStart" aria-label="Go to song start" title="Go to song start">|‹</button><input id="pdfSyncSeek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Navigate song time in Sync PDF"><span id="pdfSyncTime">0:00 / 0:00</span></div>
-   <div id="pdfSyncViewport" tabindex="0" aria-label="Scroll PDF and tap a matching chord"><div id="pdfSyncPaper"><img id="pdfSyncImage" alt="Chord sheet for choosing a sync position"><div id="pdfSyncTargets"></div></div><p id="pdfSyncPageStatus" role="status"></p></div>
+   <div id="pdfSyncViewport" tabindex="0" aria-label="Scroll PDF and tap a matching chord"><div id="pdfSyncPaper"><img id="pdfSyncImage" alt="Chord sheet for choosing a sync position" draggable="false"><div id="pdfSyncTargets"></div></div><p id="pdfSyncPageStatus" role="status"></p></div>
   </section>
  </div>
- <div class="dialogfoot"><button id="pdfSyncResetAll" disabled>Clear all corrections</button><span class="grow"></span><button id="pdfSyncManual">Use Manual Follow</button><button id="enableAutoPdf" disabled>Use Auto PDF</button></div>
-</dialog></body>
+ <div class="dialogfoot"><button id="pdfSyncResetAll" disabled>Clear all corrections</button><span class="grow"></span><button id="pdfSyncManual">Use saved cues</button><button id="enableAutoPdf" disabled>Use Auto scroll</button></div>
+</dialog><dialog id="riffReviewDialog" aria-labelledby="riffReviewTitle"><div class="dialoghead"><h2 id="riffReviewTitle">Review riff notes</h2><button id="riffReviewSettings" aria-label="Riff settings" aria-expanded="false">⚙</button><button id="riffReviewDone" aria-label="Close note review">×</button></div>
+<div id="riffReviewMetadata" class="riff-settings" hidden><label>Name<input id="riffName" maxlength="120"></label><label>Tempo<input id="riffBpm" type="number" min="20" max="300"></label><label>Beats/bar<select id="riffMeter"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>9</option><option>12</option></select></label></div>
+<div class="riff-pdf-toolbar"><button id="riffAddNote" aria-label="Add note from PDF" title="Add note: tap its position on the PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span id="riffNoteMessage" role="status"></span><span class="grow"></span><button id="riffReviewPagePrev" aria-label="Previous review PDF page">‹</button><span id="riffReviewPageLabel"></span><button id="riffReviewPageNext" aria-label="Next review PDF page">›</button><button id="riffReviewOut" aria-label="Zoom review PDF out">−</button><button id="riffReviewFit">Fit</button><button id="riffReviewIn" aria-label="Zoom review PDF in">+</button></div>
+<div id="riffReviewViewport" class="riff-pdf-viewport"><div id="riffReviewCanvas" class="riff-pdf-canvas"><div id="riffReviewPage" class="riff-pdf-page"><img id="riffReviewPdf" alt="Riff PDF; tap a note to select it, drag to pan, pinch to zoom" draggable="false"><div id="riffReviewHighlight" class="riff-note-highlight" hidden></div></div></div></div>
+<div id="riffNoteDetails" class="riff-note-details"><label>Beat<input id="riffNoteBeat" type="number" min="0" max="10000" step="0.125"></label><label>String<select id="riffNoteString"><option value="1">1 · high E</option><option value="2">2 · B</option><option value="3">3 · G</option><option value="4">4 · D</option><option value="5">5 · A</option><option value="6">6 · low E</option></select></label><label>Fret<input id="riffNoteFret" type="number" min="0" max="24" step="1"></label><label>Length<input id="riffNoteLength" type="number" min="0.125" max="64" step="0.125"></label><label>Technique<select id="riffNoteTechnique"><option value="">Normal</option><option value="mute">Mute</option><option value="bend">Bend</option><option value="slide">Slide</option><option value="hammer">Hammer-on</option><option value="pull">Pull-off</option></select></label><button id="riffRemoveNote" aria-label="Remove selected note" title="Remove selected note">×</button></div>
+<div class="dialogfoot riff-note-navigation"><button id="riffNotePrev" aria-label="Previous note">‹</button><output id="riffNoteCount">No notes</output><button id="riffNoteNext" aria-label="Next note">›</button></div></dialog>
+<dialog id="riffPlayerDialog" aria-labelledby="riffPlayerTitle"><div class="dialoghead"><h2 id="riffPlayerTitle">Riff</h2><button id="riffPlayerClose" aria-label="Back to riff settings">×</button></div><div class="riff-player-caption"><span id="riffPlayerRange"></span><span id="riffPlayerFrets"></span><span id="riffPlayerBeat"></span></div><svg id="riffNeck" role="img" aria-label="Guitar neck with headstock on the left and sixth string low E at the bottom"></svg><p id="riffPlayerStatus" role="status"></p><div class="riff-transport"><button id="riffPlayerRestart" aria-label="Restart riff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 8 12l11 7z"/></svg></button><button id="riffPlayerPlay" class="primary" aria-label="Play or pause selected part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg></button><span id="riffPlayerTime"></span><input id="riffPlayerSeek" type="range" min="0" max="1" step="0.01" aria-label="Position within selected riff"><label class="riff-speed">Speed <select id="riffPlayerSpeed" aria-label="Animation playback speed"></select></label><label><input id="riffLoop" type="checkbox">Loop A–B</label><div class="riff-volume"><button id="riffPlayerMute" aria-label="Mute song">Mute</button><input id="riffPlayerVolume" type="range" min="0" max="100" value="100" aria-label="Animation volume"><output id="riffPlayerVolumeValue">100%</output></div></div></dialog>
+<dialog id="riffUnsavedDialog"><div class="dialoghead"><h2>Save riff edits?</h2></div><p>The selected segment or riff notes have changed.</p><div class="dialogfoot"><button id="riffKeep">Keep editing</button><button id="riffDiscardClose">Discard</button><button id="riffSaveClose" class="primary">Save &amp; close</button></div></dialog>
+</body>
 </html>

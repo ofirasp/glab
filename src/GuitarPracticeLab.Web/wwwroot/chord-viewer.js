@@ -3,9 +3,12 @@
   const el = id => document.getElementById(id);
   let identity = null, revision = null, currentPage = 1, index = [], pending = null, generation = 0;
   let originalName = '', alternateIdentity = null, selectedName = '', selectedShape = 0, options = [], settings = {};
+  let alternateOptions=[],alternateShape=0;
+  function preferredShapeIndex(name,shapes){return Math.max(0,shapes.findIndex(shape=>shape.frets.join(',')===settings.preferred[name]));}
+  function shapeChanged(){document.dispatchEvent(new CustomEvent('guitar-chord-shape-change',{detail:{id:identity}}));}
   function readSettings() {
     try { settings = JSON.parse(localStorage.getItem('guitar-chords-' + identity) || '{}') || {}; } catch { settings = {}; }
-    if (!['standard','other'].includes(settings.tuning)) settings.tuning = 'unknown';
+    if (!['standard','other'].includes(settings.tuning)) settings.tuning = 'standard';
     if (!Number.isInteger(settings.capo) || settings.capo < 0 || settings.capo > 12) settings.capo = 0;
     if (!settings.alternates || typeof settings.alternates !== 'object') settings.alternates = {};
     if (!settings.preferred || typeof settings.preferred !== 'object') settings.preferred = {};
@@ -81,8 +84,7 @@
   function showChord(name) {
     const original = name.trim(); originalName = original;
     selectedName = alternate(original); options = GuitarChords.shapes(selectedName);
-    const saved = settings.preferred[selectedName];
-    selectedShape = Math.max(0, options.findIndex(shape => shape.frets.join(',') === saved));
+    selectedShape = preferredShapeIndex(selectedName,options);
     el('chordName').textContent = original === selectedName ? selectedName : original + ' → ' + selectedName;
     el('chordTuning').value = settings.tuning;
     el('chordCapo').value = settings.capo;
@@ -135,9 +137,9 @@
     }
   }
   for (let fret=0;fret<=12;fret++) { const option=document.createElement('option');option.value=fret;option.textContent=fret ? 'Fret '+fret : 'No capo';el('chordCapo').append(option); }
-  el('chordTuning').onchange = () => { settings.tuning=el('chordTuning').value; saveSettings(); render(); };
-  el('chordCapo').onchange = () => { settings.capo=Number(el('chordCapo').value);saveSettings();render(); };
-  function move(delta) { if (!options.length) return; selectedShape=(selectedShape+delta+options.length)%options.length;settings.preferred[selectedName]=options[selectedShape].frets.join(',');saveSettings();render(); }
+  el('chordTuning').onchange = () => { settings.tuning=el('chordTuning').value; saveSettings(); render();shapeChanged(); };
+  el('chordCapo').onchange = () => { settings.capo=Number(el('chordCapo').value);saveSettings();render();shapeChanged(); };
+  function move(delta) { if (!options.length) return; selectedShape=(selectedShape+delta+options.length)%options.length;settings.preferred[selectedName]=options[selectedShape].frets.join(',');saveSettings();render();shapeChanged(); }
   el('previousChordShape').onclick=()=>move(-1); el('nextChordShape').onclick=()=>move(1);
   el('chordListButton').onclick=()=>{ if(!el('chordsDialog').open)el('chordsDialog').showModal(); };
   el('chordLookupForm').onsubmit=event=>{ event.preventDefault(); const value=el('chordLookup').value.trim();if(value)showChord(value); };
@@ -146,7 +148,8 @@
     const r=el(id).getBoundingClientRect();
     if(event.target===el(id)&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom))el(id).close();
   });
-  function applyAlternate(name) {
+  function applyAlternate(name,shape=null) {
+    if(shape)settings.preferred[name]=shape.frets.join(',');
     if (name === originalName) delete settings.alternates[originalName];
     else settings.alternates[originalName] = name;
     saveSettings(); list(); showChord(originalName);
@@ -154,12 +157,21 @@
   }
   function previewAlternate() {
     const name = el('alternateRoot').value + el('alternateType').value;
-    const shape = GuitarChords.shapes(name)[0];
+    alternateOptions=GuitarChords.shapes(name);
+    alternateShape=preferredShapeIndex(name,alternateOptions);
+    renderAlternate();
+  }
+  function renderAlternate(){
+    const name=el('alternateRoot').value+el('alternateType').value,shape=alternateOptions[alternateShape];
     el('alternatePreview').replaceChildren();
     el('applyAlternateChord').disabled = !shape;
     if (shape) el('alternatePreview').append(GuitarChordDiagram(shape, name));
     el('alternateChoiceName').textContent = name;
+    el('alternateShapeCount').textContent=shape?`${alternateShape+1} / ${alternateOptions.length}`:'No available shapes';
+    el('previousAlternateShape').disabled=el('nextAlternateShape').disabled=alternateOptions.length<2;
   }
+  function moveAlternate(delta){if(!alternateOptions.length)return;alternateShape=(alternateShape+delta+alternateOptions.length)%alternateOptions.length;renderAlternate();}
+  el('previousAlternateShape').onclick=()=>moveAlternate(-1);el('nextAlternateShape').onclick=()=>moveAlternate(1);
   el('chooseAlternateChord').onclick = () => {
     alternateIdentity = identity;
     const parts = /^([A-G][#b]?)(.*)$/.exec(selectedName);
@@ -179,9 +191,9 @@
   el('applyAlternateChord').onclick = () => {
     if (alternateIdentity !== identity) return;
     const name = el('alternateRoot').value + el('alternateType').value;
-    if (!GuitarChords.shapes(name).length) return;
+    const shape=alternateOptions[alternateShape];if(!shape)return;
     el('alternateChordDialog').close();
-    applyAlternate(name);
+    applyAlternate(name,shape);
   };
   el('restoreOriginalChord').onclick = () => applyAlternate(originalName);
   function alternate(name) {

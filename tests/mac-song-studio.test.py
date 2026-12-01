@@ -5,6 +5,12 @@ ROOT=Path(__file__).resolve().parents[1]/'tools/mac-song-studio'
 def load(name,file):
  spec=importlib.util.spec_from_file_location(name,file);mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);return mod
 worker=load('studio_worker',ROOT/'worker.py');remote=load('studio_remote',ROOT/'remote_import.py')
+for unused_name in ('','../unused upload name'):
+ selected={'action':'lyrics','songId':'b0ca421c-9268-406c-845d-7d86335ab47e','target':'ofiras@glab.local','name':unused_name,'pdf':'','url':''}
+ assert worker.validate(selected)==selected
+for invalid_id in ('', '../escape'):
+ try:worker.validate({'action':'lyrics','songId':invalid_id});raise AssertionError('accepted invalid lyric song')
+ except ValueError as error:assert 'Select a song' in str(error)
 with tempfile.TemporaryDirectory(prefix='studio-test-') as temporary:
  home=Path(temporary);pdf=home/'sheet.pdf';pdf.write_bytes(b'%PDF-1.4\nfixture');source=home/'source.mp3';wav=home/'stem.wav'
  subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','sine=frequency=196:duration=1','-y',str(source)],check=True)
@@ -16,8 +22,9 @@ with tempfile.TemporaryDirectory(prefix='studio-test-') as temporary:
  requests=[]
  def api(path,method,body,data):
   requests.append((path,method,body))
-  if path.startswith('/pdf?'):assert data==pdf.read_bytes();return{'id':'song','audioVersion':'','chordAnalysis':None,'rhythm':None}
-  if '/audio?' in path:return{'id':'song','hasBacking':True,'audioVersion':'new','chordAnalysis':None,'rhythm':None}
+  if path.startswith('/pdf?'):assert data==pdf.read_bytes();return{'id':'11111111-1111-1111-1111-111111111111','audioVersion':'','chordAnalysis':None,'rhythm':None}
+  if '/audio?' in path:return{'id':'11111111-1111-1111-1111-111111111111','hasBacking':True,'audioVersion':'new','chordAnalysis':None,'rhythm':None}
+  if path=='':return[{'id':'11111111-1111-1111-1111-111111111111','chordAnalysis':None,'rhythm':None}]
   if path.endswith('analyze-chords'):assert body['shift']==3;return{}
   if path.endswith('rhythm/analyze'):return{'estimate':{'bpm':96,'meter':None,'firstDownbeat':0},'audioVersion':'new'}
   if path.endswith('/rhythm'):assert body['rhythm']['meter']=='4/4';return{}
@@ -37,12 +44,12 @@ with tempfile.TemporaryDirectory(prefix='studio-test-') as temporary:
    out=Path(command[command.index('--out')+1])/'htdemucs'/source.stem;out.mkdir(parents=True);shutil.copyfile(wav,out/'no_vocals.wav');return subprocess.CompletedProcess(command,0)
   return real_run(command,*args,**kwargs)
  capture=io.StringIO()
- with mock.patch.object(worker,'SSH',FakeSSH),mock.patch.object(worker,'load_helper',return_value=helper),mock.patch.object(Path,'home',return_value=home),mock.patch.dict(os.environ,{'GPL_TOOLS_DIR':str(home/'tools')}),mock.patch.object(worker.subprocess,'run',side_effect=fake_demucs),contextlib.redirect_stdout(capture):worker.run(dict(config))
+ with mock.patch.object(worker,'SSH',FakeSSH),mock.patch.object(worker,'load_helper',return_value=helper),mock.patch.object(Path,'home',return_value=home),mock.patch.dict(os.environ,{'GPL_TOOLS_DIR':str(home/'tools')}),mock.patch.object(worker,'run_upload_process',side_effect=fake_demucs),mock.patch.object(worker.subprocess,'run',side_effect=fake_demucs),contextlib.redirect_stdout(capture):worker.run(dict(config))
  text=capture.getvalue();assert config['password'] not in text
  events=[json.loads(line[10:]) for line in text.splitlines() if line.startswith('GPL_EVENT ')];assert events[-1]['type']=='complete' and events[-1]['imported']
  recordings=home/'GuitarPracticeLab/recordings';assert sorted(f.name for f in recordings.iterdir())==['Test Song-backing.mp3','Test Song-original.mp3','Test Song.pdf']
  tag=helper.audio_info(recordings/'Test Song-backing.mp3')['format']['tags']['comment'];assert tag=='GPL_SOURCE_SHA256='+helper.digest(recordings/'Test Song-original.mp3')
- assert len(requests)==5
+ assert len(requests)==6
  # A different file must not replace the existing song unless enabled; backups retain it.
  job='a'*32;incoming=home/'GuitarPracticeLab/incoming'/job;incoming.mkdir(parents=True)
  changed=[b'%PDF-new',source.read_bytes(),(recordings/'Test Song-backing.mp3').read_bytes()]
@@ -56,7 +63,7 @@ with tempfile.TemporaryDirectory(prefix='studio-test-') as temporary:
  job='b'*32;incoming=home/'GuitarPracticeLab/incoming'/job;incoming.mkdir(parents=True)
  for name,data in zip(['source.pdf','source-original.mp3','source-backing.mp3'],changed):(incoming/name).write_bytes(data)
  def unavailable(*args):raise ValueError('App unavailable')
- result=remote.execute({**publish,'job':job,'import':True},home,unavailable);assert result['transferred'] and not result['imported'] and 'App unavailable' in result['warnings'][0]
+ result=remote.execute({**publish,'job':job,'import':True,'replace':True},home,unavailable);assert result['transferred'] and not result['imported'] and 'App unavailable' in result['warnings'][0]
  # Exercise a real controlling terminal with a fragmented password prompt.
  secret="spaces ' and \u05e9"
  expected=hashlib.sha256(secret.encode()).hexdigest()

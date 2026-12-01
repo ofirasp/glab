@@ -15,3 +15,8 @@ Console.WriteLine("All PDF chord checks passed.");
 Check(!result[0].RightToLeft, "English sheet defaults left to right");
 var hebrewXml = xml.Replace("Hello", "מילים בעברית לשיר שלנו");
 Check(PdfChords.Parse(hebrewXml)[0].RightToLeft, "Hebrew PDF detected from content, independently of filename");
+
+var scrambled=new PdfChords.Page(1,new(){new("Gsus4",.4,.1,.08,.02),new("Am",.1,.2,.05,.02),new("C",.1,.1,.03,.02)});
+if(!PdfChords.Sequence(new[]{scrambled}).SequenceEqual(new[]{"C","Gsus4","Am"}))throw new Exception("Visual PDF sequence follows rows, not Poppler block order.");
+if(!PdfChords.Sequence(new[]{scrambled},true).SequenceEqual(new[]{"Gsus4","C","Am"}))throw new Exception("Hebrew PDF sequence follows right-to-left rows.");
+Console.WriteLine("PASS PDF sequence ordering, including Hebrew");

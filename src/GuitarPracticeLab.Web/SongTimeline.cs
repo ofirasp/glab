@@ -29,8 +29,18 @@ public static partial class SongLibrary
             foreach (var change in analysis.Changes)
                 if (change.Name is not null) GuitarChord.Parse(change.Name);
             analysis = analysis with { Corrected = true };
-            if (variant == "simple") song.SimpleChordAnalysis = analysis;
-            else song.ChordAnalysis = analysis;
+            if (variant == "simple")
+            {
+                song.SourceSimpleChordAnalysis=KeepRawEdits(current,song.SourceSimpleChordAnalysis,analysis);
+                song.SimpleChordAnalysis=ApplyExtractionRules(song.SourceSimpleChordAnalysis,EffectiveExtractionRules(song,true));
+                analysis=song.SimpleChordAnalysis;
+            }
+            else
+            {
+                song.SourceChordAnalysis=KeepRawEdits(current,song.SourceChordAnalysis,analysis);
+                song.ChordAnalysis=ApplyExtractionRules(song.SourceChordAnalysis,song.ExtractionRules);
+                analysis=song.ChordAnalysis;
+            }
             await Save(song);
             return Results.Ok(analysis);
         }));

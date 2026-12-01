@@ -31,8 +31,8 @@ public static partial class SongLibrary
     {
         var layout = ReadLayout(Path.Combine(Folder(s.Id), s.PdfFile));
         return new { s.Id, s.Title, s.PdfStem, pdfVersion = string.IsNullOrEmpty(s.PdfHash) ? s.PdfFile : s.PdfHash, pages = layout is null ? s.Pages : 1, pageBreaks = layout?.Breaks,
-            s.AudioName, s.Duration, s.Notes, s.LessonUrl, images = s.Images.Select(i => new { i.Id, i.Name }), s.Cues, s.Updated, s.BackingName, s.BackingDuration,
-            s.BackingImportMessage, s.Rhythm, chordAnalysis = s.ChordAnalysis, simpleChordAnalysis = CurrentSimpleAnalysis(s), audioVersion = s.AudioFile,
+            s.AudioName, s.Duration, riffs=s.Riffs, s.Notes, s.LessonUrl, images = s.Images.Select(i => new { i.Id, i.Name }), s.Cues, s.Updated, s.BackingName, s.BackingDuration,
+            s.BackingImportMessage, s.Rhythm, s.ExtractionRules, s.SimpleExtractionRules, chordAnalysis = s.ChordAnalysis, simpleChordAnalysis = CurrentSimpleAnalysis(s), audioVersion = s.AudioFile,
             hasAudio = !string.IsNullOrEmpty(s.AudioFile), hasBacking = !string.IsNullOrEmpty(s.BackingFile) };
     }
 
@@ -72,9 +72,14 @@ public static partial class SongLibrary
             }
             return await next(context);
         });
+        MapAutoPdf(api);
+        MapSongDeletion(api);
         MapTimeline(api);
+        MapAnalysisDrafts(api);
+        MapExtractionRules(api);
         MapPdfSync(api);
         MapSongImages(api);
+        MapRiffs(api);
         api.MapGet("", () => Guard(async () =>
         {
             var songs = new List<Song>();
@@ -164,7 +169,12 @@ public static partial class SongLibrary
                 var uploadedName = request.Query["name"].ToString();
                 var stem = string.IsNullOrWhiteSpace(uploadedName) ? song.PdfStem
                     : Clean(Path.GetFileNameWithoutExtension(uploadedName), 255, "");
-                return Results.Ok(View(await ReplacePdf(song, path, hash, pages, stem, keepCues: false)));
+                var replaced=await ReplacePdf(song,path,hash,pages,stem,keepCues:request.Query["keepCues"]=="true");
+                if(request.Query["rename"]=="true")
+                {
+                    replaced.PdfStem=stem;replaced.Title=Clean(stem,160,"Untitled song");await Save(replaced);
+                }
+                return Results.Ok(View(replaced));
             }
             finally { if (File.Exists(path)) File.Delete(path); }
         }));
@@ -221,7 +231,7 @@ public static partial class SongLibrary
                 {
                     // Keep prior files on disk. A different recording needs different timing cues.
                     song.AudioFile = name; song.AudioName = uploadName; song.AudioHash = hash;
-                    song.Duration = duration; song.Cues.Clear(); song.ChordAnalysis = null; song.SimpleChordAnalysis = null; song.SimpleAnalysisRevision = ""; song.Rhythm = null;
+                    song.Duration = duration; song.Cues.Clear(); song.SourceChordAnalysis = null; song.SourceSimpleChordAnalysis = null; song.SimpleExtractionRules.Clear(); song.ChordAnalysis = null; song.SimpleChordAnalysis = null; song.SimpleAnalysisRevision = ""; song.Rhythm = null;
                     song.BackingFile = song.BackingName = ""; song.BackingDuration = 0;
                     await AttachMatchingBacking(song, uploadName);
                 }
@@ -263,7 +273,7 @@ public static partial class SongLibrary
                     throw new ArgumentException("Matching file is not a valid MP3 under two hours.");
                 await using (var stream = File.OpenRead(path)) song.AudioHash = Convert.ToHexString(await SHA256.HashDataAsync(stream));
                 song.AudioFile = name; song.AudioName = Clean(source.Name, 200, "Recording.mp3");song.Duration = duration;
-                song.Cues.Clear();song.ChordAnalysis = null;song.SimpleChordAnalysis = null;song.SimpleAnalysisRevision = "";song.Rhythm = null;
+                song.Cues.Clear();song.SourceChordAnalysis = null;song.SourceSimpleChordAnalysis = null; song.SimpleExtractionRules.Clear();song.ChordAnalysis = null;song.SimpleChordAnalysis = null;song.SimpleAnalysisRevision = "";song.Rhythm = null;
                 await AttachMatchingBacking(song, source.Name);
                 await Save(song);committed = true;
                 return Results.Ok(new { song = View(song), matched = true, message = "Matching original MP3 attached automatically." });
@@ -333,7 +343,7 @@ public static partial class SongLibrary
             var song = Read(id);
             return Task.FromResult<IResult>(Results.File(Path.Combine(Folder(id), song.PdfFile), "application/pdf", enableRangeProcessing: true));
         }));
-        api.MapGet("/{id:guid}/audio", (Guid id, HttpRequest request) => Guard(() =>
+        api.MapGet("/{id:guid}/audio", (Guid id, HttpRequest request) => Guard(async () =>
         {
             var song = Read(id);
             string variant = request.Query["variant"].ToString();
@@ -341,7 +351,26 @@ public static partial class SongLibrary
                 throw new ArgumentException("Choose original or backing audio.");
             var file = variant == "backing" ? song.BackingFile : song.AudioFile;
             if (string.IsNullOrEmpty(file)) throw new FileNotFoundException("This audio version has not been attached yet.");
-            return Task.FromResult<IResult>(Results.File(Path.Combine(Folder(id), file), "audio/mpeg", enableRangeProcessing: true));
+            var source = Path.Combine(Folder(id), file);
+            if (request.Query["format"] == "wav")
+            {
+                // Indexed PCM avoids browser-dependent MP3 seek positions in player and preview.
+                var cache = Path.Combine(Folder(id), ".playback-cache");
+                Directory.CreateDirectory(cache);
+                var decoded = Path.Combine(cache, Path.GetFileName(file) + ".wav");
+                if (!File.Exists(decoded))
+                {
+                    var temporary = Path.Combine(cache, Guid.NewGuid().ToString("N") + ".wav");
+                    try
+                    {
+                        await Run("ffmpeg", "-nostdin", "-v", "error", "-i", source, "-vn", "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "2", temporary);
+                        File.Move(temporary, decoded, true);
+                    }
+                    finally { File.Delete(temporary); }
+                }
+                return Results.File(decoded, "audio/wav", enableRangeProcessing: true);
+            }
+            return Results.File(source, "audio/mpeg", enableRangeProcessing: true);
         }));
         api.MapGet("/{id:guid}/simple", (Guid id) => Guard(async () =>
         {
@@ -352,7 +381,7 @@ public static partial class SongLibrary
             return Results.Ok(new { pages = layout is null ? pages : 1, pageBreaks = layout?.Breaks, updated = PdfRevision(file), pdfVersion = PdfRevision(file) });
         }));
         api.MapPost("/{id:guid}/analyze-chords", (Guid id, AnalyzeChordsRequest request, HttpContext context) =>
-            AnalyzeSongChords(id, request.Shift, request.Variant ?? "", context.RequestAborted));
+            AnalyzeSongChords(id, request.Shift, request.Variant ?? "", context.RequestAborted, request.PdfGuided, request.UseLyrics,request.PdfStart));
         api.MapGet("/{id:guid}/chords", (Guid id, HttpRequest request) => Guard(async () =>
         {
             var song = Read(id);
@@ -404,7 +433,7 @@ public static partial class SongLibrary
             song.PdfFile = name; song.PdfHash = hash; song.Pages = pages; song.PdfStem = stem;
             if (!keepCues) song.Cues.Clear();
             else foreach (var cue in song.Cues) cue.Page = Math.Clamp(cue.Page, 1, pages);
-            song.ChordAnalysis = null; song.SimpleChordAnalysis = null; song.SimpleAnalysisRevision = "";
+            song.SourceChordAnalysis = null; song.SourceSimpleChordAnalysis = null; song.SimpleExtractionRules.Clear(); song.ChordAnalysis = null; song.SimpleChordAnalysis = null; song.SimpleAnalysisRevision = "";
             await Save(song);
             committed = true;
             return song;
@@ -412,9 +441,9 @@ public static partial class SongLibrary
         finally { if (!committed && File.Exists(path)) File.Delete(path); }
     }
 
-    public sealed record AnalyzeChordsRequest(int Shift, string? Variant = null);
+    public sealed record AnalyzeChordsRequest(int Shift, string? Variant = null, bool PdfGuided = true, bool UseLyrics = true,double? PdfStart=null);
 
-    static async Task<IResult> AnalyzeSongChords(Guid id, int shift, string variant, CancellationToken cancellation)
+    static async Task<IResult> AnalyzeSongChords(Guid id, int shift, string variant, CancellationToken cancellation, bool pdfGuided = true, bool useLyrics = true,double? pdfStart=null)
     {
         if (shift is < -12 or > 12)
             return Results.BadRequest(new { message = "Choose a pitch shift between −12 and +12 semitones." });
@@ -427,27 +456,46 @@ public static partial class SongLibrary
                 throw new ArgumentException("Attach an original MP3 first.");
             if (song.Duration > 900)
                 throw new ArgumentException("Chord analysis supports recordings up to 15 minutes.");
-            var (pdf, revision, _) = ResolvePdf(song, variant);
-            var initialAnalysis = variant == "simple" ? CurrentSimpleAnalysis(song) : song.ChordAnalysis;
-            var pages = PdfChords.Parse(await Run("pdftotext", "-bbox-layout", pdf, "-"));
+            if(pdfStart is {} first&&(!double.IsFinite(first)||first<0||first>=song.Duration))
+                throw new ArgumentException("The marked PDF start must be inside the recording.");
+            var input=await ChordInputs(song,variant);
+            string revision=input.Revision;
+            var initialRules=JsonSerializer.Serialize(song.ExtractionRules,Json);
+            var initialAnalysis=variant=="simple"?CurrentSimpleAnalysis(song):song.ChordAnalysis;
+            var automaticRules=input.AutomaticRules;
+            SongChordAnalysis.LyricHint[]? hints=useLyrics&&song.LyricHints is {} saved
+                &&saved.AudioSha256.Equals(AudioHash(song),StringComparison.OrdinalIgnoreCase)
+                &&saved.SequenceSha256==SequenceHash(input.Names)?saved.Hints.ToArray():null;
+            string? backing = !string.IsNullOrEmpty(song.BackingFile)
+                && Math.Abs(song.BackingDuration - song.Duration) < .3
+                && File.Exists(Path.Combine(Folder(id), song.BackingFile))
+                ? Path.Combine(Folder(id), song.BackingFile) : null;
             var analysis = await SongChordAnalysis.Analyze(Path.Combine(Folder(id), song.AudioFile),
-                pages.SelectMany(page => page.Chords).Select(hit => hit.Name), shift, cancellation);
+                input.Names, shift, cancellation, backing, pdfGuided, hints,
+                song.Rhythm is {} rhythm ? new[]{new SongChordAnalysis.BarTiming(0,60/rhythm.Bpm*SongRhythm.BeatsPerBar(rhythm.Meter),rhythm.FirstDownbeat??0)}
+                    .Concat((rhythm.Points??[]).Select(p=>new SongChordAnalysis.BarTiming(p.Time,60/p.Bpm*SongRhythm.BeatsPerBar(p.Meter),p.Time))).ToArray() : null,input.Loops,pdfGuided?pdfStart:null);
+            if(pdfGuided&&pdfStart is >0&&analysis.Changes.Count==0)
+                throw new ArgumentException("The marked PDF start leaves too little recording for this sheet. The saved timeline was kept.");
             return await Guard(async () =>
             {
                 var latest = Read(id);
                 if (latest.AudioFile != song.AudioFile || ResolvePdf(latest, variant).Revision != revision)
                     return Results.Conflict(new { message = "The MP3 or PDF changed during analysis. Try again." });
                 var latestAnalysis = variant == "simple" ? CurrentSimpleAnalysis(latest) : latest.ChordAnalysis;
-                if (JsonSerializer.Serialize(latestAnalysis, Json) != JsonSerializer.Serialize(initialAnalysis, Json))
+                if (JsonSerializer.Serialize(latestAnalysis, Json) != JsonSerializer.Serialize(initialAnalysis, Json)
+                    || JsonSerializer.Serialize(latest.ExtractionRules,Json)!=initialRules)
                     return Results.Conflict(new {message="The chord timeline changed during analysis. Reopen Analyze before trying again."});
+                BackupChordDraft(latest,variant,input);
                 if (variant == "simple")
                 {
-                    latest.SimpleChordAnalysis = analysis;
+                    latest.SourceSimpleChordAnalysis = analysis;
+                    latest.SimpleExtractionRules=automaticRules;
+                    latest.SimpleChordAnalysis = ApplyExtractionRules(analysis,EffectiveExtractionRules(latest,true));
                     latest.SimpleAnalysisRevision = revision;
                 }
-                else latest.ChordAnalysis = analysis;
+                else { latest.SourceChordAnalysis=analysis;latest.ChordAnalysis=ApplyExtractionRules(analysis,latest.ExtractionRules); }
                 await Save(latest);
-                return Results.Ok(analysis);
+                return Results.Ok(variant=="simple"?latest.SimpleChordAnalysis:latest.ChordAnalysis);
             });
         }
         catch (ArgumentException error) { return Results.BadRequest(new { message = error.Message }); }
@@ -694,10 +742,18 @@ public static partial class SongLibrary
         public string BackingImportMessage { get; set; } = "";
         public double Duration { get; set; }
         public SongRhythm? Rhythm { get; set; }
+        public Dictionary<string,string> ExtractionRules { get; set; } = new();
+        public Dictionary<string,string> SimpleExtractionRules { get; set; } = new();
+        public SongChordAnalysis? SourceChordAnalysis { get; set; }
+        public SongChordAnalysis? SourceSimpleChordAnalysis { get; set; }
+        public LyricHintsDocument? LyricHints { get; set; }
+        public ChordDraftBackup? PreviousChordDraft { get; set; }
+        public ChordDraftBackup? PreviousSimpleChordDraft { get; set; }
         public SongChordAnalysis? ChordAnalysis { get; set; }
         public SongChordAnalysis? SimpleChordAnalysis { get; set; }
         public string SimpleAnalysisRevision { get; set; } = "";
         public List<SongImage> Images { get; set; } = new();
+        public List<RiffPart> Riffs {get;set;} = new();
         public string Notes { get; set; } = "";
         public string LessonUrl { get; set; } = "";
         public List<Cue> Cues { get; set; } = new();

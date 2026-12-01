@@ -589,7 +589,7 @@ const server=http.createServer((req,res)=>{
  await page.locator('#chordListButton').tap();
  const originalPdf=await page.locator('#pdfImage').getAttribute('src');
  await page.locator('#songChordList [data-original-chord="G"]').tap();
- await page.locator('#chordTuning').selectOption('standard');
+ check('chord shape view defaults to Standard tuning',await page.locator('#chordTuning').inputValue()==='standard');
  check('song chords retains the original shape view',await page.locator('#chordDiagram svg').count()===1);
  await page.locator('#chooseAlternateChord').tap();
  await page.locator('#alternateRoot').selectOption('A');
