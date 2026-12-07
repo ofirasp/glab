@@ -4,23 +4,27 @@ using System.Xml.Linq;
 
 public static partial class SongLibrary
 {
-    sealed record SuppliedLyricsEdit(string Text,DateTimeOffset? ExpectedUpdated=null);
+    sealed record SuppliedLyricsEdit(string Text,DateTimeOffset? ExpectedUpdated=null,bool OnlyIfEmpty=false,string? AudioSha256=null);
     static string SuppliedLyricsPath(Guid id)=>Path.Combine(Folder(id),"supplied-lyrics.txt");
     static string ReadSuppliedLyrics(Guid id)=>File.Exists(SuppliedLyricsPath(id))?File.ReadAllText(SuppliedLyricsPath(id)):"";
     static void MapFocusLyrics(RouteGroupBuilder api)
     {
-        api.MapGet("/{id:guid}/supplied-lyrics",(Guid id)=>Guard(()=>{Read(id);return Task.FromResult<IResult>(Results.Ok(new{text=ReadSuppliedLyrics(id)}));}));
+        api.MapGet("/{id:guid}/supplied-lyrics",(Guid id)=>Guard(()=>{Read(id);return Task.FromResult<IResult>(Results.Ok(new{text=ReadSuppliedLyrics(id),supportsGeneratedLyrics=true}));}));
         api.MapPut("/{id:guid}/supplied-lyrics",(Guid id,SuppliedLyricsEdit data)=>Guard(async()=>{
             if(data.Text is null||data.Text.Length>50000)throw new ArgumentException("Lyrics are limited to 50,000 characters.");
             string text=data.Text.Replace("\r\n","\n").Replace('\r','\n').Trim().Normalize(System.Text.NormalizationForm.FormC);
             var song=Read(id);
                 if(data.ExpectedUpdated is not null&&data.ExpectedUpdated!=song.Updated)return Results.Conflict(new{message="This song changed on the Pi. Reload it before saving lyrics."});
+                string existing=ReadSuppliedLyrics(id);
+                if(data.OnlyIfEmpty&&!string.IsNullOrWhiteSpace(existing))return Results.Ok(new{song=View(song),text=existing,kept=true,message="Existing saved lyrics were kept."});
+                if(data.AudioSha256 is not null&&(string.IsNullOrEmpty(song.AudioFile)||!data.AudioSha256.Equals(AudioHash(song),StringComparison.OrdinalIgnoreCase)))
+                    return Results.Conflict(new{message="The recording changed. Generated lyrics were not saved."});
                 if(text!=ReadSuppliedLyrics(id)){
                     string target=SuppliedLyricsPath(id),temporary=target+"."+Guid.NewGuid().ToString("N")+".tmp";
                     try{if(text.Length==0)File.Delete(target);else{await File.WriteAllTextAsync(temporary,text);File.Move(temporary,target,true);}await Save(song);}
                     finally{File.Delete(temporary);}
                 }
-                return Results.Ok(new{song=View(song),message="Supplied lyrics saved on the Pi."});
+                return Results.Ok(new{song=View(song),text,kept=false,message="Lyrics saved on the Pi."});
         }));
         api.MapGet("/{id:guid}/focus-lyrics",(Guid id,string? variant)=>Guard(async()=>{
             var song=Read(id);string v=variant??"";
@@ -46,7 +50,7 @@ public static class FocusLyrics
     public sealed record Cue(double Start,double End,string Text,bool WordAligned=false);
     sealed record Line(int Page,double Y,string Text,double Height);
     sealed record Position(string Key,int Page,PdfChords.Hit Hit);
-    public sealed record PdfLine(string Key,int Page,double X,double Y,string? Text,string? NextText,string? LyricKey=null,string Source="pdf");
+    public sealed record PdfLine(string Key,int Page,double X,double Y,string? Text,string? NextText,string? LyricKey=null,string Source="pdf",string? NextLyricKey=null);
     sealed record Document(List<PdfChords.Page> Pages,List<Position> Chords,List<Line> Lines)
     {
         public Line? LineFor(int index){
@@ -129,7 +133,8 @@ public static class FocusLyrics
                 if(continuation is not null&&(next is null||next.Page>line.Page||continuation.Y<=next.Y)
                     &&document.Pages[line.Page-1].Sections?.Any(s=>s.Y>line.Y&&s.Y<=continuation.Y)!=true)next=continuation;
             }
-            return new PdfLine(position.Key,position.Page,position.Hit.X,position.Hit.Y,line?.Text,next?.Text,line is null?null:line.Page+":"+line.Y.ToString("R",CultureInfo.InvariantCulture));
+            string? Key(Line? row)=>row is null?null:row.Page+":"+row.Y.ToString("R",CultureInfo.InvariantCulture);
+            return new PdfLine(position.Key,position.Page,position.Hit.X,position.Hit.Y,line?.Text,next?.Text,Key(line),NextLyricKey:Key(next));
         }).ToList();
     }
     public static List<PdfLine> PreferSupplied(List<PdfLine> positions,string supplied)
@@ -146,10 +151,16 @@ public static class FocusLyrics
             int found=Array.FindIndex(normalized,cursor+1,s=>s==text||text.Length>=6&&s.Contains(text));
             if(found<0)continue;cursor=found;previous=text;mapped[row.LyricKey!]=found;
         }
-        return positions.Select((row,i)=>{
-            if(row.LyricKey is not null&&mapped.TryGetValue(row.LyricKey,out int index))return row with{Text=source[index],NextText=index+1<source.Length?source[index+1]:null,Source="supplied"};
-            if(row.Text is null&&row.NextText is not null){var next=positions.Skip(i+1).FirstOrDefault(p=>p.LyricKey is not null&&mapped.ContainsKey(p.LyricKey));if(next?.LyricKey is {} key)return row with{NextText=source[mapped[key]],Source="supplied"};}
-            return row;
+        return positions.Select(row=>{
+            bool currentMapped=row.LyricKey is not null&&mapped.TryGetValue(row.LyricKey,out _);
+            bool nextMapped=row.NextLyricKey is not null&&mapped.TryGetValue(row.NextLyricKey,out _);
+            // Supplied wording is an overlay on the printed order. Its next
+            // entry may omit a PDF row or contain an extra line of its own.
+            return row with{
+                Text=currentMapped?source[mapped[row.LyricKey!]]:row.Text,
+                NextText=nextMapped?source[mapped[row.NextLyricKey!]]:row.NextText,
+                Source=currentMapped||row.Text is null&&nextMapped?"supplied":row.Source
+            };
         }).ToList();
     }
     public static List<Cue> Build(string bbox,IReadOnlyList<SongChordAnalysis.LyricHint> hints,IReadOnlySet<string> supported,double duration,IReadOnlyList<SongChordAnalysis.SongChordChange>? changes=null,bool rightToLeft=false)

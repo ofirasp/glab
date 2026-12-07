@@ -48,6 +48,7 @@
     setGeneratedPlayback(active) {
       if (generatedPlayback === active) return;
       generatedPlayback = active;
+      document.dispatchEvent(new CustomEvent('guitar-generated-playback', { detail: { active } }));
       void sync();
     }
   };

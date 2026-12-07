@@ -10,6 +10,7 @@ class EditProgress:
    for value in config.get(key,[]):self.files[(kind,value)]=max(65536,Path(value).stat().st_size)
   for kind,key in [('image-remove','removeImages'),('riff-remove','removeRiffs')]:
    for value in config.get(key,[]):self.files[(kind,value)]=65536
+  for value in config.get('riffTexts',[]):self.files[('riff-text',value['id'])]=max(65536,len(value['text'].encode()))
   weights=[('connect',2),('save',8)]
   if self.files:weights.append(('files',30))
   if config.get('prepareEditLyrics'):weights.append(('lyrics',70))

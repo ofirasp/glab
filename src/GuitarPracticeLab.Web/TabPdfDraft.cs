@@ -14,8 +14,10 @@ public static class TabPdfDraft
         if(cursor<pgm.Length&&pgm[cursor]=='\r')cursor++;if(cursor<pgm.Length&&pgm[cursor]=='\n')cursor++;else if(cursor<pgm.Length&&char.IsWhiteSpace((char)pgm[cursor]))cursor++;
         int offset=cursor;if(pgm.Length-offset<width*height)return [];
         bool Dark(int x,int y)=>pgm[offset+y*width+x]<110;
+        // Staff rules may be light gray even when the printed numbers are dark.
+        bool StaffInk(int x,int y)=>pgm[offset+y*width+x]<210;
         var lines=new List<int>();
-        for(int y=0;y<height;y++){int dark=0;for(int x=0;x<width;x++)if(Dark(x,y))dark++;if(dark>width*.35){if(lines.Count>0&&y-lines[^1]<3)lines[^1]=y;else lines.Add(y);}}
+        for(int y=0;y<height;y++){int dark=0;for(int x=0;x<width;x++)if(StaffInk(x,y))dark++;if(dark>width*.35){if(lines.Count>0&&y-lines[^1]<3)lines[^1]=y;else lines.Add(y);}}
         using var reader=System.Xml.XmlReader.Create(new StringReader(bbox),new System.Xml.XmlReaderSettings{DtdProcessing=System.Xml.DtdProcessing.Ignore,XmlResolver=null,MaxCharactersInDocument=24*1024*1024});
         var page=XDocument.Load(reader).Descendants().FirstOrDefault(e=>e.Name.LocalName=="page");if(page is null)return [];
         double Num(XElement e,string key)=>double.TryParse(e.Attribute(key)?.Value,NumberStyles.Float,CultureInfo.InvariantCulture,out var value)?value:0;
@@ -26,7 +28,7 @@ public static class TabPdfDraft
             // A tightly cropped bar can fill the page; use the six-line geometry, not a pixel-size ceiling.
             if(spacing<4||Enumerable.Range(1,5).Any(k=>Math.Abs(staff[k]-staff[k-1]-spacing)>Math.Max(2,spacing*.18)))continue;
             i+=5;int left=0,right=width-1;
-            while(left<width&&!Dark(left,staff[2]))left++;while(right>left&&!Dark(right,staff[2]))right--;
+            while(left<width&&!StaffInk(left,staff[2]))left++;while(right>left&&!StaffInk(right,staff[2]))right--;
             // Treat each vertical stroke as one bar, even when an enlarged crop
             // makes it several pixels wide. A crop edge is not an extra measure.
             var strokes=new List<int>();int strokeStart=-1;

@@ -65,3 +65,42 @@ for(const root of roots) for(const quality of ['','m','7','maj7','m7','sus4','7s
  }
 }
 console.log('PASS selectable barre families in every key, both major/minor root forms, A 577655 and unchanged open-A default');
+
+const openEsus4=GuitarChords.shapes('Esus4')[0];
+assert.deepEqual(openEsus4.frets,[0,2,2,2,0,0]);
+assert.deepEqual(openEsus4.labels,[null,2,3,4,null,null]);
+assert.equal(openEsus4.barre,null);
+assert.ok(GuitarChords.valid(openEsus4.frets,GuitarChords.parse('Esus4')));
+console.log('PASS preferred open Esus4 022200, separate fingers 2/3/4 and open low E/B/high E');
+
+const slashDExamples=[
+ ['G/D',[-1,-1,0,4,3,3],[null,null,null,2,1,1],{fret:3,from:4,to:5}],
+ ['G/D',[-1,-1,0,7,8,7],[null,null,null,1,3,2],null],
+ ['A/D',[-1,-1,0,6,5,5],[null,null,null,2,1,1],{fret:5,from:4,to:5}]
+];
+for(const [name,frets,labels,barre] of slashDExamples){
+ const choices=GuitarChords.shapes(name),shape=choices.find(s=>s.frets.join(',')===frets.join(','));
+ assert.ok(shape,name+' supplied shape remains within the selectable choices');
+ assert.deepEqual(shape.labels,labels);assert.deepEqual(shape.barre,barre);
+ assert.ok(GuitarChords.valid(shape.frets,GuitarChords.parse(name)));
+ assert.equal(choices.filter(s=>s.frets.join(',')===frets.join(',')).length,1,'No duplicate voicing');
+}
+assert.deepEqual(GuitarChords.shapes('G/D').slice(0,2).map(s=>s.frets),[[-1,-1,0,4,3,3],[-1,-1,0,7,8,7]]);
+assert.deepEqual(GuitarChords.shapes('A/D')[0].frets,[-1,-1,0,6,5,5]);
+console.log('PASS both supplied G/D forms xx0433/xx0787 and A/D xx0655 with open D bass, muted low strings and matching small barres');
+
+for(const name of ['Emadd11/A','EmAdd11/A','EmADD11/A']){
+ const shape=GuitarChords.shapes(name)[0];
+ assert.deepEqual(shape.frets,[-1,0,2,0,0,0],name);
+ assert.deepEqual(shape.labels,[null,null,1,null,null,null]);assert.equal(shape.barre,null);
+ assert.ok(GuitarChords.valid(shape.frets,GuitarChords.parse(name)));
+ assert.deepEqual(GuitarChords.parse(name).notes.slice().sort((a,b)=>a-b),[4,7,9,11]);
+ assert.equal(GuitarChords.valid([-1,0,2,2,0,0],GuitarChords.parse(name)),false,'Minor chord needs G');
+ assert.equal(GuitarChords.valid([0,0,2,0,0,0],GuitarChords.parse(name)),false,'Slash A must be the lowest sounding note');
+ assert.equal(GuitarChords.valid([-1,0,0,0,0,0],GuitarChords.parse(name)),false,'Added eleventh does not imply a seventh D');
+}
+for(const root of roots)for(const [alias,canonical]of [['Add9','add9'],['ADD11','add11'],['mAdd11','madd11']]){
+ assert.deepEqual(GuitarChords.parse(root+alias),GuitarChords.parse(root+canonical));
+ assert.deepEqual(GuitarChords.shapes(root+alias).map(s=>s.frets),GuitarChords.shapes(root+canonical).map(s=>s.frets));
+}
+console.log('PASS preferred Emadd11/A x02000, uppercase Add aliases in every key, minor-third/open-A bass and no implied seventh');

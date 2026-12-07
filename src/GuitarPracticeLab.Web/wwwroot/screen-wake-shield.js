@@ -2,6 +2,8 @@
   const shield = document.getElementById('screenWakeShield');
   if (!shield) return;
 
+  const photos = window.GuitarPhotoSaver?.create(shield);
+  function hide() { shield.hidden = true; photos?.stop(); }
   const settleMs = 250;
   const clock = document.getElementById('saverClock');
   const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -14,6 +16,7 @@
   function show(style) {
     const selected = ['black', 'clock', 'guitar'].includes(style) ? style : 'black';
     shield.dataset.style = selected;
+    if (selected === 'guitar' && !document.hidden) photos?.start(); else photos?.stop();
     clock.hidden = selected !== 'clock';
     if (!clock.hidden) {
       const display = timeFormat.format(new Date());
@@ -80,13 +83,17 @@
         show(style);
         safeAfter = now + settleMs;
       } else if (!touches.size && now >= safeAfter) {
-        shield.hidden = true;
+        hide();
       }
     } catch {
-      if (!previewing && !touches.size && performance.now() - lastResponse > 6000) shield.hidden = true;
+      if (!previewing && !touches.size && performance.now() - lastResponse > 6000) hide();
     } finally {
       setTimeout(poll, 250);
     }
   }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)photos?.stop();else if(!shield.hidden&&shield.dataset.style==='guitar')photos?.start();
+  });
+  window.addEventListener('pagehide',()=>photos?.stop());
   void poll();
 })();

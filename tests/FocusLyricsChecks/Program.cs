@@ -19,7 +19,7 @@ var timeline=new[]{new SongChordAnalysis.SongChordChange(0,"G",0),new SongChordA
 var covered=FocusLyrics.Build(xml,hints,new HashSet<string>{"G","C"},20,timeline);
 if(!covered.Any(c=>c.Start<=3.8&&c.End>3.8&&c.Text=="First line")||covered.Any(c=>c.Start<=8&&c.End>8))throw new Exception("Timeline gap filling or instrumental exclusion failed.");
 Console.WriteLine("PASS lyric coverage between word anchors without extending into instrumentals");
-if(args.Length==4&&args[0]!="--hebrew"){
+if(args.Length==4&&!args[0].StartsWith("--")){
  var options=new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);using var song=System.Text.Json.JsonDocument.Parse(File.ReadAllText(args[1]));using var context=System.Text.Json.JsonDocument.Parse(File.ReadAllText(args[2]));var data=song.RootElement;
  var h=System.Text.Json.JsonSerializer.Deserialize<List<SongChordAnalysis.LyricHint>>(data.GetProperty("lyricHints").GetProperty("hints"),options)!;var c=System.Text.Json.JsonSerializer.Deserialize<List<SongChordAnalysis.SongChordChange>>(data.GetProperty("chordAnalysis").GetProperty("changes"),options)!;
  var names=context.RootElement.GetProperty("sequence").EnumerateArray().Select(e=>e.GetString()!).ToHashSet();var cues=FocusLyrics.Build(File.ReadAllText(args[0]),h,names,data.GetProperty("duration").GetDouble(),c);
@@ -102,3 +102,30 @@ if(preferred[1].Text!="First, line!"||preferred[1].NextText!="Second LINE."||pre
 var unrelated=FocusLyrics.PreferSupplied(FocusLyrics.Positions(xml),"Completely unrelated song words");
 if(unrelated[1].Text!="First line"||unrelated[1].Source!="pdf")throw new Exception("Unmatched supplied text must not erase usable PDF lyrics.");
 Console.WriteLine("PASS supplied lyrics preserve wording, punctuation and next-line order; unmatched source retains the PDF display");
+
+// A partial transcript must not skip the next printed row or insert an extra
+// source line into the PDF's current/next pair.
+var partial = FocusLyrics.PreferSupplied(FocusLyrics.Positions(xml), "First, line!");
+if(partial[1].NextText!="Second line")throw new Exception("Omitted supplied lyrics must not hide the next PDF line.");
+var inserted = FocusLyrics.PreferSupplied(FocusLyrics.Positions(xml), "First, line!\nExtra source line\nSecond LINE.");
+if(inserted[1].NextText!="Second LINE.")throw new Exception("Extra supplied lines must not replace the next printed row.");
+var wrappedPartial = FocusLyrics.PreferSupplied(FocusLyrics.Positions(wrapped), "First, line!\nSecond LINE.");
+if(wrappedPartial[1].NextText!="Continuing words")throw new Exception("Unchorded PDF continuation must not be skipped by supplied text.");
+var introPartial = FocusLyrics.PreferSupplied(FocusLyrics.Positions(xml), "Second LINE.");
+if(introPartial[0].Text is not null||introPartial[0].NextText!="First line")throw new Exception("Instrumental preview must not jump over an unmatched first line.");
+Console.WriteLine("PASS partial/extra supplied lines preserve printed current/next order, including unchorded continuations and instrumental previews");
+
+if(args.Length==4&&args[0]=="--sequence-replay"){
+ var options=new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+ var positions=FocusLyrics.Positions(File.ReadAllText(args[1]));
+ var overlaid=FocusLyrics.PreferSupplied(positions,File.ReadAllText(args[2]));
+ foreach(var row in overlaid){
+  if(row.NextLyricKey is not null){var next=overlaid.FirstOrDefault(p=>p.LyricKey==row.NextLyricKey);
+   if(next is not null&&row.NextText!=next.Text)throw new Exception("Preview differs from the row that becomes current: "+row.Key);
+  }
+ }
+ var first=overlaid.Single(p=>p.Key=="1:31");var following=overlaid.Single(p=>p.Key=="1:33");
+ if(first.NextText!=following.Text||first.NextText==following.NextText)throw new Exception("The reported frame sequence still skips a line.");
+ File.WriteAllText(args[3],System.Text.Json.JsonSerializer.Serialize(overlaid,options));
+ Console.WriteLine("PASS actual Pi PDF and saved lyrics: current/next pair at 1:17 advances in order at 1:21; copied data only");
+}

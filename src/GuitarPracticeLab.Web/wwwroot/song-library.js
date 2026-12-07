@@ -382,8 +382,17 @@ function scrollPosition() {
   const pane = $('pdfViewport');
   return pane.scrollTop / Math.max(1, pane.scrollHeight - pane.clientHeight);
 }
+let libraryPreferences={order:'az',songs:{}},libraryRankVersion=0,libraryPreferenceVersion=0,lastLibraryPlay={id:'',time:0};
+try{const value=JSON.parse(localStorage.getItem('guitar-library-preferences-v1')||'null');if(value&&['az','recent'].includes(value.order)&&value.songs&&typeof value.songs==='object')libraryPreferences=value;}catch{}
+function cacheLibraryPreferences(){try{localStorage.setItem('guitar-library-preferences-v1',JSON.stringify(libraryPreferences));}catch{}}
+async function loadLibraryPreferences(){const version=libraryPreferenceVersion;try{const value=await request('/preferences',{cache:'no-store'});if(version===libraryPreferenceVersion&&['az','recent'].includes(value.order)&&value.songs&&typeof value.songs==='object'){libraryPreferences=value;cacheLibraryPreferences();}}catch{}}
+function compareLibrarySongs(a,b){const av=libraryPreferences.songs[a.id]||{},bv=libraryPreferences.songs[b.id]||{};const favourite=Number(!!bv.favourite)-Number(!!av.favourite);if(favourite)return favourite;if(libraryPreferences.order==='recent'){const recent=(Date.parse(bv.lastPlayed)||0)-(Date.parse(av.lastPlayed)||0);if(recent)return recent;}return a.title.localeCompare(b.title,undefined,{sensitivity:'base',numeric:true})||a.id.localeCompare(b.id);}
+async function toggleFavourite(item,button){if(busy)return;button.disabled=true;libraryPreferenceVersion++;try{const value=await request(`/${item.id}/favourite`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({favourite:!libraryPreferences.songs[item.id]?.favourite})});libraryPreferences.songs[item.id]=value;libraryRankVersion++;cacheLibraryPreferences();renderLibrary();}catch(error){button.disabled=false;message(error);}}
+$('librarySort').value=libraryPreferences.order;
+$('librarySort').onchange=async()=>{const before=libraryPreferences.order,order=$('librarySort').value;libraryPreferenceVersion++;libraryPreferences.order=order;cacheLibraryPreferences();renderLibrary();try{await request('/preferences/sort',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({order})});}catch(error){if(libraryPreferences.order===order){libraryPreferences.order=before;cacheLibraryPreferences();renderLibrary();}message(error);}};
+audio.addEventListener('playing',()=>{if(primingSongAudio||!song||audio.paused)return;const id=song.id,now=Date.now();if(lastLibraryPlay.id===id&&now-lastLibraryPlay.time<30000)return;lastLibraryPlay={id,time:now};void request(`/${id}/played`,{method:'POST'}).then(value=>{if(!value.lastPlayed)return;libraryPreferences.songs[id]={...(libraryPreferences.songs[id]||{}),lastPlayed:value.lastPlayed};libraryPreferenceVersion++;libraryRankVersion++;cacheLibraryPreferences();renderLibrary();}).catch(()=>{});});
 async function refreshLibrary() {
-  songs = await request();
+  const [items]=await Promise.all([request(),loadLibraryPreferences()]);songs=items;
   renderLibrary();
 }
 const libraryPager=SongLibraryPager({list:$('songList'),up:$('songListUp'),down:$('songListDown'),onRange:({start,end,total})=>{
@@ -397,24 +406,26 @@ function visibleLibrarySongs(){
 function renderLibrary() {
   const query = $('search').value.toLowerCase();
   const list = $('songList'); list.replaceChildren();
-  const filtered = visibleLibrarySongs().filter(item => item.title.toLowerCase().includes(query));
+  $('librarySort').value=libraryPreferences.order;
+  const filtered = visibleLibrarySongs().filter(item => item.title.toLowerCase().includes(query)).sort(compareLibrarySongs);
   for (const item of filtered) {
     const row = document.createElement('div'); row.className = 'songrow';row.dataset.songId=item.id;
-    const description = document.createElement('div');
+    const description = document.createElement('div');description.className='song-description';
     const title = document.createElement('strong'); title.textContent = item.title;title.title=item.title;
     const detail = document.createElement('small');
     detail.textContent = `${item.pages} pages · ${item.hasBacking ? 'Original + backing · ' : item.hasAudio ? 'MP3 ready · ' : 'Add MP3 · '}${item.hasAudio ? clock(item.duration) + ' · ' : ''}${item.cues.length} cues`;
     description.append(title, detail);
-    const button = document.createElement('button'); button.textContent = 'Open';
+    const button = document.createElement('button'); button.className='song-open';button.textContent = 'Open';
     button.onclick = () => { if (!busy) selectSong(item, true); };
-    row.append(description, button); list.append(row);
+    const favourite=document.createElement('button');favourite.className='song-favourite';favourite.type='button';const marked=!!libraryPreferences.songs[item.id]?.favourite;favourite.setAttribute('aria-pressed',String(marked));favourite.setAttribute('aria-label',(marked?'Remove favourite: ':'Set favourite: ')+item.title);favourite.title=marked?'Remove favourite':'Set favourite';favourite.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>';favourite.onclick=()=>toggleFavourite(item,favourite);
+    row.append(description, button, favourite); list.append(row);
   }
   if (!filtered.length) {
     const empty = document.createElement('p'); empty.className = 'hint';
     empty.textContent = songs.length ? 'No matching songs.' : 'Your library is empty. Import a chord PDF to begin.';
     list.append(empty);
   }
-  libraryPager.setRows([...list.querySelectorAll('.songrow')],query);
+  libraryPager.setRows([...list.querySelectorAll('.songrow')],query+'|'+libraryPreferences.order+'|'+libraryRankVersion);
   $('libraryCount').textContent = `${visibleLibrarySongs().length} songs`;
 }
 let countInEnabled = true;
@@ -868,6 +879,22 @@ function showPlayingChord(time) {
   showFullscreenChords(time, changes, index);
 }
 let stageDiagramName = '', focusPdfPoint = null, syncingBar = false, syncTapTime = null;
+function placeReaderControls() {
+  const bars=$('stageBeats'),focus=$('fullscreenChords'),toggle=$('readerControlsToggle');
+  const inFocus=!focus.hidden;
+  const inBars=!inFocus&&cleanSongLayout&&!bars.hidden&&!bars.classList.contains('simple-only');
+  bars.classList.toggle('has-controls-toggle',inBars);
+  focus.classList.toggle('has-controls-toggle',inFocus);
+  // Keep the live button outside the beat graphic, which is rebuilt during playback.
+  if(inFocus){if(toggle.parentElement!==focus)focus.append(toggle);}
+  else if(inBars){if(toggle.parentElement!==bars)bars.append(toggle);}
+  else if(toggle.parentElement!==$('readerToggle').parentElement)$('readerToggle').before(toggle);
+  const tools=$('readerTopBar'),stage=$('readerStage');
+  const anchor=inFocus?$('stageDiagram'):(cleanSongLayout||readerMode)?$('pdfViewport'):$('readerPageControls');
+  if(tools.parentElement!==anchor.parentElement||tools.nextElementSibling!==anchor)anchor.before(tools);
+  // In reading mode the bars share this stage with the PDF and its tools.
+  if(!inFocus&&bars.parentElement===stage&&bars.nextElementSibling!==tools)tools.before(bars);
+}
 function showFullscreenChords(time, changes, index) {
   const ready = Boolean(changes?.some(change => change.name));
   const focused = ready && (readerMode || cleanSongLayout) && chordFocus;
@@ -882,6 +909,7 @@ function showFullscreenChords(time, changes, index) {
   const bars = $('stageBeats');
   if ((readerMode || focused) && bars.parentElement !== $('readerStage')) $('pdfViewport').before(bars);
   if (!readerMode && !focused && bars.parentElement !== $('readerPageControls')) $('readerPageControls').append(bars);
+  placeReaderControls();
   syncStageTransport(time);
   $('cleanChordMatchStatus').hidden=!cleanSongLayout||!window.SongChordMatch?.progress?.();
   if (!ready) return;

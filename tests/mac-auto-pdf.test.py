@@ -29,10 +29,10 @@ with tempfile.TemporaryDirectory() as temp:
   folder=Path(command[command.index('--out')+1])/'htdemucs/source';folder.mkdir(parents=True)
   (folder/'no_vocals.wav').write_bytes(b'backing');(folder/'vocals.wav').write_bytes(b'vocals')
  def generate(connection,title,original,vocals,job,*args):
-  calls.append('auto');assert vocals.is_file() and original.read_bytes()==source.read_bytes();job.mkdir()
+  calls.append('auto');assert args[3]==-1;assert vocals.is_file() and original.read_bytes()==source.read_bytes();job.mkdir()
   for name in ['audio-draft.json','whisper.json']: (job/name).write_text('{}')
   pdf=job/(title+'.pdf');pdf.write_bytes(b'%PDF-auto');pdf.with_suffix('.draft.json').write_text('{}');return pdf
- config=dict(action='create',name='Test Song',pdf='',simplePdf='',url='https://www.youtube.com/watch?v=J9JOut9yh5g',target='ofiras@glab.local',prepareLyrics=False,analyze=False)
+ config=dict(action='create',name='Test Song',pdf='',simplePdf='',capo=-1,url='https://www.youtube.com/watch?v=J9JOut9yh5g',target='ofiras@glab.local',prepareLyrics=False,analyze=False)
  with patch.object(worker,'SSH',Connection),patch.object(worker,'load_helper',return_value=Helper()),patch.object(worker.shutil,'which',return_value='/tools/ffmpeg'),patch.object(worker.Path,'home',return_value=home),patch.dict(os.environ,{'GPL_TOOLS_DIR':str(home/'tools')}),patch.object(worker,'run_upload_process',side_effect=separate),patch.object(worker.subprocess,'run',side_effect=separate),patch.object(worker,'create_auto_pdf',side_effect=generate),contextlib.redirect_stdout(io.StringIO()):
   worker.run(config)
   assert calls==['check','auto','send','publish']
@@ -48,6 +48,15 @@ with tempfile.TemporaryDirectory() as temp:
  job='a'*32;incoming=home/'GuitarPracticeLab/.song-studio-incoming'/job;incoming.mkdir(parents=True);(incoming/'auto-original.mp3').write_bytes(b'audio')
  def api(path,method,body,data):assert path=='/auto-pdf-analysis?shift=2' and data==b'audio';return dict(draft=True)
  assert remote_import.execute(dict(action='auto-analysis',job=job,capo=2),home,api)['draft'] and not incoming.exists()
+ # Negative settings must reach the temporary audio draft before rendering.
+ for shift in [-12,-2,-1,0,1,12]:
+  incoming.mkdir(parents=True);(incoming/'auto-original.mp3').write_bytes(b'audio')
+  def negative_api(path,method,body,data):assert path=='/auto-pdf-analysis?shift='+str(shift) and data==b'audio';return dict(draft=True)
+  assert remote_import.execute(dict(action='auto-analysis',job=job,capo=shift),home,negative_api)['draft']
+  assert worker.validate(dict(config,capo=shift))['capo']==shift
+ for shift in [-13,13,True,1.5]:
+  try:worker.validate(dict(config,capo=shift));raise AssertionError('Invalid shift accepted')
+  except ValueError:pass
  # Formatting must preserve every chord in order, including instrumental gaps.
  words=[dict(start=2,end=2.5,word='First',probability=.9),dict(start=3,end=3.5,word='line',probability=.4)]
  transcript=dict(language='en',segments=[dict(words=words)])

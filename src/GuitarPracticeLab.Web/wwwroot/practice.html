@@ -142,7 +142,7 @@ main:has(#chordChanges:not([hidden])) #menuBack{visibility:hidden}
 #homeMenu{
   background:
     linear-gradient(90deg,rgba(8,19,34,.28),rgba(8,19,34,.12)),
-    url('/guitar-home.jpg') center 56% / cover no-repeat,
+    url('/guitar-backgrounds/acoustic-amber.jpg') center 56% / cover no-repeat,
     #142338;
 }
 #homeMenu .menu-grid button{
@@ -170,8 +170,8 @@ main:has(#chordChanges:not([hidden])) #menuBack{visibility:hidden}
 </style>
 
 <link rel="stylesheet" href="/practice-hub.css?v=free-practice-group-4">
-<link rel="stylesheet" href="/free-practice-badge.css"><script src="/free-practice-badge.js" defer></script><link rel="stylesheet" href="/media-controls.css?v=shared"><script src="/media-controls.js?v=shared" defer></script><link rel="stylesheet" href="/navigation-controls.css?v=shared"><script src="/navigation-controls.js?v=shared" defer></script><script src="/routine-session.js?v=entry-source-3" defer></script><script src="/routine-badge.js?v=entry-source-3" defer></script></head>
-<body>
+<link rel="stylesheet" href="/free-practice-badge.css"><script src="/free-practice-badge.js" defer></script><link rel="stylesheet" href="/media-controls.css?v=shared"><script src="/media-controls.js?v=shared" defer></script><link rel="stylesheet" href="/navigation-controls.css?v=shared"><script src="/navigation-controls.js?v=shared" defer></script><script src="/routine-session.js?v=entry-source-3" defer></script><script src="/routine-badge.js?v=entry-source-3" defer></script><link rel="stylesheet" href="/guitar-backgrounds.css?v=gallery-1"><link rel="stylesheet" href="/ups-monitor.css?v=header-spacing-4"><script src="/ups-monitor.js?v=upper-right-3" defer></script><link rel="stylesheet" href="/battery-protection.css?v=power-rows-6"><script src="/battery-protection.js?v=power-rows-6" defer></script><script src="/external-links.js?v=separate-browser-1" defer></script></head>
+<body data-guitar-view="home">
 <main>
 <header><button id="changesBack" hidden>‹ Back</button><button id="menuBack" hidden>‹ Back</button><h1 id="pageTitle">Guitar Practice Lab</h1><span id="practiceToday" hidden>Today: 0 min · 0 sessions</span><div class="header-actions"><button id="audioSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 3-.6 2.2-1.6.9-2.2-.6-2.5 4.3 1.6 1.6v1.8l-1.6 1.6 2.5 4.3 2.2-.6 1.6.9.6 2.2h5l.6-2.2 1.6-.9 2.2.6 2.5-4.3-1.6-1.6v-1.8l1.6-1.6L18.9 5l-2.2.6-1.6-.9-.6-2.2h-5Z"/><circle cx="12" cy="12" r="3.2"/></svg></button><div id="homeActions" class="home-actions" hidden><button id="sleepScreen" aria-label="Sleep screen" title="Sleep screen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 13.1A8.6 8.6 0 0 1 10.9 3.2 8.7 8.7 0 1 0 20.8 13.1Z"/></svg></button><button id="exitDesktop" aria-label="Exit to Desktop" title="Exit to Desktop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5m-3-12h6m-2-2 2 2-2 2"/></svg></button><button id="shutdownButton" aria-label="Shut down" title="Shut down"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10m-5.7-7.3a9 9 0 1 0 11.4 0"/></svg></button></div></div></header>
 <section id="homeMenu" class="menu-screen" aria-label="Main menu">
@@ -204,6 +204,7 @@ main:has(#chordChanges:not([hidden])) #menuBack{visibility:hidden}
   <div class="settings-heading"><h2 id="settingsTitle">Settings</h2><button id="settingsClose" aria-label="Close settings">✕</button></div>
   <div class="settings-options">
     <button id="openAudioSettings"><span aria-hidden="true">♫</span><span>Audio<small>Speaker output and microphone timing</small></span><span aria-hidden="true">›</span></button>
+    <button id="openPowerSettings"><span aria-hidden="true">⏻</span><span>Power<small>Low battery warning and automatic shutdown</small></span><span aria-hidden="true">›</span></button>
     <button id="saverSettingsButton" hidden><span aria-hidden="true">☾</span><span>Screen Saver<small>Choose a style and idle time</small></span><span aria-hidden="true">›</span></button>
   </div>
 </dialog>
@@ -408,7 +409,7 @@ names.forEach((name,i)=>{
   $('strings').append(b);
 });
 function stopMetro(){
-  running=false;clearInterval(timer);
+  running=false;document.dispatchEvent(new CustomEvent('guitar-generated-playback',{detail:{active:false}}));clearInterval(timer);
   flashes.forEach(clearTimeout);flashes.clear();
   $('pulse').style.background='#40536b';
   $('start').textContent='Start';
@@ -440,7 +441,7 @@ $('start').onclick=async()=>{
   try{
     if(running){stopMetro();return}
     stopTone();await audio();
-    running=true;beat=0;nextBeat=ctx.currentTime+.05;
+    running=true;document.dispatchEvent(new CustomEvent('guitar-generated-playback',{detail:{active:true}}));beat=0;nextBeat=ctx.currentTime+.05;
     $('start').textContent='Stop';schedule();timer=setInterval(schedule,25);
   }catch(e){$('status').textContent='Audio error: '+e.message}
 };
@@ -463,6 +464,7 @@ function showPage(page){
   stopMetro();
   if(currentPage==='practice'&&page!=='practice')document.dispatchEvent(new Event('guitar-exercise-open'));
   currentPage=page;
+  document.body.dataset.guitarView=({homeMenu:"home",toolsMenu:"tools",practice:"practice",tuner:"tools",metro:"rhythm"})[page]||"practice";
   for(const id of Object.keys(pageTitles))$(id).hidden=id!==page;
   $('pageTitle').textContent=pageTitles[page];
   $('practiceToday').hidden=page!=='practice';
@@ -670,7 +672,7 @@ update();
 
 
 <link rel="stylesheet" href="/one-minute-changes.css?v=three-second-start">
-<script src="/chord-shapes.js?v=barre-families-4" defer></script>
+<script src="/chord-shapes.js?v=added-eleventh-7" defer></script>
 <script src="/chord-diagram.js?v=tuning-labels" defer></script>
 <script src="/pi-microphone.js?v=tuning-presets" defer></script>
 <script src="/guitar-neck-surface.js?v=tuner-fit-2" defer></script>

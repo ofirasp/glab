@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='shared-edit-save-') as temporary:
  assert events[-1]['type']=='complete' and options and calls[0]['title']=='New title'
  progress=[e['percent'] for e in events if e['type']=='progress']
  assert progress[0]==0 and progress[-1]==99 and progress==sorted(progress) and all(value<100 for value in progress)
- assert any(e['type']=='progress' and 'Riff PDF saved' in e.get('message','') for e in events)
+ assert any(e['type']=='progress' and 'Riff saved' in e.get('message','') for e in events)
  assert worker.EDIT_PROGRESS is None,'Edit progress must not leak into later jobs'
 
  # A failed second upload must acknowledge only completed changes, retaining

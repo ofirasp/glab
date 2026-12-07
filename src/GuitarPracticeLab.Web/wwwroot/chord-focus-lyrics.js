@@ -6,7 +6,9 @@ function paint(){
  let printed=null;
  if(view.position?.key)printed=pdfLines.find(l=>l.key===view.position.key);
  else if(!view.autoActive&&view.point){printed=pdfLines.find(l=>l.page===view.point.page&&l.y>=view.point.y-.005);}
- const usePdf=printed?.source==='supplied'||!wordLine&&(!!printed||view.autoActive&&pdfLines.length>0);
+ // Keep the pair on one PDF position. A sparse word cue's next anchor can
+ // be several printed lines ahead and must not replace the next PDF row.
+ const usePdf=!!printed||view.autoActive&&pdfLines.length>0;
  const currentText=usePdf?printed?.text||'':timed?.text||'';
  const nextText=usePdf?printed?.nextText||'':nextTimed?.text||'';
  for(const [id,text]of [['stageFocusLyrics',currentText],['stageNextLyrics',nextText]]){const element=document.getElementById(id);if(element){element.textContent=text;element.title=text;element.dir=/[א-ת]/.test(text)?'rtl':'ltr';element.dataset&&(element.dataset.lyricSource=usePdf?'pdf-position':wordLine?'word-timing':'pdf-timeline');}}

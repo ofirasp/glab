@@ -5,6 +5,7 @@ from pathlib import Path
 sys.dont_write_bytecode=True
 HERE=Path(__file__).resolve().parent
 if str(HERE) not in sys.path:sys.path.insert(0,str(HERE))
+from riff_images import prepare_riff_file
 UPLOAD=False;UPLOAD_LAST=0.;UPLOAD_AUTO=False;EDIT_PROGRESS=None
 
 def event(kind,**values):
@@ -121,6 +122,22 @@ def recognize_auto_pdf(vocals,tools,job,python,env,duration):
  if EDIT_PROGRESS is not None:run_processing(command,env,kind='recognize',duration=duration,progress_range=(58,80))
  else:run_upload_process(command,env=env,kind='recognize',duration=duration,begin=58,end=64)
 
+def save_generated_lyrics(connection,sid,job,audio_hash=None,expected_updated=None):
+ from supplied_lyrics import recognized_text
+ text=recognized_text(job)
+ if not text:return None
+ if audio_hash is None:
+  for name in ['context.json','audio-draft.json']:
+   if (job/name).exists():audio_hash=json.loads((job/name).read_text()).get('audioSha256');break
+ if not audio_hash:raise ValueError('Generated lyrics have no recording identity; the draft was kept on this Mac.')
+ request={'action':'supplied-lyrics-save','songId':sid,'text':text,'onlyIfEmpty':True,'audioSha256':audio_hash}
+ if expected_updated is not None:request['expectedUpdated']=expected_updated
+ saved=connection.remote(request)
+ (job/'generated-lyrics.txt').write_text(text,encoding='utf-8')
+ song=saved.get('song',{});event('song',song=song)
+ event('lyrics-source',songId=sid,title=song.get('title',''),text=saved.get('text',text))
+ return saved
+
 def prepare_upload_lyrics(connection,sid,original,vocals,job,tools,python,environment,supplied_text=""):
  from lyric_result import read_result
  stage('lyrics','Preparing lyric hints on this Mac using the separated vocals…')
@@ -139,7 +156,10 @@ def prepare_upload_lyrics(connection,sid,original,vocals,job,tools,python,enviro
      value=json.loads(line[10:]);value['stage']='lyrics';event(value.pop('type','progress'),**value);continue
     except ValueError:pass
    print(line,end='',flush=True)
-  if process.wait():raise ValueError('Lyric preparation failed. Existing hints were kept; see processing details.')
+  if process.wait():
+   save_generated_lyrics(connection,sid,job,context['audioSha256'])
+   raise ValueError('Lyric preparation failed. Existing hints were kept; see processing details.')
+ save_generated_lyrics(connection,sid,job,context['audioSha256'])
  document,message=read_result(job)
  if document is None:return message
  saved=connection.remote({'action':'lyrics-save','songId':sid,'document':document})
@@ -147,6 +167,7 @@ def prepare_upload_lyrics(connection,sid,original,vocals,job,tools,python,enviro
 
 def finish_lyrics(connection,job,sid,complete=True):
  from lyric_result import read_result
+ save_generated_lyrics(connection,sid,job)
  document,message=read_result(job)
  if document is None:
   if complete:event('complete',message=message,warnings=['Existing lyric hints and chord edits were kept.'])
@@ -194,6 +215,7 @@ def process_edit_options(connection,config):
     run_processing([str(python),str(HERE/'lyric_hints.py'),'--job',str(job),'--models',str(tools/'vocal-models')],env)
     messages.append(finish_lyrics(connection,job,sid,complete=False))
    except Exception as error:
+    save_generated_lyrics(connection,sid,job,actual)
     if not generate:raise
     warnings.append('Lyric hints could not be prepared; existing hints were kept. '+str(error)[:300])
   if prepare:edit_step('lyrics',100,'Lyric hint preparation finished.','lyrics')
@@ -208,6 +230,8 @@ def process_edit_options(connection,config):
     run_processing([str(python),'-m','demucs','--two-stems','vocals','-n','htdemucs','-d','cpu','--shifts','1','--segment','7','--overlap','0.25','-j','1','--out',str(job/'separated'),str(original)],env,kind='separate',progress_range=(18,50))
    draft={'analysis':song['chordAnalysis'],'duration':song['duration'],'audioSha256':actual}
    document=create_auto_pdf(connection,'Auto PDF',original,vocals,job,tools,python,env,supplied_text=text,draft=draft,render_title=song['title'])
+   saved=save_generated_lyrics(connection,sid,job,actual,song['updated'])
+   if saved:song=saved['song']
    destination=tools/'exports'/('auto-pdf-'+sid);destination.mkdir(parents=True,exist_ok=True)
    output=destination/'Auto PDF.pdf';shutil.copyfile(document,output)
    edit_step('auto',92,'Saving the generated Auto PDF to the Pi…')
@@ -221,24 +245,41 @@ def load_helper():
  spec=importlib.util.spec_from_file_location('backing_helper',path);helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper);return helper
 
 def validate_riff_files(files,required=False):
- if not isinstance(files,list) or len(files)>40 or required and not files:raise ValueError('Choose 1–40 riff PDF parts.')
+ if not isinstance(files,list) or len(files)>40 or required and not files:raise ValueError('Choose 1–40 riff PDF or image parts.')
  for value in files:
-  if not isinstance(value,str):raise ValueError('Choose valid riff PDF files.')
+  if not isinstance(value,str):raise ValueError('Choose valid riff PDF or image files.')
   file=Path(value)
-  if not file.is_file() or file.suffix.lower()!='.pdf' or file.stat().st_size>20*1024*1024:raise ValueError('Choose riff PDFs up to 20 MB each.')
+  if not file.is_file() or file.suffix.lower() not in ('.pdf','.jpg','.jpeg','.png') or file.stat().st_size>20*1024*1024:raise ValueError('Choose riff PDFs, JPGs or PNGs up to 20 MB each.')
   with file.open('rb') as source:
-   if source.read(5)!=b'%PDF-':raise ValueError('Choose valid riff PDF files.')
+   header=source.read(8)
+   valid=header.startswith(b'%PDF-') if file.suffix.lower()=='.pdf' else header.startswith(b'\x89PNG\r\n\x1a\n') if file.suffix.lower()=='.png' else header.startswith(b'\xff\xd8\xff')
+   if not valid:raise ValueError('Choose valid riff PDF, JPG or PNG files.')
 
-def save_riff_changes(connection,sid,files,removals=()):
+def validate_riff_texts(values):
+ if not isinstance(values,list) or len(values)>40:raise ValueError('Add up to 40 text riff parts.')
+ for value in values:
+  if not isinstance(value,dict) or not isinstance(value.get('id'),str) or not isinstance(value.get('name'),str) or not value['name'].strip() or len(value['name'])>120 or not isinstance(value.get('text'),str) or not value['text'].strip() or len(value['text'])>50000:raise ValueError('Enter a riff name and up to 50,000 characters of guitar tab.')
+
+def save_riff_changes(connection,sid,files,removals=(),texts=()):
+ warnings=[]
  for rid in dict.fromkeys(removals):
   stage('send','Removing the selected riff…')
   result=connection.remote({'action':'riff-delete','songId':sid,'riffId':rid})
   event('song',song=result['song'],riffRemoved=rid);edit_file_done('riff-remove',rid,'Riff removal saved.')
  pending=list(dict.fromkeys(files))
  for index,file in enumerate(pending):
-  stage('send','Saving riff '+str(index+1)+' of '+str(len(pending))+' and preparing its note draft…')
-  result=connection.remote({'action':'riff','songId':sid,'name':Path(file).name,'data':base64.b64encode(Path(file).read_bytes()).decode()})
-  event('song',song=result['song'],riffUploaded=file);edit_file_done('riff',file,'Riff PDF saved: '+Path(file).name)
+  stage('send','Saving riff '+str(index+1)+' of '+str(len(pending))+' and converting its notes to editable tab…')
+  if Path(file).suffix.lower()!='.pdf':stage('send','Reading tab numbers from '+Path(file).name+' on this Mac…')
+  prepared,info=prepare_riff_file(file)
+  result=connection.remote({'action':'riff','songId':sid,'name':Path(file).stem+'.pdf','data':base64.b64encode(prepared.read_bytes()).decode()})
+  if info and not info.get('recognizedFrets'):warnings.append(Path(file).name+': no readable tab found. The image is saved; add notes or paste tab manually.')
+  event('song',song=result['song'],riffUploaded=file);edit_file_done('riff',file,'Riff saved: '+Path(file).name)
+
+ for value in texts:
+  stage('send','Saving text riff '+value['name']+'…')
+  result=connection.remote({'action':'riff-text','songId':sid,'name':value['name'],'text':value['text'],**({k:value[k] for k in ('riffId','revision')} if value.get('riffId') else {})})
+  event('song',song=result['song'],riffTextUploaded=value['id']);edit_file_done('riff-text',value['id'],'Text riff saved: '+value['name'])
+ return warnings
 
 def validate(config):
  from_remote=importlib.util.spec_from_file_location('remote_song_import',HERE/'remote_import.py');module=importlib.util.module_from_spec(from_remote);from_remote.loader.exec_module(module)
@@ -266,11 +307,13 @@ def validate(config):
   if config['action']=='riff-delete':
    if not re.fullmatch(r'[a-fA-F0-9-]{32,36}',str(config.get('riffId',''))):raise ValueError('Choose a riff to remove.')
   else:
-   validate_riff_files(config.get('riffPdfs',[]),required=True)
+   validate_riff_files(config.get('riffPdfs',[]),required=not bool(config.get('riffTexts')))
+   validate_riff_texts(config.get('riffTexts',[]))
   return config
  if config.get('action')=='edit':
   if 'title' in config and (not isinstance(config['title'],str) or not config['title'].strip() or len(config['title'].strip())>160 or any(ord(c)<32 for c in config['title'])):raise ValueError('Enter a song title of 1–160 characters.')
   validate_riff_files(config.get('riffPdfs',[]))
+  validate_riff_texts(config.get('riffTexts',[]))
   riff_removals=config.get('removeRiffs',[])
   if not isinstance(riff_removals,list) or len(riff_removals)>40 or any(not isinstance(rid,str) or not re.fullmatch(r'[a-fA-F0-9-]{32,36}',rid) for rid in riff_removals):raise ValueError('Invalid riff removal list.')
   if not re.fullmatch(r'[a-fA-F0-9-]{32,36}',str(config.get('songId',''))):raise ValueError('Select a song from the Pi library.')
@@ -297,7 +340,7 @@ def validate(config):
  config['url']=load_helper().is_youtube(config.get('url',''))
  if not config['url']:raise ValueError('Enter a YouTube or YouTube Music URL.')
  capo=config.get('capo',0)
- if not isinstance(capo,int) or isinstance(capo,bool) or not 0<=capo<=12:raise ValueError('Capo must be from 0 to 12.')
+ if not isinstance(capo,int) or isinstance(capo,bool) or not -12<=capo<=12:raise ValueError('Capo / tuning shift must be from −12 to +12 semitones.')
  return config
 
 def terminal_auth(command,password,env=None,timeout=45,on_line=None):
@@ -493,15 +536,17 @@ def run(config):
      code='import urllib.request,sys; r=urllib.request.urlopen('+repr('http://127.0.0.1:5080/api/song-library/'+sid+'/'+suffix)+'); import shutil; shutil.copyfileobj(r,sys.stdout.buffer)'
      with (job/name).open('wb') as destination:subprocess.run(['/usr/bin/ssh','-S',connection.socket,connection.target,'python3 -c '+shlex.quote(code)],stdout=destination,check=True)
     stage('separate','Preparing lyric timing hints (English / Hebrew) on this Mac. This can take several minutes…')
-    subprocess.run([str(python),str(HERE/'lyric_hints.py'),'--job',str(job),'--models',str(tools/'vocal-models')],env=env,check=True)
+    try:subprocess.run([str(python),str(HERE/'lyric_hints.py'),'--job',str(job),'--models',str(tools/'vocal-models')],env=env,check=True)
+    except Exception:
+     save_generated_lyrics(connection,sid,job,context['audioSha256']);raise
     finish_lyrics(connection,job,sid)
    return
   if config.get('action') in ('riff-edit','riff-delete'):
    if config['action']=='riff-delete':
     result=connection.remote({'action':'riff-delete','songId':config['songId'],'riffId':config['riffId']});event('song',song=result['song'])
    else:
-    save_riff_changes(connection,config['songId'],config['riffPdfs'])
-   event('complete',message='Riff PDFs saved on the Pi. Open Song notes → Riffs to review notes and set the A–B segment.');return
+    warnings=save_riff_changes(connection,config['songId'],config.get('riffPdfs',[]),texts=config.get('riffTexts',[]))
+   event('complete',message='Riff parts saved on the Pi. Open Song notes → Riffs to review notes and set the A–B segment.',warnings=warnings if config['action']=='riff-edit' else []);return
   if config.get('action')=='edit':
    edit_step('save',0,'Saving the song title, notes and lyrics…')
    result=connection.remote({key:config[key] for key in ('action','songId','title','notes','lessonUrl','expectedUpdated','baseline','suppliedLyrics','suppliedLyricsProvided') if key in config})
@@ -520,12 +565,12 @@ def run(config):
      if encoded.stat().st_size>8*1024*1024:raise ValueError('Converted image exceeds 8 MB. Notes were saved; use a smaller image.')
      result=connection.remote({'action':'image','songId':config['songId'],'name':Path(image).stem+'.jpg','data':base64.b64encode(encoded.read_bytes()).decode()})
      event('song',song=result['song'],uploaded=image);edit_file_done('image',image,'Image saved: '+Path(image).name)
-   try:save_riff_changes(connection,config['songId'],config.get('riffPdfs',[]),config.get('removeRiffs',[]))
-   except Exception as error:raise ValueError('Other song edits were saved, but some riff changes did not finish. The remaining riff PDFs are still pending. '+str(error)) from error
+   try:riff_warnings=save_riff_changes(connection,config['songId'],config.get('riffPdfs',[]),config.get('removeRiffs',[]),config.get('riffTexts',[]))
+   except Exception as error:raise ValueError('Other song edits were saved, but some riff changes did not finish. The remaining riff parts are still pending. '+str(error)) from error
    try:extra,output,warnings=process_edit_options(connection,config)
    except Exception as error:raise ValueError('Song edits were saved on the Pi, but the selected lyric/PDF option did not finish. '+str(error)) from error
    edit_step('finish',100,'All selected save steps finished.')
-   event('complete',message='Saved on the Pi. '+('Riff changes saved. ' if config.get('riffPdfs') or config.get('removeRiffs') else '')+extra,output=output or '',warnings=warnings);return
+   event('complete',message='Saved on the Pi. '+('Riff changes saved. ' if config.get('riffPdfs') or config.get('riffTexts') or config.get('removeRiffs') else '')+extra,output=output or '',warnings=riff_warnings+warnings);return
   check=connection.remote({'action':'check','name':config['name'],'import':config.get('import',True),'pdfHash':hashlib.sha256(Path(config['pdf']).read_bytes()).hexdigest() if config.get('pdf') else '','hasSimple':bool(config.get('simplePdf'))})
   if config.get('action')=='check-upload':event('upload-check',**check);event('complete',message='Song title checked on the Pi.');return
   if (check['existing'] or check.get('libraryExisting')) and not config.get('replace'):raise ValueError('A song or files with this name already exist on the Pi. Choose another name, or enable replacement to keep backups.')
@@ -564,6 +609,9 @@ def run(config):
    warnings=result.get('warnings',[]);message='Imported into the Pi song library. Open Library on the Pi to see it.' if result.get('imported') else 'Files sent to the Pi recordings folder.'
    if result.get('imported'):
     sid=result['songId']
+    if not config.get('pdf'):
+     try:save_generated_lyrics(connection,sid,temporary/'auto-pdf',hashlib.sha256(original.read_bytes()).hexdigest())
+     except Exception as error:warnings.append('Generated lyrics could not be saved for editing: '+str(error))
     if config.get('prepareLyrics',False):
      try:message+=' '+prepare_upload_lyrics(connection,sid,files[1],temporary/'htdemucs'/source.stem/'vocals.wav',temporary/'lyrics',tools,python,env,config.get('suppliedLyrics',''))
      except Exception as error:warnings.append('Lyric hints need attention: '+str(error))

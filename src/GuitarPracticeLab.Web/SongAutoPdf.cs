@@ -22,8 +22,8 @@ public static partial class SongLibrary
         api.MapPost("/auto-pdf-analysis", (HttpRequest request) => AutoPdfGuard(async () =>
         {
             int shift=0;
-            if(request.Query.ContainsKey("shift")&&!int.TryParse(request.Query["shift"],out shift))throw new ArgumentException("Choose a numeric capo between 0 and 12.");
-            if(shift is < 0 or > 12)throw new ArgumentException("Choose a capo between 0 and 12.");
+            if(request.Query.ContainsKey("shift")&&!int.TryParse(request.Query["shift"],out shift))throw new ArgumentException("Choose a numeric capo / tuning shift between −12 and +12.");
+            if(shift is < -12 or > 12)throw new ArgumentException("Choose a capo / tuning shift between −12 and +12.");
             if(!ChordAnalysisGate.Wait(0))return Results.Conflict(new{message="A song is already being analyzed. Try again when it finishes."});
             string path=Path.Combine(Path.GetTempPath(),"glab-auto-"+Guid.NewGuid().ToString("N")+".mp3");
             try

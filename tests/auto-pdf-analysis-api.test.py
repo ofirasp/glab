@@ -27,7 +27,20 @@ with tempfile.TemporaryDirectory(prefix='glab-auto-api-') as temp:
    data=mp3.read_bytes();result=draft(data)
    assert result['audioSha256']==hashlib.sha256(data).hexdigest() and result['draft'] and 6<=result['duration']<6.3
    assert [c['name'] for c in result['analysis']['changes']]==['D','C','D'],result
-   for bad,shift in [(b'broken MP3','0'),(data,'13'),(data,'bad')]:
+   # Same recording: lower tuning produces higher written guitar shapes.
+   # This is compensation, not a pitch change to the audio or an arbitrary key.
+   lowered=draft(data,'-1')
+   assert lowered['analysis']['shift']==-1 and [c['name'] for c in lowered['analysis']['changes']]==['Eb','C#','Eb'],lowered
+   assert lowered['audioSha256']==result['audioSha256'] and lowered['duration']==result['duration']
+   assert [c['time'] for c in lowered['analysis']['changes']]==[c['time'] for c in result['analysis']['changes']]
+   assert [c['name'] for c in draft(data,'-2')['analysis']['changes']]==['E','D','E']
+   assert [c['name'] for c in draft(data,'1')['analysis']['changes']]==['C#','B','C#']
+   # Transpose the synthetic recording down one semitone: the -1 PDF must
+   # recover the original written D/C/D shapes before rendering.
+   down=root/'down.mp3';subprocess.run(['ffmpeg','-v','error','-i',str(mp3),'-af','asetrate=15102,aresample=16000',str(down)],check=True)
+   compensated=draft(down.read_bytes(),'-1')
+   assert [c['name'] for c in compensated['analysis']['changes']]==['D','C','D'],compensated
+   for bad,shift in [(b'broken MP3','0'),(data,'13'),(data,'-13'),(data,'bad')]:
     try:draft(bad,shift);raise AssertionError('Invalid draft request accepted')
     except urllib.error.HTTPError as error:assert error.code==400,error.read()
    assert draft(data)['analysis']==result['analysis'],'A failed draft left the analysis gate locked'
@@ -36,5 +49,5 @@ with tempfile.TemporaryDirectory(prefix='glab-auto-api-') as temp:
     Path(os.environ['GPL_TEST_AUTO_RESULT']).write_text(json.dumps(full))
     print('PASS local full-recording Auto PDF draft:',len(full['analysis']['changes']),'chord changes; editable draft, accuracy not measured')
    assert list(library.iterdir())==[keep] and keep.read_text()=='saved song data'
-   print('PASS temporary audio draft detects synthetic D/C/D, binds exact audio bytes, rejects invalid files/capo, releases its gate after failure and leaves saved library data untouched')
+   print('PASS temporary audio draft detects synthetic D/C/D, binds exact audio bytes, supports negative tuning compensation before PDF generation, rejects invalid files/shifts, releases its gate after failure and leaves saved library data untouched')
   finally:process.terminate();process.wait(timeout=10)

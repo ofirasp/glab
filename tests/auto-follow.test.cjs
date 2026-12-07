@@ -155,7 +155,7 @@ const server=http.createServer((req,res)=>{
 
  await page.locator('#cancelSongCountIn').tap();
  check('Cancel closes the countdown and keeps playback paused',await page.locator('#songCountIn').isHidden()&&await page.locator('#audio').evaluate(a=>a.paused));
- await page.locator('#toolsButton').tap();await page.locator('#toolsTabPlayback').tap();
+ if(await page.locator('#toolsButton').isHidden())await page.locator('#readerControlsToggle').tap();await page.locator('#toolsButton').tap();await page.locator('#toolsTabPlayback').tap();
  await page.locator('#songCountInEnabled').uncheck();
  const beepsBeforeDisabledPlay=await page.evaluate(()=>window.countInTones.length);
  await page.locator('#toolsDialog [data-close]').tap();
@@ -163,7 +163,7 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(()=>!document.querySelector('#audio').paused);
  check('count-in can be switched off from Song tools Playback',await page.locator('#songCountIn').isHidden()&&await page.evaluate(()=>window.countInTones.length)===beepsBeforeDisabledPlay);
  await page.locator('#audio').evaluate(a=>a.pause());
- await page.locator('#toolsButton').tap();await page.locator('#toolsTabPlayback').tap();
+ if(await page.locator('#toolsButton').isHidden())await page.locator('#readerControlsToggle').tap();await page.locator('#toolsButton').tap();await page.locator('#toolsTabPlayback').tap();
  await page.locator('#songCountInEnabled').check();
  await page.locator('#toolsDialog [data-close]').tap();
 
@@ -569,7 +569,7 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(()=>document.querySelector('#clock').textContent.startsWith('0:09'));
  check('an unclear stretch holds the last detected chord',await page.locator('#playingChord').textContent()==='C');
  await page.locator('#readerToggle').tap();
- await page.locator('#toolsButton').tap();await page.locator('#toolsTabPractice').tap();await page.locator('#chordMatchButton').tap();
+ if(await page.locator('#toolsButton').isHidden())await page.locator('#readerControlsToggle').tap();await page.locator('#toolsButton').tap();await page.locator('#toolsTabPractice').tap();await page.locator('#chordMatchButton').tap();
  await page.locator('#startChordMatch').tap();
  await page.waitForFunction(()=>document.querySelector('#playingChord').classList.contains('matched-chord'));
  check('fullscreen gives green feedback and a running score for a match',await page.locator('#stageCurrentCard').evaluate(el=>el.classList.contains('matched'))
@@ -580,7 +580,7 @@ const server=http.createServer((req,res)=>{
  check('end-of-song score saves a personal best',await page.locator('#chordMatchBest').textContent()==='Personal best · 50% (1 / 2)');
  await page.locator('#chordMatchDialog [data-close]').tap();
  await page.locator('#toolsDialog [data-close]').tap();
- await page.locator('#toolsButton').tap();await page.locator('#toolsTabPractice').tap();await page.locator('#chordMatchButton').tap();
+ if(await page.locator('#toolsButton').isHidden())await page.locator('#readerControlsToggle').tap();await page.locator('#toolsButton').tap();await page.locator('#toolsTabPractice').tap();await page.locator('#chordMatchButton').tap();
  check('the song personal best is available when reopening chord match',await page.locator('#chordMatchBest').textContent()==='Personal best · 50% (1 / 2)');
  check('the latest completed score is also available',await page.locator('#chordMatchLast').textContent()==='Last score · 50% (1 / 2)');
  await page.locator('#chordMatchDialog [data-close]').tap();
@@ -613,7 +613,7 @@ const server=http.createServer((req,res)=>{
  await page.locator('#chordDialog [data-close]').tap();
  await page.locator('#chordsDialog [data-close]').tap();
  expectedChordNames=['Am','C'];streamChord='Am';
- await page.locator('#toolsButton').tap();await page.locator('#toolsTabPractice').tap();await page.locator('#chordMatchButton').tap();
+ if(await page.locator('#toolsButton').isHidden())await page.locator('#readerControlsToggle').tap();await page.locator('#toolsButton').tap();await page.locator('#toolsTabPractice').tap();await page.locator('#chordMatchButton').tap();
  check('alternate chord configuration has its own best score',await page.locator('#chordMatchBest').textContent()==='No personal best yet.');
  await page.locator('#startChordMatch').tap();
  await page.waitForFunction(()=>document.querySelector('#stageBeatGraphic [data-matched="true"]'));

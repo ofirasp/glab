@@ -139,3 +139,152 @@ and prior sync identities remain recoverable.
 Audio settings keeps speaker selection, microphone timing, the pulse and fine
 adjustment visible together in landscape. Instructions are available through
 the small info button. The same layout is used in Songs and global settings.
+
+Generated lyric text can now fill an empty saved lyric source, with recording
+identity/revision checks. Existing text is retained atomically. This text is
+editable in Song Studio; saving it does not create verified timing hints or
+modify chord/PDF sync. The response advertises support so older Pi builds
+cannot silently overwrite a manual source when receiving automatic text.
+
+Temporary Auto PDF analysis accepts the same −12…+12 shift range as saved
+song analysis. This lets Song Studio compensate lower guitar tunings before
+rendering a new sheet, while keeping the recording unchanged. The analyzer's
+feature extraction and decoding are unchanged by this range-validation update.
+
+Riffs now start their first sounding note at beat 0 on import, timing refresh
+and save. On first startup the same uniform shift is applied to every existing
+riff that starts after zero. Relative spacing, lengths, techniques, highlights,
+BPM and A–B markers are retained. Changed riff revisions increase; stale edits
+are rejected. Exact pre-migration metadata is stored under each song's
+`riff-origin-backups/<id>/song.json.before` (not indexed as another song).
+Repeated startups leave corrected and empty riffs alone.
+
+Pasted six-line guitar tabs can now create riffs alongside uploaded PDFs.
+The importer preserves the source text, builds a landscape reference PDF,
+and supplies editable notes/highlights starting at beat 0. Column-based timing
+is an estimate. Supports up to ten groups, frets 0–24, x, h/p/b and slides.
+The Pi Riffs list has Paste tab…; Song Studio 2.4.31 queues pasted tabs for
+the shared Save to Pi action, acknowledging successful parts individually.
+
+Four original guitar photos add amber acoustic, seafoam electric, cherry
+semi-hollow and cobalt electric backgrounds across the app. Guitar photo
+screensaver cycles in that order every 25 seconds with a 1.2-second opacity
+crossfade, after decoding the next photo. Rotation stops on wake, hidden
+documents and other saver styles. Reduced-motion disables drift and fading.
+PDFs and live guitar neck diagrams retain their existing teaching surfaces.
+
+UPS monitoring: a header battery control shows an approximate charge estimate;
+tap for charge/discharge/idle, voltage, current and power. The read-only INA219
+reader uses bus 1/address 0x41 and the Waveshare 3S 10 mΩ shunt. Readings are
+cached for five seconds. Missing hardware stays hidden; a lost connection
+after detection is shown and retried. The percentage is a voltage estimate,
+not a fuel gauge. This feature does not switch power or shut the Pi down.
+The updater installs python3-smbus; enable GPIO I²C separately if needed.
+
+Battery display: the rounded button contains only the charge number inside
+the gauge, with a bolt when charging. Details retain the approximate percentage.
+The song controls arrow sits at the next-bar top-right in PDF mode, and above
+the guitar at the top-right in Chord Focus. The existing layouts remain intact.
+
+Compact arrow follow-up: 28 × 24 CSS pixels, with a smaller
+chevron and visible separation above chord progress in the PDF view.
+
+Song tools placement: expanded PDF controls sit below the chord bars, followed
+by a six-pixel gap before the PDF. In Chord Focus the tools sit below the arrow
+and lyric heading, immediately above the guitar. Collapsing removes the tool row.
+
+Low-battery protection: Settings → Power now stores an enabled switch and a 5–50% threshold on the Pi (default: on, 15%). Three consecutive low discharging samples start a 120-second countdown managed by the server, with a modal warning above the screen saver. Charging, recovery, missing/stale readings or disabling protection cancel it. Cancel shutdown suppresses that discharge episode. Expiry uses the existing desktop-session poweroff bridge, with session/replay protection and error reporting. Simulated timing, API and browser tests never execute a real shutdown.
+
+Power threshold selection uses up/down buttons in 1% steps, with a read-only percentage and disabled end stops at 5% and 50%; no text entry or on-screen keyboard is needed.
+
+Chord Focus current/next lyric preview now preserves the PDF row identity when applying supplied wording. Partial transcripts cannot skip a printed lyric line or insert an unrelated source line into the next-row preview. Checked against copied Wonderful Tonight frames at 1:17 and 1:21; saved lyrics, PDF sync and chord timing are unchanged.
+
+Power now offers optional idle shutdown: 5–180 minutes in one-minute up/down steps, default off / 30 minutes / battery only. Choose battery only or always (including charger). The dedicated desktop input watcher and all-player playback check combine with app interaction and generated playback reports. The final two minutes show a warning; interaction/playback cancels it. Unknown desktop state blocks shutdown, and unknown battery state blocks battery-only mode. Restart the Pi once after this update so the desktop helper publishes the new idle state. Low-battery protection remains independent. Tests simulate time and shutdown, with no actual poweroff.
+
+All external links in the Pi app now use the dedicated normal browser profile and its ← Practice return tab, including Warm-up/Fitness reference links and window.open calls. No external link opens a new fullscreen kiosk tab. Tested with the actual exercise source link and simulated separate-browser API; no external website was opened during automated tests.
+
+Chord Focus now gives an available PDF position priority for both current and next lyrics, including during reliable but sparse word-timing cues. This prevents a later word anchor from briefly replacing the next printed line. Reproduced the Wild World 1:35–1:41 video sequence before the fix; the corrected replay and earlier Wonderful Tonight sequence both pass. No song data or timing was changed.
+
+Idle shutdown recovery: transient missing battery/desktop samples no longer reset the full inactivity period. Short gaps retain the countdown while blocking shutdown until fresh status returns; a gap of 15 seconds cancels the warning without pretending that the user interacted. Desktop timestamps tolerate the writer’s finer clock precision. Idle status now includes its last check, observed idle seconds and an explicit waiting/paused reason. Regression tests include recurring missing samples throughout both idle time and the warning.
+
+## Editable riff tabs and shared battery position
+
+Readable riff PDF imports now also save six-string tab text. Existing riffs
+expose text from their saved notes without re-extracting or reanalyzing songs.
+Both Song Studio and the Pi edit the same riff ID with revision checks.
+Pi PDF note/timing edits update tab text; accepting unchanged text preserves
+exact timing and highlights. Changed text renders a new tab PDF and estimated
+notes, keeps A–B and tempo, and retains the previous PDF as a backup. Image-only
+scans still need manual notes or supplied tab. Battery controls are the final
+header item across views, and their dialog links directly to Power settings.
+
+Battery header spacing correction: preserve the existing right-side action
+groups when the battery is last, including hidden/active practice timer
+badges, warm-up guidance, lesson actions and routine totals.
+
+## Display brightness in Power settings
+
+The brightness slider adjusts a supported Linux display backlight immediately
+and saves its base percentage separately from pending shutdown options. Optional
+battery dimming reduces that base by a chosen 1–90% at 20% battery or below,
+after three fresh low readings. Charging or recovery to 23% restores the base;
+a 5% minimum and hysteresis prevent a dark screen or percentage flicker.
+Missing battery readings retain an existing dim level. Dimming works even when
+low-battery shutdown is disabled. The Pi owns monitoring across view changes.
+Unsupported backlights are reported without interfering with shutdown settings.
+
+Power settings now groups display brightness, low-battery shutdown and idle
+shutdown into three full-width rows with horizontal separators, fitting the
+800×480 Pi screen. Slider and shutdown behavior are unchanged.
+
+Open Esus4 now prefers 022200 with separate fingers 2, 3 and 4 on the A,
+D and G strings, and open low E, B and high E, matching the supplied diagram.
+
+Added preferred G/D xx0433 and xx0787, plus A/D xx0655, matching the supplied
+diagrams. Each uses an open D bass and muted low E/A; the lower G/D and A/D
+forms use a two-string barre, and the higher G/D uses separate fingers.
+
+Emadd11/A now prefers the open x02000 voicing. Added-note names accept Add,
+add or ADD consistently in the chord-shape viewer (including EmAdd11/A).
+The open A bass, minor third G and added A are retained; no seventh is implied.
+
+Riff imports now recognize pale gray staff rules, including the light six-line
+style used in screenshot tabs. Retrying a corrected PDF/image conversion with
+the same riff name may repair an empty draft in place. Existing notes and
+concurrent edits remain protected; identity, segment, tempo and the previous
+reference PDF are preserved. Song Studio 2.4.37 also filters repeat-bar stubs
+from image recognition and invalidates its earlier recognition cache.
+
+Riff playback now offers Fretboard, PDF / image and Text tab views. Only
+available references are listed. The PDF/image option uses the saved riff
+crop, never the song's full PDF, with zoom, touch pan and page navigation.
+Playback follows note highlights and pages when positions are available.
+Switching views preserves playback, speed, A–B and volume. Text tab is
+read-only here; editing remains in Edit tab. The chosen view stays with
+that riff for the current session.
+
+Riff view control: one subtle overlapping-sheets icon at the lower right,
+above the volume controls, cycles Fretboard → PDF / image → Text tab,
+skipping unavailable views. It shares the existing status row and adds no
+header row. Its tooltip describes the current and next view. Playback and
+the selected segment stay unchanged.
+
+Song controls: Tools is now beside Chords inside the expanded controls,
+with no duplicate header button. The original-vocals/backing icon sits
+immediately left of Chord Match in the lower playback bar and stays
+available with controls collapsed, in PDF and Chord Focus views.
+
+Riff replay now paints its reset position before starting audio, and follows
+the audio clock while playback startup is pending. A delayed browser play
+response no longer leaves the previous ending note on screen or skips short
+opening notes. Animation and PDF highlights share this fix. An older start
+request cannot stop a newer playback session. No saved notes or timing are
+modified. Regression checks cover a half-beat opening at 92.1 BPM with a
+500 ms delayed play response, in both animation and cropped PDF modes.
+
+Song library favourites and ordering: tap the star to set or unset a
+favourite. Choose A–Z or Recently played; favourites always sort first.
+Only actual song/riff audio playback records play history. All preferences
+and the last order are saved on the Pi, separately from song.json, so
+notes, lyrics, timelines and Mac edit revisions are unaffected. Backups
+include the preferences; deleting a song removes its play/favourite file.

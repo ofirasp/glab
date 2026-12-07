@@ -96,7 +96,9 @@ public static class Lessons
             using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Bridge, "status.json")));
             var status = document.RootElement;
             var age = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0 - status.GetProperty("heartbeat").GetDouble();
-            if (age < 0 || age > 6 || !status.TryGetProperty("desktopControls", out var enabled) ||
+            // The timestamp writer has sub-millisecond precision while our
+            // Unix-millisecond clock is truncated. Allow that tiny skew.
+            if (age < -1 || age > 6 || !status.TryGetProperty("desktopControls", out var enabled) ||
                 enabled.ValueKind != JsonValueKind.True)
                 return default;
             return status.Clone();
@@ -105,6 +107,42 @@ public static class Lessons
         {
             return default;
         }
+    }
+
+    public static async Task QueueBatteryShutdown(CancellationToken cancellation)
+    {
+        var desktop = DesktopStatus();
+        if (desktop.ValueKind != JsonValueKind.Object ||
+            !desktop.TryGetProperty("desktopSessionId", out var sessionId) ||
+            !sessionId.TryGetGuid(out var id))
+            throw new IOException("The Pi desktop is unavailable. Restart the Pi to enable automatic shutdown.");
+        Guid request;
+        await Gate.WaitAsync(cancellation);
+        try { request = Command("poweroff", desktopSessionId: id); }
+        finally { Gate.Release(); }
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            await Task.Delay(250, cancellation);
+            var status = DesktopStatus();
+            if (status.ValueKind != JsonValueKind.Object ||
+                !status.TryGetProperty("desktopResult", out var result) || result.ValueKind != JsonValueKind.Object ||
+                !result.TryGetProperty("id", out var requestId) || !requestId.TryGetGuid(out var completedId) || completedId != request)
+                continue;
+            var error = result.GetProperty("error").GetString();
+            if (!string.IsNullOrEmpty(error)) throw new IOException(error);
+            return;
+        }
+        throw new IOException("The desktop did not confirm shutdown. Use the Pi’s Shut down button.");
+    }
+
+    public static double? DesktopIdleSeconds()
+    {
+        var desktop = DesktopStatus();
+        if (desktop.ValueKind != JsonValueKind.Object ||
+            !desktop.TryGetProperty("powerIdleKnown", out var known) || known.ValueKind != JsonValueKind.True ||
+            !desktop.TryGetProperty("idleSeconds", out var idle) || idle.ValueKind != JsonValueKind.Number || !idle.TryGetDouble(out var seconds) ||
+            !double.IsFinite(seconds) || seconds < 0) return null;
+        return seconds;
     }
 
     static async Task<IResult> RequestDesktopAction(HttpContext context, string action)

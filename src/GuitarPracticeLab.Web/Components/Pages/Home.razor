@@ -11,8 +11,12 @@
 
 @if (CursorClass == "touch-kiosk")
 {
+    <script src="/external-links.js?v=separate-browser-1" defer></script>
+    <link rel="stylesheet" href="/battery-protection.css?v=power-rows-6" />
+    <script src="/battery-protection.js?v=power-rows-6" defer></script>
     <div id="screenWakeShield" hidden aria-hidden="true"><time id="saverClock" hidden></time></div>
-    <script src="/screen-wake-shield.js" defer></script>
+    <script src="/guitar-photo-saver.js?v=gallery-1" defer></script>
+    <script src="/screen-wake-shield.js?v=gallery-1" defer></script>
 }
 
 @code {
@@ -35,11 +39,14 @@ iframe{display:block}
 /* The embedded touchscreen page controls cursor visibility. Desktop browsers retain their pointer. */
 #screenWakeShield{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#000;touch-action:none;cursor:none}
 #screenWakeShield[hidden],#saverClock[hidden]{display:none}
-#screenWakeShield[data-style="guitar"]::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(#0009,#0009),url('/guitar-home.jpg') center / cover no-repeat;
+#screenWakeShield .saver-photo{
+    position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+    background-position:center;background-size:cover;background-repeat:no-repeat;
     animation:saverPhotoDrift 28s ease-in-out infinite alternate;
 }
+#screenWakeShield .saver-photo.visible{opacity:1}
+#screenWakeShield:not([data-style="guitar"]) .saver-photo{display:none}
+#screenWakeShield[data-style="guitar"]::after{content:"";position:absolute;inset:0;background:#0005;pointer-events:none}
 #saverClock{
     position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
     color:#93a6b9;font:300 clamp(46px,12vw,110px) system-ui;
@@ -57,6 +64,6 @@ iframe{display:block}
     100%{transform:translate(calc(-50% - 15vw),calc(-50% + 12vh))}
 }
 @@media (prefers-reduced-motion:reduce){
-    #saverClock,#screenWakeShield[data-style="guitar"]::before{animation:none}
+    #saverClock,#screenWakeShield .saver-photo{animation:none;transition:none}
 }
 </style>

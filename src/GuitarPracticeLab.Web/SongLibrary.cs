@@ -31,7 +31,7 @@ public static partial class SongLibrary
     {
         var layout = ReadLayout(Path.Combine(Folder(s.Id), s.PdfFile));
         return new { s.Id, s.Title, s.PdfStem, pdfVersion = string.IsNullOrEmpty(s.PdfHash) ? s.PdfFile : s.PdfHash, pages = layout is null ? s.Pages : 1, pageBreaks = layout?.Breaks,
-            s.AudioName, s.Duration, riffs=s.Riffs, s.Notes, s.LessonUrl, images = s.Images.Select(i => new { i.Id, i.Name }), s.Cues, s.Updated, s.BackingName, s.BackingDuration,
+            s.AudioName, s.Duration, riffs=s.Riffs.Select(p=>p with {TabText=SavedRiffText(s.Id,p)}), s.Notes, s.LessonUrl, images = s.Images.Select(i => new { i.Id, i.Name }), s.Cues, s.Updated, s.BackingName, s.BackingDuration,
             s.BackingImportMessage, s.Rhythm, s.ExtractionRules, s.SimpleExtractionRules, chordAnalysis = s.ChordAnalysis, simpleChordAnalysis = CurrentSimpleAnalysis(s), audioVersion = s.AudioFile,
             hasAudio = !string.IsNullOrEmpty(s.AudioFile), hasBacking = !string.IsNullOrEmpty(s.BackingFile) };
     }

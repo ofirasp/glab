@@ -31,6 +31,20 @@ def stage(job,text):
  (job/'supplied-lines.json').write_text(json.dumps(lines(text),ensure_ascii=False),encoding='utf-8')
  return True
 
+def recognized_text(job):
+ """Keep ASR segment lines editable, without treating them as verified timings."""
+ job=Path(job)
+ if (job/'supplied-lines.json').exists() or not (job/'whisper.json').exists():return ''
+ value=json.loads((job/'whisper.json').read_text())
+ rows=[]
+ for segment in value.get('segments',[]):
+  text=segment.get('text')
+  if not isinstance(text,str) or not text.strip():text=' '.join(str(w.get('word','')).strip() for w in segment.get('words',[]))
+  if text.strip():rows.append(text.strip())
+ if not rows and isinstance(value.get('text'),str):rows=[value['text']]
+ try:return clean('\n'.join(rows))
+ except ValueError:return ''
+
 def transcript(alignment,source_lines):
  segments=[]
  for i,line in enumerate(source_lines):

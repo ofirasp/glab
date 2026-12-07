@@ -26,3 +26,17 @@
 .riff-pdf-viewport{scrollbar-width:none}.riff-pdf-viewport::-webkit-scrollbar{display:none;width:0;height:0}
 
 #riffRefreshTiming{font-size:12px;min-height:36px;padding:5px 9px}
+
+#riffPlayerDialog .dialoghead h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#riffPlayerDialog .dialoghead h2{margin:0}
+.riff-player-status-row{display:flex;align-items:center;gap:10px;min-width:0;flex-shrink:0}
+.riff-player-status-row #riffPlayerStatus{flex:1;min-width:0;margin:0}
+#riffPlayerView{flex:0 0 36px;width:36px;height:32px;min-width:36px;min-height:32px;padding:5px;display:grid;place-items:center;border:1px solid transparent;border-radius:8px;background:transparent;color:#abc0d5}
+#riffPlayerView:hover{color:#eef5ff;background:#263e56;border-color:#526b84}
+#riffPlayerView:focus-visible{outline:2px solid #8bbdff;outline-offset:1px}
+#riffPlayerView svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#riffPlayerVisual{display:flex;flex:1;min-height:100px;min-width:0;overflow:hidden}
+#riffPlayerReference{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0;min-width:0}
+#riffPlayerVisual>[hidden]{display:none!important}
+#riffPlayerText{flex:1;min-width:0;min-height:0;margin:0;padding:16px;overflow:auto;white-space:pre;direction:ltr;text-align:left;font:clamp(16px,2.3vw,23px)/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;background:#101c2a;color:#eef4ff;border:1px solid #415b75;border-radius:8px;overscroll-behavior:contain}
+@media(max-height:520px){#riffPlayerVisual #riffNeck{min-height:100px}#riffPlayerReference .riff-pdf-toolbar button{min-height:30px}#riffPlayerText{padding:8px;font-size:16px;line-height:1.5}}

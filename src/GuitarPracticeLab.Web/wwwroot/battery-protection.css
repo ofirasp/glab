@@ -1,0 +1,38 @@
+.battery-power-dialog{box-sizing:border-box;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #547091;border-radius:16px;background:#192639;color:#eef3ff;padding:22px;font:18px/1.45 system-ui;z-index:11000}
+.battery-power-dialog::backdrop{background:#000b}
+.battery-power-dialog h2{margin:0 0 16px;font-size:27px}
+.battery-power-dialog button{font:inherit;border:1px solid #547091;border-radius:10px;background:#263b53;color:inherit;min-height:44px;padding:8px 14px}
+.battery-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.battery-enable{display:flex;gap:10px;align-items:center;margin:16px 0}
+.battery-enable input{width:22px;height:22px;flex:none}
+.battery-threshold{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.battery-threshold-stepper{display:flex;align-items:center;gap:12px}
+.battery-threshold-stepper output{min-width:64px;text-align:center;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.battery-threshold-arrows{display:grid;gap:6px}
+.battery-threshold-arrows button{min-width:48px;font-size:24px;line-height:1}
+.battery-dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.battery-power-dialog button:disabled,.battery-power-dialog input:disabled{opacity:.55}
+.battery-countdown{display:block;text-align:center;font-size:58px;font-weight:600;font-variant-numeric:tabular-nums;color:#ffe08a;margin:18px 0}
+.power-settings-dialog{width:min(850px,calc(100vw - 24px));padding:12px 16px;font-size:15px}
+.power-settings-dialog h2{font-size:24px;margin:0}
+.power-settings-dialog .battery-dialog-heading{align-items:center;margin-bottom:4px}
+.power-settings-dialog .battery-dialog-actions{margin-top:6px}
+.power-settings-grid{display:flex;flex-direction:column;gap:0}
+.power-settings-grid section{display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:16px;align-items:center;min-width:0;padding:10px 0;text-align:left;background:none;border-radius:0}
+.power-settings-grid section+section{border-top:1px solid #49617c}
+.power-settings-grid section>div{min-width:0}
+.power-settings-dialog [data-status]:empty{display:none}
+.power-settings-grid p{font-size:13px;margin:4px 0 0;line-height:1.4;color:#b9cde0}
+.power-settings-grid .battery-enable{margin:0;min-height:44px;align-items:center}
+.power-settings-grid .battery-enable input{margin:0;width:22px;height:22px}
+.power-settings-grid .battery-threshold{display:grid;gap:3px;justify-content:stretch}
+.power-settings-grid .battery-threshold-stepper{justify-content:space-between;gap:6px}
+.power-settings-grid .battery-threshold-arrows{display:flex;gap:6px}
+.power-settings-grid .battery-threshold-stepper output{min-width:56px;text-align:left;font-size:24px}
+.idle-power-source{display:grid;gap:3px;margin:0}
+.idle-power-source select{font:inherit;min-width:0;width:100%;min-height:44px;border:1px solid #547091;border-radius:10px;background:#263b53;color:inherit;padding:6px}
+.brightness-label{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:22px}
+.brightness-label output{font-weight:600;font-variant-numeric:tabular-nums}
+.power-brightness input[type=range]{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:0;accent-color:#8ebcff;touch-action:pan-y}
+.power-brightness #brightnessStatus{min-height:18px;color:#b9d9ef}
+@media(max-width:700px){.power-settings-grid section{grid-template-columns:1fr;gap:8px;padding:14px 0}.power-settings-grid .battery-threshold-stepper{justify-content:flex-start;gap:16px}.power-settings-grid .power-option{margin:4px 0}}

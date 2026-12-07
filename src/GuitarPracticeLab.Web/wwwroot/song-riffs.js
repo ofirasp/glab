@@ -1,12 +1,14 @@
 (()=>{'use strict';
-const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';let selected='',draft=null,baseline='',owner=null,page=1,listenOnly=false,playing=false,frame=0,lastDraw='',savedLoop=false,saving=false,saveFlight=null,segmentTimer=0,segmentPending=false,editorOpen=false,playerFromEditor=false,noteIndex=0,reviewPage=1,addingNote=false,targets=[],targetKey="";
+const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';let selected='',draft=null,baseline='',owner=null,page=1,listenOnly=false,playing=false,playRun=0,frame=0,lastDraw='',savedLoop=false,saving=false,saveFlight=null,segmentTimer=0,segmentPending=false,editorOpen=false,playerFromEditor=false,noteIndex=0,reviewPage=1,addingNote=false,targets=[],targetKey="",textPart=null;
 $('notesDialog').querySelector('.dialoghead').append($('closeNotes'));
 const clone=value=>JSON.parse(JSON.stringify(value));const dirty=()=>!!draft&&JSON.stringify(draft)!==baseline;
 const message=text=>$('riffStatus').textContent=text;
 const clock=time=>`${Math.floor(Math.max(0,time)/60)}:${(Math.max(0,time)%60).toFixed(3).padStart(6,'0')}`;
 const pdfView=(prefix,onPick)=>RiffPdfView({view:$(prefix+'Viewport'),canvas:$(prefix+'Canvas'),page:$(prefix+'Page'),image:$(prefix==='riffPdf'?'riffPdf':'riffReviewPdf'),highlight:$(prefix==='riffPdf'?'riffPdfHighlight':'riffReviewHighlight'),zoomOut:$(prefix==='riffPdf'?'riffPdfOut':'riffReviewOut'),zoomIn:$(prefix==='riffPdf'?'riffPdfIn':'riffReviewIn'),fit:$(prefix==='riffPdf'?'riffPdfFit':'riffReviewFit'),onPick});
 const mainPdf=pdfView('riffPdf'),reviewPdf=pdfView('riffReview',pickPdfNote);
-function pdfUrl(number){return `${api}/${owner}/riffs/${draft.id}/page/${number}?v=crop-v3`;}
+const playerPdf=RiffPdfView({view:$('riffPlayerPdfViewport'),canvas:$('riffPlayerPdfCanvas'),page:$('riffPlayerPdfPage'),image:$('riffPlayerPdfImage'),highlight:$('riffPlayerPdfHighlight'),zoomOut:$('riffPlayerPdfOut'),zoomIn:$('riffPlayerPdfIn'),fit:$('riffPlayerPdfFit')});
+let playerPage=1,referenceTime=NaN,availablePlayerViews=[];const playerViews=new Map();
+function pdfUrl(number){return `${api}/${owner}/riffs/${draft.id}/page/${number}?v=crop-v3-${draft.revision}`;}
 function current(){return (song?.riffs||[]).find(p=>p.id===selected);}
 function timingHint(){if(!draft?.notes.length)return '';const last=draft.start+Math.max(...draft.notes.map(n=>n.beat+n.length))*60/draft.bpm;return last>draft.end+.05?`Some notes fall after B; the final note ends at ${clock(last)}.`:'';}
 
@@ -32,6 +34,18 @@ function renderTimes(){if(!draft)return;$('riffRefreshTiming').hidden=!draft.not
  $('riffClipBand').style.left=`${100*draft.start/duration}%`;$('riffClipBand').style.width=`${100*(draft.end-draft.start)/duration}%`;$('riffSegmentPosition').style.left=`${100*audio.currentTime/duration}%`;
  for(const [key,id]of [['start','riffStartHandle'],['end','riffEndHandle']]){const handle=$(id);handle.style.left=`${key==='start'?start:end}px`;handle.setAttribute('aria-valuenow',draft[key]);handle.setAttribute('aria-valuemin',key==='start'?0:(draft.start+.01).toFixed(2));handle.setAttribute('aria-valuemax',key==='start'?(draft.end-.01).toFixed(2):duration);handle.setAttribute('aria-valuetext',clock(draft[key]));}
 }
+$('riffPasteTab').onclick=()=>{textPart=null;$('riffTextTitle').textContent='Add text tab';$('riffTextSubmit').textContent='Add tab';$('riffTextName').value='';$('riffTextInput').value='';$('riffTextStatus').textContent='';openDialog('riffTextDialog');};
+$('riffEditTab').onclick=async()=>{if(!draft||!await flushSegment()||dirty()&&!await save())return;textPart=clone(draft);$('riffTextTitle').textContent='Edit text tab';$('riffTextSubmit').textContent='Save tab';$('riffTextName').value=draft.name;$('riffTextInput').value=draft.tabText||'';$('riffTextStatus').textContent=draft.tabText?'PDF note and timing edits are included. Changing this text estimates new timing; A–B and tempo stay saved.':'No readable tab was found. Paste six-string tab to add the notes.';openDialog('riffTextDialog');};
+$('riffTextCancel').onclick=()=>closeDialog('riffTextDialog');
+$('riffTextSubmit').onclick=async()=>{
+ const name=$('riffTextName').value.trim(),text=$('riffTextInput').value,id=song?.id;
+ if(!id||!name||!text.trim()){$('riffTextStatus').textContent='Enter a riff name and six lines of tab.';return;}
+ $('riffTextSubmit').disabled=true;$('riffTextStatus').textContent=textPart?'Saving tab…':'Adding tab…';
+ try{const value=await request(textPart?`/${id}/riffs/${textPart.id}/text`:`/${id}/riffs/text`,{method:textPart?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text,...(textPart?{revision:textPart.revision}:{})})});
+  if(song?.id!==id)return;song.riffs=value.riffs;song.updated=value.updated;songs=songs.map(s=>s.id===id?{...s,riffs:value.riffs,updated:value.updated}:s);
+  owner=id;selected=textPart?.id||value.riffs.find(r=>r.name===name)?.id||value.riffs.at(-1)?.id;editorOpen=true;setDraft(current());$('riffTextName').value='';$('riffTextInput').value='';closeDialog('riffTextDialog');message(`${draft.notes.length} notes · tab saved; review estimated timing on the PDF.`);textPart=null;
+ }catch(error){$('riffTextStatus').textContent=error.message;}finally{$('riffTextSubmit').disabled=false;}
+};
 $('riffRefresh').onclick=async()=>{if(await flushSegment())await open(true);};
 async function choose(id,playNow){if(!await flushSegment())return;if(dirty()&&!await save())return;stopSettingsAudio();selected=id;editorOpen=!playNow;setDraft(current());
  if(!playNow&&draft&&!draft.notes.length&&(draft.draftVersion||0)<4)await extract();
@@ -96,6 +110,7 @@ async function save(){
  if(saveFlight){if(!await saveFlight)return false;return dirty()?save():true;}
  if(!draft||saving)return false;
  if(!Number.isFinite(draft.start)||!Number.isFinite(draft.end)||draft.start<0||draft.end<=draft.start||draft.end>song.duration){message('Choose a start and end within the song.');return false;}
+ draft.notes=RiffNoteTiming.startAtZero(draft.notes);
  const id=owner,partId=draft.id,snapshot=clone(draft),sent=JSON.stringify(snapshot);saving=true;
  saveFlight=(async()=>{try{const value=await request(`/${id}/riffs/${partId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:sent});
  if(song?.id===id&&draft?.id===partId){song.riffs=value.riffs;song.updated=value.updated;songs=songs.map(s=>s.id===id?{...s,riffs:value.riffs,updated:value.updated}:s);const fresh=current();
@@ -104,7 +119,7 @@ async function save(){
  }return true;}catch(error){message('Could not save. '+error.message);return false;}finally{saving=false;saveFlight=null;}})();
  const result=await saveFlight;if(result&&segmentPending&&dirty())return save();return result;
 }
-function stop(){cancelSongStart();audio.pause();playing=false;cancelAnimationFrame(frame);clearInterval(window.riffBoundTimer);$('riffPlayerPlay').innerHTML=playerIcon('play','Play selected part');}
+function stop(){playRun++;cancelSongStart();audio.pause();playing=false;cancelAnimationFrame(frame);clearInterval(window.riffBoundTimer);$('riffPlayerPlay').innerHTML=playerIcon('play','Play selected part');}
 function guard(){if(!playing||!draft)return;if(song?.id!==owner||!$('riffPlayerDialog').open){stop();return;}if(audio.currentTime>=draft.end||audio.ended){if($('riffLoop').checked){audio.currentTime=draft.start;void audio.play().catch(error=>{stop();$('riffPlayerStatus').textContent=error.message;});}else{audio.pause();audio.currentTime=draft.end;playing=false;$('riffPlayerPlay').innerHTML=playerIcon('play','Play selected part');clearInterval(window.riffBoundTimer);}}}
 function playerIcon(name,label){const paths={play:'<path d="m9 5 11 7-11 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',restart:'<path d="M6 5v14M19 5 8 12l11 7z"/>',edit:'<path fill="none" d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;}
 function setSegmentIcon(paused){const label=paused?'Pause selected part':'Play selected part';$('riffListen').innerHTML=playerIcon(paused?'pause':'play',label);$('riffListen').setAttribute('aria-label',label);$('riffListen').title=label;}
@@ -113,7 +128,16 @@ for(const id of ['riffSpeed','riffPlayerSpeed']){const select=$(id);for(const op
 function syncSpeeds(){for(const id of ['riffSpeed','riffPlayerSpeed'])$(id).value=String(audio.playbackRate);}
 audio.addEventListener('ratechange',syncSpeeds);
 async function play(){if(playing||!audio.paused){stop();draw();return;}if(audio.currentTime<draft.start||audio.currentTime>=draft.end)audio.currentTime=draft.start;
- try{cancelSongStart();playing=true;const id=owner;await audio.play();if(!playing||song?.id!==id||!$('riffPlayerDialog').open){audio.pause();return;}if(audio.paused){playing=false;return;}$('riffPlayerPlay').innerHTML=playerIcon('pause','Pause riff');window.riffBoundTimer=setInterval(guard,20);pump();}catch(error){stop();$('riffPlayerStatus').textContent=error.message;}}
+ const id=owner,run=++playRun;
+ try{
+  cancelSongStart();playing=true;$('riffPlayerPlay').innerHTML=playerIcon('pause','Pause riff');
+  // Audio can start before its play promise resolves. Paint the reset position
+  // now and follow its clock during startup so short opening notes are visible.
+  draw();window.riffBoundTimer=setInterval(guard,20);frame=requestAnimationFrame(pump);
+  await audio.play();if(run!==playRun)return;
+  if(!playing||song?.id!==id||!$('riffPlayerDialog').open||audio.paused){stop();draw();}
+ }catch(error){if(run!==playRun)return;stop();$('riffPlayerStatus').textContent=error.message;}
+}
 function pump(){guard();draw();if(playing)frame=requestAnimationFrame(pump);}
 function svgEl(tag,attrs,text){const e=document.createElementNS(ns,tag);for(const [key,value]of Object.entries(attrs))e.setAttribute(key,value);if(text!==undefined)e.textContent=text;return e;}
 const techniqueNames={bend:'Bend',hammer:'Hammer-on',pull:'Pull-off',slide:'Slide',mute:'Mute'};
@@ -127,8 +151,22 @@ function fittedFrets(width){
  const count=Math.min(25-first,Math.max(width<500?4:8,high-first+1));
  return {first:Math.min(first,25-count),count};
 }
+function showPlayerPage(){playerPage=Math.max(1,Math.min(draft.pages,playerPage));playerPdf.setSource(pdfUrl(playerPage));$('riffPlayerPageLabel').textContent=`${playerPage} / ${draft.pages}`;$('riffPlayerPagePrev').disabled=playerPage<=1;$('riffPlayerPageNext').disabled=playerPage>=draft.pages;}
+function setPlayerView(){updatePlayerViewButton();const mode=$('riffPlayerView').value;playerViews.set(owner+'/'+draft.id,mode);$('riffNeck').toggleAttribute('hidden',mode!=='neck');$('riffPlayerReference').hidden=mode!=='reference';$('riffPlayerText').hidden=mode!=='text';$('riffPlayerFrets').hidden=mode!=='neck';referenceTime=NaN;lastDraw='';if(mode==='reference'){showPlayerPage();requestAnimationFrame(()=>playerPdf.layout());}draw();}
+const playerViewLabels={neck:'Fretboard',reference:'PDF / image',text:'Text tab'};
+function updatePlayerViewButton(){const button=$('riffPlayerView'),mode=button.value,next=availablePlayerViews[(availablePlayerViews.indexOf(mode)+1)%availablePlayerViews.length],label=playerViewLabels[mode];button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h12v12H8zM4 8v12h12"/></svg>';button.disabled=availablePlayerViews.length<2;button.title=label+' · Next: '+playerViewLabels[next];button.setAttribute('aria-label',label+'. Next view: '+playerViewLabels[next]);}
+function preparePlayerViews(){availablePlayerViews=['neck'];if(draft.pages>0)availablePlayerViews.push('reference');if(draft.tabText?.trim())availablePlayerViews.push('text');const saved=playerViews.get(owner+'/'+draft.id);$('riffPlayerView').value=availablePlayerViews.includes(saved)?saved:'neck';$('riffPlayerText').textContent=draft.tabText||'';playerPage=1;setPlayerView();}
+$('riffPlayerView').onclick=()=>{const button=$('riffPlayerView');button.value=availablePlayerViews[(availablePlayerViews.indexOf(button.value)+1)%availablePlayerViews.length];setPlayerView();};
+for(const [id,step]of [['riffPlayerPagePrev',-1],['riffPlayerPageNext',1]])$(id).onclick=()=>{playerPage+=step;referenceTime=audio.currentTime;showPlayerPage();playerPdf.mark(null);};
+function playerNoteLabel(notes){return notes.map(n=>`${n.string===6?'Low E':n.string===1?'High E':'String '+n.string} · ${n.technique==='mute'?'mute':'fret '+n.fret}${n.technique&&n.technique!=='mute'?' · '+(techniqueNames[n.technique]||n.technique):''}`).join('   ')||(listenOnly?'Audio preview · notes are shown after review':'Rest');}
+function drawPlayerReference(notes,time){
+ const spots=notes.map(n=>n.spot).filter(Boolean);if(spots.length&&time!==referenceTime&&spots[0].page!==playerPage){playerPage=spots[0].page;showPlayerPage();}referenceTime=time;
+ const visible=spots.filter(s=>s.page===playerPage);if(!visible.length){playerPdf.mark(null);return;}
+ const x=Math.min(...visible.map(s=>s.x)),y=Math.min(...visible.map(s=>s.y));playerPdf.mark({x,y,width:Math.max(...visible.map(s=>s.x+s.width))-x,height:Math.max(...visible.map(s=>s.y+s.height))-y});
+}
 function draw(){if(!draft||!$('riffPlayerDialog').open)return;const time=Math.max(draft.start,Math.min(draft.end,audio.currentTime)),beat=(time-draft.start)*draft.bpm/60,endBeat=(draft.end-draft.start)*draft.bpm/60;
  $('riffPlayerSeek').value=time;$('riffPlayerTime').textContent=clock(time);$('riffPlayerBeat').textContent=`Bar ${1+Math.floor(beat/draft.beatsPerBar)} · Beat ${1+Math.floor(beat%draft.beatsPerBar)}`;
+ if($('riffPlayerView').value!=='neck'){const notes=listenOnly?[]:draft.notes.filter(n=>n.beat<endBeat&&beat>=n.beat&&beat<n.beat+n.length);$('riffPlayerStatus').textContent=playerNoteLabel(notes);if($('riffPlayerView').value==='reference')drawPlayerReference(notes,time);return;}
  const visible=listenOnly?[]:draft.notes.filter(n=>n.beat<endBeat&&n.beat+n.length>0),notes=visible.filter(n=>beat>=n.beat&&beat<n.beat+n.length),nextAt=visible.find(n=>n.beat>beat)?.beat,next=visible.filter(n=>n.beat===nextAt),svg=$('riffNeck'),width=Math.max(280,svg.clientWidth),{first,count}=fittedFrets(width),cues=visible.filter(n=>['hammer','pull','slide','bend'].includes(n.technique)&&beat>=n.beat&&(beat-n.beat)*60/draft.bpm<=Math.max(.35,n.length*60/draft.bpm)&&!visible.some(later=>later.string===n.string&&later.beat>n.beat&&later.beat<=beat&&later.technique)),bentStrings=notes.filter(n=>n.technique==='bend'&&n.fret>0).map(n=>n.string),signature=JSON.stringify([notes,next,cues,width,first,count,cues.length||notes.some(n=>['bend','hammer','pull','slide'].includes(n.technique))?Math.floor(time*30):0]);
  $('riffPlayerFrets').textContent=`Frets ${first}–${first+count-1} · Fit whole riff`;
  if(signature===lastDraw)return;lastDraw=signature;
@@ -158,9 +196,9 @@ function draw(){if(!draft||!$('riffPlayerDialog').open)return;const time=Math.ma
   if(n.technique==='hammer'||n.technique==='pull')cue.append(svgEl('path',{class:'riff-technique-motion',d:`M${x+radius+5} ${y-18+side*gesture*12} l-4 ${-side*5} m4 ${side*5} l4 ${-side*5}`,fill:'none',stroke:color,'stroke-width':2}));
   notesLayer.append(cue);
  }
- $('riffPlayerStatus').textContent=notes.map(n=>`${n.string===6?'Low E':n.string===1?'High E':'String '+n.string} · ${n.technique==='mute'?'mute':'fret '+n.fret}${n.technique&&n.technique!=='mute'?' · '+(techniqueNames[n.technique]||n.technique):''}`).join('   ')||(listenOnly?'Audio preview · notes are shown after review':'Rest');
+ $('riffPlayerStatus').textContent=playerNoteLabel(notes);
 }
-async function openPlayer(preview){stopSettingsAudio();listenOnly=preview;if(!draft.notes.length)return;playerFromEditor=editorOpen;if(dirty()&&!await save())return;cancelSongStart();audio.pause();window.SongChordMatch?.stop();savedLoop=looping;looping=false;closeDialog('notesDialog');$('riffPlayerTitle').textContent=draft.name;$('riffPlayerRange').textContent=clock(draft.start)+' → '+clock(draft.end);$('riffPlayerSeek').min=draft.start;$('riffPlayerSeek').max=draft.end;audio.currentTime=draft.start;openDialog('riffPlayerDialog');window.ChordFocusNeck?.pause($('stageDiagram'));lastDraw='';draw();}
+async function openPlayer(preview){stopSettingsAudio();listenOnly=preview;if(!draft.notes.length)return;playerFromEditor=editorOpen;if(dirty()&&!await save())return;cancelSongStart();audio.pause();window.SongChordMatch?.stop();savedLoop=looping;looping=false;closeDialog('notesDialog');$('riffPlayerTitle').textContent=draft.name;$('riffPlayerRange').textContent=clock(draft.start)+' → '+clock(draft.end);$('riffPlayerSeek').min=draft.start;$('riffPlayerSeek').max=draft.end;audio.currentTime=draft.start;openDialog('riffPlayerDialog');window.ChordFocusNeck?.pause($('stageDiagram'));preparePlayerViews();lastDraw='';draw();}
 $('riffPlayOpen').onclick=()=>openPlayer(false);$('riffListen').onclick=()=>settingsPlay('segment',draft.start,draft.end);
 $('riffPlayerPlay').onclick=play;$('riffPlayerRestart').onclick=()=>{cancelSongStart();audio.currentTime=draft.start;draw();};$('riffPlayerSeek').oninput=()=>{cancelSongStart();audio.currentTime=+$('riffPlayerSeek').value;draw();};
 function closePlayer(){stop();closeDialog('riffPlayerDialog');looping=savedLoop;openDialog('notesDialog');showNotesTab('Riffs');editorOpen=playerFromEditor;fill();}

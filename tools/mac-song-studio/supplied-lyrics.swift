@@ -16,8 +16,8 @@ final class LyricsEditor:NSObject,NSWindowDelegate,NSTextViewDelegate {
   window=NSWindow(contentRect:canvas.frame,styleMask:[.titled,.closable],backing:.buffered,defer:false)
   super.init();window.title="Lyrics · "+title;window.contentView=canvas;window.appearance=NSAppearance(named:.darkAqua);window.isReleasedWhenClosed=false;window.delegate=self
   func label(_ string:String,_ rect:NSRect,_ size:CGFloat,_ color:NSColor)->NSTextField{let v=NSTextField(wrappingLabelWithString:string);v.frame=rect;v.font=NSFont.systemFont(ofSize:size);v.textColor=color;canvas.addSubview(v);return v}
-  _=label("Supply your lyrics",NSRect(x:24,y:20,width:700,height:30),23,.white)
-  _=label("Paste text below or load an RTF / TXT file. Your wording and verse breaks are kept. Write repeated verses and choruses in full for better timing.",NSRect(x:24,y:61,width:710,height:45),13,muted)
+  _=label("Lyrics",NSRect(x:24,y:20,width:700,height:30),23,.white)
+  _=label("Correct the saved lyrics, paste text or load an RTF / TXT file. Generated words may need review. Write repeated verses and choruses in full for better timing.",NSRect(x:24,y:61,width:710,height:45),13,muted)
   let load=NSButton(title:"Load RTF / TXT…",target:self,action:#selector(loadFile));load.frame=NSRect(x:18,y:111,width:160,height:32);load.bezelStyle = .rounded;canvas.addSubview(load)
   let clear=NSButton(title:"Clear",target:self,action:#selector(clearText));clear.frame=NSRect(x:180,y:111,width:80,height:32);clear.bezelStyle = .rounded;canvas.addSubview(clear)
   summary.frame=NSRect(x:280,y:120,width:450,height:20);summary.textColor=muted;summary.alignment = .right;canvas.addSubview(summary)

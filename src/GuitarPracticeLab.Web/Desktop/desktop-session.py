@@ -33,6 +33,60 @@ class DesktopSession(lesson_browser.Browser):
         self.manual_screen_sleep = False
         self.suppress_idle_until_activity = False
         self.next_idle_check = 0.0
+        self.power_idle_process = None
+        self.power_idle_marker = self.root / 'power-idle'
+        self.power_last_activity = time.monotonic()
+        self.power_idle_known = False
+        self.power_idle_seconds = 0.0
+        self.next_power_idle_check = 0.0
+
+    def stop_power_idle(self):
+        if self.power_idle_process and self.power_idle_process.poll() is None:
+            self.power_idle_process.terminate()
+            try:
+                self.power_idle_process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                self.power_idle_process.kill()
+                self.power_idle_process.wait()
+        self.power_idle_process = None
+        self.power_idle_marker.unlink(missing_ok=True)
+
+    def check_power_idle(self):
+        now = time.monotonic()
+        if now < self.next_power_idle_check:
+            return
+        self.next_power_idle_check = now + 1
+        self.power_idle_known = False
+        self.power_idle_seconds = 0.0
+        try:
+            enabled = json.loads((self.root / 'power-settings.json').read_text()).get('idleShutdownEnabled') is True
+        except (OSError, ValueError, AttributeError):
+            enabled = False
+        if not enabled or not os.environ.get('WAYLAND_DISPLAY'):
+            self.stop_power_idle()
+            self.power_last_activity = now
+            return
+        if self.power_idle_process is None:
+            self.power_idle_marker.unlink(missing_ok=True)
+            self.power_last_activity = now
+            self.power_idle_process = subprocess.Popen([
+                'swayidle', '-w', 'timeout', '1', 'touch "$GPL_POWER_IDLE_MARKER"',
+                'resume', 'rm -f "$GPL_POWER_IDLE_MARKER"'
+            ], env={**os.environ, 'GPL_POWER_IDLE_MARKER': str(self.power_idle_marker)})
+        if self.power_idle_process.poll() is not None:
+            self.stop_power_idle()
+            self.power_last_activity = now
+            return
+        result = subprocess.run(['playerctl', '--all-players', 'status'], capture_output=True,
+                                text=True, timeout=2, env={**os.environ, 'LC_ALL': 'C'})
+        # Unknown playback state blocks shutdown rather than treating it as silence.
+        if result.returncode and 'No players found' not in result.stderr:
+            self.power_last_activity = now
+            return
+        if not self.power_idle_marker.exists() or 'Playing' in result.stdout.splitlines():
+            self.power_last_activity = now
+        self.power_idle_known = True
+        self.power_idle_seconds = max(0, now - self.power_last_activity)
 
     def handle(self, command):
         action = command.get('action')
@@ -130,6 +184,11 @@ class DesktopSession(lesson_browser.Browser):
 
     def status(self):
         try:
+            self.check_power_idle()
+        except (OSError, subprocess.SubprocessError) as exc:
+            self.power_idle_known = False
+            logging.warning('Idle shutdown activity check: %s', exc)
+        try:
             self.check_auto_idle()
         except (OSError, subprocess.SubprocessError) as exc:
             logging.warning('Automatic screen blanking: %s', exc)
@@ -142,6 +201,8 @@ class DesktopSession(lesson_browser.Browser):
             'desktopResult': self.desktop_result,
             'screenStyle': self.saver_style,
             'screenShield': self.manual_screen_sleep or self.auto_screen_sleep,
+            'powerIdleKnown': self.power_idle_known,
+            'idleSeconds': self.power_idle_seconds,
         }))
         temporary.replace(target)
 
@@ -149,6 +210,7 @@ class DesktopSession(lesson_browser.Browser):
         try:
             super().run()
         finally:
+            self.stop_power_idle()
             if self.auto_idle_process and self.auto_idle_process.poll() is None:
                 self.auto_idle_process.terminate()
 

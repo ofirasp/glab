@@ -1,0 +1,26 @@
+/* Original generated photos, shared by view backgrounds and the guitar saver. */
+:root{
+ --guitar-amber:url('/guitar-backgrounds/acoustic-amber.jpg');
+ --guitar-seafoam:url('/guitar-backgrounds/electric-seafoam.jpg');
+ --guitar-cherry:url('/guitar-backgrounds/hollow-cherry.jpg');
+ --guitar-blue:url('/guitar-backgrounds/electric-blue.jpg');
+}
+body[data-guitar-view]{
+ --guitar-view-photo:var(--guitar-blue);
+ background-color:#101827;
+ background-image:linear-gradient(100deg,rgba(9,18,31,.82),rgba(9,18,31,.44)),var(--guitar-view-photo);
+ background-position:center;background-size:cover;background-repeat:no-repeat;
+}
+body[data-guitar-view="home"],body[data-guitar-view="lessons"]{--guitar-view-photo:var(--guitar-amber)}
+body[data-guitar-view="tools"],body[data-guitar-view="scales"],body[data-guitar-view="warmup"],body[data-guitar-view="fretboard"]{--guitar-view-photo:var(--guitar-seafoam)}
+body[data-guitar-view="practice"],body[data-guitar-view="routines"],body[data-guitar-view="chords"],body[data-guitar-view="looper"]{--guitar-view-photo:var(--guitar-cherry)}
+body[data-guitar-view] #homeMenu,body[data-guitar-view] #toolsMenu{
+ background:transparent;
+}
+body[data-guitar-view] .menu-grid button{background:linear-gradient(100deg,rgba(19,36,56,.92),rgba(19,36,56,.62));border-color:rgba(156,181,208,.56)}
+body[data-guitar-view] #tuner,body[data-guitar-view] #metro{background:#142237d9}
+body[data-guitar-view] .companion,body[data-guitar-view] .lessonproviders button,body[data-guitar-view] #loops{background-color:#17263bdc}
+/* Keep teaching diagrams, PDFs and live necks on their own legible surfaces. */
+body[data-guitar-view] #readerStage{background-color:#142438e8}
+
+body[data-guitar-view="home"],body[data-guitar-view="tools"]{background-image:linear-gradient(100deg,rgba(9,18,31,.46),rgba(9,18,31,.16)),var(--guitar-view-photo)}

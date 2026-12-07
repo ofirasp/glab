@@ -29,16 +29,19 @@ with tempfile.TemporaryDirectory(prefix='mac-edit-options-') as temporary:
  with patch.object(worker,'SSH',SSH),contextlib.redirect_stdout(io.StringIO()) as output:worker.run(dict(config))
  assert 'Simple saved' in output.getvalue() and len(calls)==1
  assert worker.process_edit_options(MagicMock(),{})==('',None,[])
- for prepare,generate,fail_hints in [(True,False,False),(False,True,False),(True,True,False),(True,True,True)]:
-  calls=[];events=[];created=[]
+ for prepare,generate,fail_hints,generated in [(True,False,False,False),(False,True,False,False),(True,True,False,False),(True,True,True,False),(False,True,False,True)]:
+  calls=[];events=[];created=[];current=dict(source)
   class Connection:
    socket='/tmp/fake/control';target='ofiras@glab.local'
    def remote(self,c):
     calls.append(c)
-    if c['action']=='edit-auto-context':return dict(song=source,text='Exact supplied words\nNext lyric line',audioSha256=hashlib.sha256(audio).hexdigest())
+    if c['action']=='edit-auto-context':return dict(song=current,text='' if generated else 'Exact supplied words\nNext lyric line',audioSha256=hashlib.sha256(audio).hexdigest())
     if c['action']=='lyrics-context':return dict(audioSha256=hashlib.sha256(audio).hexdigest(),sequence=['C','G'])
+    if c['action']=='supplied-lyrics-save':
+     assert generated and c['onlyIfEmpty'] and c['expectedUpdated']==source['updated'] and c['audioSha256']==hashlib.sha256(audio).hexdigest()
+     current.update(updated='after-generated-lyrics');return dict(song=current,text=c['text'],kept=False)
     if c['action']=='edit-auto-save':
-     assert c['expectedUpdated']==source['updated'] and base64.b64decode(c['data'])==b'%PDF-auto-fixture'
+     assert c['expectedUpdated']==current['updated'] and base64.b64decode(c['data'])==b'%PDF-auto-fixture'
      return dict(song=source,message='Auto PDF saved')
     raise AssertionError(c)
   def run(command,**kwargs):
@@ -51,8 +54,9 @@ with tempfile.TemporaryDirectory(prefix='mac-edit-options-') as temporary:
     job=Path(command[command.index('--job')+1]);vocals=job/'separated/htdemucs/source/vocals.wav';vocals.parent.mkdir(parents=True);vocals.write_bytes(b'vocals')
    else:raise AssertionError(command)
   def create(connection,title,original,vocals,job,tools,python,environment,**kwargs):
-   assert kwargs['draft']['analysis']==analysis and kwargs['supplied_text']=='Exact supplied words\nNext lyric line'
+   assert kwargs['draft']['analysis']==analysis and kwargs['supplied_text']==('' if generated else 'Exact supplied words\nNext lyric line')
    assert kwargs['render_title']=='Fixture Song' and original.read_bytes()==audio and vocals.exists()
+   if generated:(job/'whisper.json').write_text(json.dumps(dict(segments=[dict(text='Automatically recognized lyric words')])) )
    created.append(1);document=job/'Auto PDF.pdf';document.write_bytes(b'%PDF-auto-fixture');return document
   config=dict(songId=sid,prepareEditLyrics=prepare,generateAutoPdf=generate)
   with patch.dict(os.environ,{'GPL_TOOLS_DIR':str(folder)}),patch.object(worker,'load_helper',return_value=MagicMock(prepare_runtime=lambda *a:Path(sys.executable))),patch.object(worker,'lyric_environment',side_effect=lambda t,p,e:e),patch.object(worker.subprocess,'run',side_effect=run),patch.object(worker,'finish_lyrics',return_value='Lyric hints saved') as finish,patch.object(worker,'create_auto_pdf',side_effect=create),patch.object(worker,'event',side_effect=lambda kind,**kw:events.append(kind)):
@@ -61,6 +65,7 @@ with tempfile.TemporaryDirectory(prefix='mac-edit-options-') as temporary:
   assert finish.call_count==int(prepare and not fail_hints)
   if finish.called:assert finish.call_args.kwargs['complete'] is False
   assert 'complete' not in events
+  if generated:assert events.count('lyrics-source')==1 and next(i for i,c in enumerate(calls) if c['action']=='supplied-lyrics-save')<next(i for i,c in enumerate(calls) if c['action']=='edit-auto-save')
   assert all(c['action']!='auto-analysis' for c in calls),'Saved chord timeline must not be reanalyzed'
   if generate:assert (Path(output)/'Auto PDF.pdf').exists()
  # The existing renderer keeps extended/slash chords and exact supplied wording.

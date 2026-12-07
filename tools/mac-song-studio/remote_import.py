@@ -88,7 +88,12 @@ def execute(config,home=None,api=None):
  if action=='supplied-lyrics-save':
   sid=str(config.get('songId',''))
   if not re.fullmatch(r'[a-fA-F0-9-]{32,36}',sid):raise ValueError('Select a valid song.')
-  try:return call('/'+sid+'/supplied-lyrics',method='PUT',body={'text':config.get('text','')})
+  body={'text':config.get('text','')}
+  if config.get('onlyIfEmpty') and not call('/'+sid+'/supplied-lyrics',method='GET').get('supportsGeneratedLyrics'):
+   raise ValueError('Install the latest Pi updater to save generated lyrics without replacing existing text.')
+  for key in ('onlyIfEmpty','audioSha256','expectedUpdated'):
+   if key in config:body[key]=config[key]
+  try:return call('/'+sid+'/supplied-lyrics',method='PUT',body=body)
   except ValueError as error:
    if 'HTTP 404' in str(error):raise ValueError('Install the latest Pi updater to save supplied lyrics.') from error
    raise
@@ -114,6 +119,14 @@ def execute(config,home=None,api=None):
   pdf=base64.b64decode(config.get('data',''),validate=True)
   if not pdf.startswith(b'%PDF-') or len(pdf)>20*1024*1024:raise ValueError('Choose a PDF up to 20 MB.')
   return call('/'+sid+'/pdf-variant?'+urllib.parse.urlencode({'variant':variant,'expectedUpdated':config['expectedUpdated']}),data=pdf)
+ if action=='riff-text':
+  sid=str(config.get('songId',''))
+  if not re.fullmatch(r'[a-fA-F0-9-]{32,36}',sid):raise ValueError('Select a valid song.')
+  rid=str(config.get('riffId',''))
+  if rid:
+   if not re.fullmatch(r'[a-fA-F0-9-]{32,36}',rid):raise ValueError('Select a valid riff.')
+   return {'song':call('/'+sid+'/riffs/'+rid+'/text',method='PUT',body={'name':config.get('name'),'text':config.get('text'),'revision':int(config.get('revision',0))}),'message':'Riff tab updated on the Pi.'}
+  return {'song':call('/'+sid+'/riffs/text',body={'name':config.get('name'),'text':config.get('text')}),'message':'Text riff saved on the Pi.'}
  if action in ('riff','riff-delete'):
   sid=str(config.get('songId',''))
   if not re.fullmatch(r'[a-fA-F0-9-]{32,36}',sid):raise ValueError('Select a valid song.')

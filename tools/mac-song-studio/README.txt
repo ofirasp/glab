@@ -195,3 +195,111 @@ Unresolved automatic positions on Main can use existing recorded Follow cues.
 Audio settings fits its speaker output, microphone, pulse, fine adjustment and
 actions together on the Pi landscape display. Open the small info button for
 instructions. Refresh after connecting a Bluetooth speaker and use Test sound.
+
+Editable generated lyrics (2.4.26)
+When no saved/supplied text exists, Auto PDF and lyric-hint processing save the
+recognized words as the song's lyrics. This also works when too few timing
+hints are reliable. Existing saved text and manual local drafts are retained.
+Open Edit → Lyrics… to correct the words, press OK, then Save to Pi. With no
+local draft, the editor first loads saved text from the Pi. Existing older
+songs without stored text need generation/preparation once to fill it.
+Install the matching Pi update first. Automatic saves check the recording and
+atomically fill only an empty text source; an older Pi is never allowed to
+ignore that protection. Chord timelines and PDF sync are unchanged.
+
+Signed upload capo / tuning (2.4.27)
+The upload popup supports negative tuning compensation as well as capo frets.
+Choose −1 for a guitar tuned half a step down, −2 for a whole step down, or a
+positive capo fret. Standard/no shift is the default. This is the recorded
+pitch relative to the written guitar shapes, not a song-key selector or a
+playback transposition. Drop D is a separate per-string tuning.
+The chosen value is sent before temporary chord analysis and Auto PDF layout,
+then reused for the imported sheet's analysis. With −1, a recorded D-flat chord
+is written as a D shape. Install the matching Pi update before uploading.
+PDFs already generated keep their printed names until regenerated; changing
+a playback/analyze setting alone does not rewrite a saved PDF.
+
+Fresh upload form after completion (2.4.28)
+After the upload worker completes successfully, URL, title and both PDF choices
+clear. Capo/tuning returns to Standard and Replace matching files turns off.
+The lyrics button returns to the empty next-song state; the uploaded song's
+saved lyric draft is kept. Processing option checkboxes, the completion message
+and Show Mac files remain. Errors, cancellation and other jobs keep the form.
+This is a Mac-only change and requires no additional Pi update.
+
+Edit refresh after upload (2.4.29)
+Upload/import acknowledgements no longer change the song selected in Edit.
+This keeps the visible fields and their saved baseline together, preventing
+a false Discard unsaved edits warning after uploading and pressing Refresh.
+Real unsaved titles, notes, images and riff changes still require confirmation.
+Normal Edit save acknowledgements continue to update the selected song.
+This is a Mac-only fix; it does not require an additional Pi update.
+
+Beat-zero riffs (2.4.30)
+The bundled Pi update starts the first riff note at beat 0 for new and existing
+riffs. Install using Update Pi app; the migration runs when the updated app
+starts. It preserves tempo, A–B, durations, techniques and highlights and keeps
+recovery copies of changed metadata. Already-normalized riffs are unchanged.
+
+Text riff tabs (2.4.31)
+Edit → Riffs → Paste tab… accepts six-line text tabs (high e, B, G, D, A,
+low E), alongside Add PDFs…. Name the riff, paste with its original spacing,
+then Save to Pi. Pending text tabs clear only after their save is acknowledged.
+The Pi creates a reference tab PDF and editable notes with highlights. Timing
+is estimated from columns, starts at beat 0, and can be reviewed like PDF riffs.
+The Pi Riffs list also offers Paste tab… directly. Up to 10 six-string groups
+per pasted riff; frets 0–24, muted x, hammer/pull/slide and bend marks supported.
+
+Guitar photo gallery (2.4.32)
+The bundled Pi update includes four guitar backgrounds across app views.
+Settings → Screen Saver → Guitar photo rotates them every 25 seconds,
+fading out the old photo while fading in the next. Install with Update Pi app.
+
+UPS monitoring (2.4.33)
+The bundled Pi update adds a battery button when a Waveshare UPS Module 3S is
+detected. Tap for charging/battery status, voltage, current and power. Charge
+percentage is approximate. Hardware testing verified battery operation and
+charging before integration. Install using Update Pi app.
+
+Battery and controls polish (2.4.34)
+The Pi battery button now shows the number inside its fill, and a bolt only
+while charging. Song PDF controls open from the next-bar upper-right corner.
+Chord Focus controls open from above the guitar at the upper-right corner.
+The existing PDF, guitar and playback layout is retained. Install using Update Pi app.
+
+Editable riff tabs (2.4.35)
+Edit → Riffs → Add PDFs → Save to Pi extracts the readable guitar notes and
+stores an editable six-string tab with each PDF. Select a saved riff and use
+Edit tab… → OK → Save to Pi to update that riff without duplicating it.
+Pi Song notes → Riffs → Edit → Edit tab edits the same text. Existing PDF
+riffs also expose tab from their saved notes; no audio analysis is repeated.
+The PDF note/timing editor remains available. Saving its edits updates tab
+text. Leaving text unchanged preserves precise note timing, lengths and
+PDF highlights. Changing text generates a fresh tab PDF and estimated note
+timing, retaining A–B, tempo and the riff ID; the prior PDF is backed up.
+Scans without readable note numbers cannot be converted automatically:
+paste tab or enter the notes on the Pi first. Tabs support up to 100 groups,
+240 columns per line and 50,000 characters. Stale edits are rejected.
+The Pi battery button is the last header item in every app view; its status
+dialog includes Power settings, without returning to the main screen.
+
+Riff JPG/PNG imports (2.4.36)
+Mac Edit → Riffs → Add files… accepts PDF, JPG, JPEG and PNG together.
+Save to Pi reads image tab numbers locally with macOS Vision. No cloud
+recognition, new Pi OCR package or extra sign-in is required. Crop clearly
+around a straight, printed six-string tab. The original image is retained
+inside a searchable reference PDF; the Pi prepares editable text tab and
+notes using the usual riff workflow. Review recognition and estimated timing
+on the Pi, or choose Edit tab… on the Mac after saving. Handwritten, skewed or
+unclear images may require corrections or pasted tab. Unreadable images are
+saved for manual note entry and show a warning. Limits: 20 MB per input,
+60 megapixels before downsampling, one image per riff, 40 parts per song.
+Recognized references are cached locally for byte-identical upload retries.
+
+Light-gray tab recognition (2.4.37)
+Printed gray staff rules and repeat-bar fragments are handled during image
+recognition. Retry the original image with Add files… then Save to Pi after
+updating the Pi. An existing empty draft with the same name is repaired in
+place, retaining its identity, segment and tempo, with its previous reference
+backed up. Riffs with notes are never replaced by a different incoming file.
+The recognition cache is versioned so earlier failed results are not reused.

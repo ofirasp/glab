@@ -19,7 +19,20 @@
     C7:[-1,3,2,3,1,0], D7:[-1,-1,0,2,1,2], E7:[0,2,0,1,0,0], G7:[3,2,0,0,0,1], A7:[-1,0,2,0,2,0],
     Fmaj7:[-1,-1,3,2,1,0], Cmaj7:[-1,3,2,0,0,0], Dmaj7:[-1,-1,0,2,2,2], Emaj7:[0,2,1,1,0,0], Amaj7:[-1,0,2,1,2,0],
     Am7:[-1,0,2,0,1,0], Dm7:[-1,-1,0,2,1,1], Em7:[0,2,0,0,0,0],
-    Dsus2:[-1,-1,0,2,3,0], Dsus4:[-1,-1,0,2,3,3], Asus2:[-1,0,2,2,0,0], Asus4:[-1,0,2,2,3,0]
+    Dsus2:[-1,-1,0,2,3,0], Dsus4:[-1,-1,0,2,3,3], Asus2:[-1,0,2,2,0,0], Asus4:[-1,0,2,2,3,0], Esus4:[0,2,2,2,0,0],
+    'Emadd11/A':[-1,0,2,0,0,0]
+  };
+  const openFingerings = {
+    Esus4: { labels: [null,2,3,4,null,null], barre: null }
+  };
+  const preferredVoicings = {
+    'G/D': [
+      { frets: [-1,-1,0,4,3,3], labels: [null,null,null,2,1,1], barre: { fret:3, from:4, to:5 } },
+      { frets: [-1,-1,0,7,8,7], labels: [null,null,null,1,3,2], barre: null }
+    ],
+    'A/D': [
+      { frets: [-1,-1,0,6,5,5], labels: [null,null,null,2,1,1], barre: { fret:5, from:4, to:5 } }
+    ]
   };
   // Movable E- and A-root forms, low E to high e. Keep these familiar
   // barre choices ahead of the automatically generated compact voicings.
@@ -38,8 +51,11 @@
     '9': [[4,[0,2,0,1,0,2]]],
     m9: [[4,[0,2,0,0,0,2]]]
   };
+  function normalizeName(name) {
+    return name.replaceAll('♯','#').replaceAll('♭','b').replace(/add/gi,'add');
+  }
   function parse(name) {
-    const match = /^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/.exec(name.replaceAll('♯','#').replaceAll('♭','b'));
+    const match = /^([A-G])([#b]?)([^/]*)(?:\/([A-G])([#b]?))?$/.exec(normalizeName(name));
     if (!match) return null;
     const pitch = (letter, accidental) => (roots[letter] + (accidental === '#' ? 1 : accidental === 'b' ? -1 : 0) + 12) % 12;
     let quality = match[3].replace(/^min/, 'm').replace(/^M/, 'maj').replace(/^°/, 'dim').replace(/^ø7$/, 'm7b5');
@@ -80,17 +96,20 @@
     const chord = parse(name);
     if (!chord) return [];
     const result = [], seen = new Set();
-    function add(frets, preferred = false, labels = null) {
+    function add(frets, preferred = false, labels = null, fingeringOverride = null) {
       if (!valid(frets, chord, stringPitches)) return;
-      const fingering = fingers(frets);
+      const fingering = fingeringOverride ?? fingers(frets);
       if (!fingering) return;
       const key = frets.join(','); if (seen.has(key)) return; seen.add(key);
       const positive = frets.filter(f => f > 0), min = Math.min(...(positive.length ? positive : [0])), max = Math.max(0, ...positive);
       const score = (preferred ? (labels ? -90 : -100) : 0) + max * 2 + (max - min) * 3 + frets.filter(f => f < 0).length * 2 + (fingering.barre ? 5 : 0);
       result.push({ frets: [...frets], ...fingering, labels: labels ?? fingering.labels, score });
     }
-    const preferred = open[name.replaceAll('♯','#').replaceAll('♭','b')];
-    if (preferred) add(preferred, true);
+    const openName = normalizeName(name);
+    const preferred = open[openName];
+    if (preferred) add(preferred, true, null, openFingerings[openName]);
+    for (const voicing of preferredVoicings[openName] || [])
+      add(voicing.frets, true, null, { labels:voicing.labels, barre:voicing.barre });
     if (name === 'G') add([3,-1,0,0,0,3], true, [2,null,null,null,null,3]);
     if (chord.bass === chord.root) {
       for (const [root, form] of barreForms[chord.quality] || []) {

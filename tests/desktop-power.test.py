@@ -86,3 +86,30 @@ with tempfile.TemporaryDirectory() as directory:
         assert run.call_count == 2
 
 print('PASS idle and manual saver state, playback suppression, and wake without display power commands')
+
+with tempfile.TemporaryDirectory() as directory:
+    moment = [0.0]
+    with patch.object(module.time, 'monotonic', side_effect=lambda: moment[0]):
+        agent = module.DesktopSession(Path(directory))
+        (agent.root / 'power-settings.json').write_text('{"idleShutdownEnabled":true}')
+        process = Mock(poll=Mock(return_value=None))
+        paused = Mock(returncode=0, stdout='Paused\n', stderr='')
+        with patch.dict(module.os.environ, {'WAYLAND_DISPLAY':'test-wayland'}), \
+             patch.object(module.subprocess,'Popen',return_value=process) as launch, \
+             patch.object(module.subprocess,'run',return_value=paused) as player:
+            agent.check_power_idle()
+            assert launch.call_args.args[0][:4] == ['swayidle','-w','timeout','1']
+            assert agent.power_idle_known and agent.power_idle_seconds == 0
+            agent.power_idle_marker.touch();moment[0]=181;agent.check_power_idle()
+            assert agent.power_idle_seconds == 181
+            player.return_value=Mock(returncode=0,stdout='Paused\nPlaying\n',stderr='')
+            moment[0]=182;agent.check_power_idle();assert agent.power_idle_seconds == 0
+            player.return_value=paused;moment[0]=183;agent.check_power_idle();assert agent.power_idle_seconds == 1
+            agent.power_idle_marker.unlink();moment[0]=184;agent.check_power_idle();assert agent.power_idle_seconds == 0
+            player.return_value=Mock(returncode=1,stdout='',stderr='Playback service failed')
+            moment[0]=185;agent.check_power_idle();assert not agent.power_idle_known
+            (agent.root/'power-settings.json').write_text('{"idleShutdownEnabled":false}')
+            moment[0]=186;agent.check_power_idle();process.terminate.assert_called_once()
+            assert not agent.power_idle_known and agent.power_idle_process is None
+            assert all(call.args[0][0]=='playerctl' for call in player.call_args_list),'Idle detection never shuts down directly'
+print('PASS independent input idle watcher, all-player playback reset, pause timing, unknown playback suppression and disabled watcher cleanup; no shutdown commands executed')

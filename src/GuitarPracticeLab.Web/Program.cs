@@ -5,6 +5,12 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddSingleton<BatteryProtection>();
+builder.Services.AddHostedService(service => service.GetRequiredService<BatteryProtection>());
+builder.Services.AddSingleton<IdleShutdown>();
+builder.Services.AddHostedService(service => service.GetRequiredService<IdleShutdown>());
+builder.Services.AddSingleton<ScreenBrightness>();
+builder.Services.AddHostedService(service => service.GetRequiredService<ScreenBrightness>());
 
 var app = builder.Build();
 
@@ -62,10 +68,13 @@ app.MapPost("/api/analyze-wav", async (HttpRequest request) =>
 
 
 AudioOutputs.MapEndpoints(app);
+UpsMonitor.MapEndpoints(app);
+BatteryProtection.MapEndpoints(app);
 AppUpdateStatus.MapEndpoints(app);
 SongLibrary.MapEndpoints(app);
 SongLibrary.MapPdfUploadEndpoints(app);
 SongLibrary.MapTitleEndpoints(app);
+SongLibrary.MapLibraryPreferencesEndpoints(app);
 ChordPractice.MapEndpoints(app);
 GuitarLoops.MapEndpoints(app);
 Lessons.MapEndpoints(app);
