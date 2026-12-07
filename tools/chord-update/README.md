@@ -288,3 +288,8 @@ Only actual song/riff audio playback records play history. All preferences
 and the last order are saved on the Pi, separately from song.json, so
 notes, lyrics, timelines and Mac edit revisions are unaffected. Backups
 include the preferences; deleting a song removes its play/favourite file.
+
+Library row spacing: favourite stars retain a 36 px touch target, with a
+clear gap before the song title. Compact rows fit five complete songs at
+800 × 480, including two-line titles; search, sort, Open and full-page
+navigation remain available without scrolling the dialog frame.
