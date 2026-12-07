@@ -282,6 +282,11 @@ request cannot stop a newer playback session. No saved notes or timing are
 modified. Regression checks cover a half-beat opening at 92.1 BPM with a
 500 ms delayed play response, in both animation and cropped PDF modes.
 
+When riff playback finishes with looping off, the player returns to the
+saved segment start and stays paused. Its clock, seek position and note
+highlights reset together, ready for the next press of Play. Manual pause
+keeps its position; looping continues to repeat the selected segment.
+
 Song library favourites and ordering: tap the star to set or unset a
 favourite. Choose A–Z or Recently played; favourites always sort first.
 Only actual song/riff audio playback records play history. All preferences

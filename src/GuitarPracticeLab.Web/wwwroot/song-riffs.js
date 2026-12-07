@@ -120,7 +120,7 @@ async function save(){
  const result=await saveFlight;if(result&&segmentPending&&dirty())return save();return result;
 }
 function stop(){playRun++;cancelSongStart();audio.pause();playing=false;cancelAnimationFrame(frame);clearInterval(window.riffBoundTimer);$('riffPlayerPlay').innerHTML=playerIcon('play','Play selected part');}
-function guard(){if(!playing||!draft)return;if(song?.id!==owner||!$('riffPlayerDialog').open){stop();return;}if(audio.currentTime>=draft.end||audio.ended){if($('riffLoop').checked){audio.currentTime=draft.start;void audio.play().catch(error=>{stop();$('riffPlayerStatus').textContent=error.message;});}else{audio.pause();audio.currentTime=draft.end;playing=false;$('riffPlayerPlay').innerHTML=playerIcon('play','Play selected part');clearInterval(window.riffBoundTimer);}}}
+function guard(){if(!playing||!draft)return;if(song?.id!==owner||!$('riffPlayerDialog').open){stop();return;}if(audio.currentTime>=draft.end||audio.ended){if($('riffLoop').checked){audio.currentTime=draft.start;void audio.play().catch(error=>{stop();$('riffPlayerStatus').textContent=error.message;});}else{stop();audio.currentTime=draft.start;draw();}}}
 function playerIcon(name,label){const paths={play:'<path d="m9 5 11 7-11 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',restart:'<path d="M6 5v14M19 5 8 12l11 7z"/>',edit:'<path fill="none" d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;}
 function setSegmentIcon(paused){const label=paused?'Pause selected part':'Play selected part';$('riffListen').innerHTML=playerIcon(paused?'pause':'play',label);$('riffListen').setAttribute('aria-label',label);$('riffListen').title=label;}
 setSegmentIcon(false);
