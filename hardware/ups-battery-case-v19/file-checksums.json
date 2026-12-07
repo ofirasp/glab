@@ -1,0 +1,16 @@
+{
+  "CAD/01_display_case_body.step": "49197f8ebca8bcb2a6b9dc2a386b8570d4c9e5dc93e776e92571a1170c6ee33d",
+  "CAD/02_UPS_back_cover.step": "83c764b2af71d487735942c64dba9694ab32ae651a5a4694d660901016482a19",
+  "CAD/UPS_case_assembly.step": "b5b7a17a56efede65c20efd70b3d8341c3174df0cfbd6b89558e8c5d68dfdb3e",
+  "README.md": "478a5c2137d483402e3d5c31c01383274cdf139060ce1a60335f5fad93f35526",
+  "STL/01_display_case_body.stl": "9965877f1707ac0bba01b48feef720a6c52e1ace09bdad79acf089b282a175cb",
+  "STL/02_UPS_back_cover.stl": "b8f7dfaa6b9901ff77366375d452af273abcaf93b5ea7991a92a9527ac9ab44c",
+  "source/UPS_Module_3S_manufacturer_reference.step": "7556ec677c398430626b7dad316dc6a7511cd54b8eb0c6e006c556535d16c7e1",
+  "source/UPS_REFERENCE_DO_NOT_PRINT.step": "aabea50d1dccef80b0e921ff78e3a6bd1a456834eb6f5ff3e4693fb98c184024",
+  "source/UPS_REFERENCE_DO_NOT_PRINT.stl": "a5c58901ebb514dd8bb70bdae34345f4f2dabc919740e16b60c7f0d2baab4457",
+  "source/build_case.py": "397130b05556eceff57e06877b9d473322af1149165b0d6cfefabcbd26c8180d",
+  "source/mesh-data.json": "9b5d211c1ea50c72620dc793dc49eab91b373d083f4181e2cd6d24024147f499",
+  "source/parameters.json": "46de8835892cde8bb5b78bfcc43df762575a6670198193f162b0daa178de1d02",
+  "validation.json": "c8dbcc556205df04545a29bf4c49592ae7fa26632b182895990f7187c66d10f6",
+  "verify_revision.py": "fecdfdccb957d7b75cc6ade04de99ac34866a4a89db19d1e27a069014e077c28"
+}

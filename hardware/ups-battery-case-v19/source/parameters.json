@@ -1,0 +1,86 @@
+{
+  "units": "mm",
+  "outside": [
+    108,
+    94,
+    44
+  ],
+  "wall": 2.8,
+  "base": 4,
+  "cover": 4,
+  "display_pitch": [
+    74,
+    74
+  ],
+  "ups_pitch": [
+    86,
+    46
+  ],
+  "screw_diameter": 2,
+  "screw_clearance": 2.3,
+  "head_diameter": 4,
+  "head_height": 1,
+  "head_recess_diameter": 4.4,
+  "head_recess_depth": 1.2,
+  "maximum_screw_shank_length": 20,
+  "ups_screw_length": 12,
+  "cover_screw_length": 12,
+  "switch_hole": 13,
+  "power_input_hole": 8.5,
+  "power_output_cutout": [
+    14.5,
+    8.5
+  ],
+  "pcb_underside_z": 33.45,
+  "side_reference": "Looking at the display: left is +X; right is -X. Display face is Z=0.",
+  "power_input_side": "display_left",
+  "power_output_side": "sloped_cover",
+  "side_port_height_y": -33,
+  "side_port_depth_z": 12.5,
+  "extra_hole_diameter": 5,
+  "extra_hole_height_y": 0,
+  "extra_hole_depth_z": 10,
+  "bottom_edge_depth": 12,
+  "taper_starts_y": -33,
+  "sloped_cover_vertical_thickness": 7,
+  "cover_mounts": [
+    [
+      -48,
+      41
+    ],
+    [
+      48,
+      41
+    ],
+    [
+      -50.4,
+      -21
+    ],
+    [
+      50.4,
+      -21
+    ]
+  ],
+  "ups_screw_clearance": 3.3,
+  "insert_outer_diameter": 3.0,
+  "insert_length": 5.0,
+  "insert_pocket_diameter": 2.9,
+  "insert_pocket_depth": 5.2,
+  "insert_recess": 0.1,
+  "insert_shaft_relief_diameter": 2.3,
+  "insert_shaft_relief_depth": 11.0,
+  "cover_lower_boss_diameter": 6.4,
+  "cover_upper_boss_diameter": 7.0,
+  "display_screw_clearance": 4.8,
+  "display_head_recess_diameter": 9.6,
+  "display_head_recess_depth": 2.4,
+  "display_head_reference_diameter": 9.0,
+  "display_screw_reference_diameter": 4.0,
+  "ups_spacer_height": 4.95,
+  "ups_center_y": 5,
+  "switch_side": "display_right",
+  "switch_height_y": -33,
+  "switch_depth_z": 12.5,
+  "power_output_center_x": 0,
+  "power_output_center_y": -40
+}

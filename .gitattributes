@@ -1,0 +1,3 @@
+# Preserve exported CAD files byte-for-byte; geometric review uses the models.
+*.step binary
+*.stl binary

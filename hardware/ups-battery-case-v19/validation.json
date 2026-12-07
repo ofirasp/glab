@@ -1,0 +1,188 @@
+{
+  "status": "Digital checks passed; physical hardware and hinge fit not verified",
+  "outside_mm": [
+    108,
+    94,
+    44
+  ],
+  "display_mount_pitch_mm": [
+    74,
+    74
+  ],
+  "display_clearance_mm": 4.8,
+  "ups_mount_pitch_mm": [
+    86,
+    46
+  ],
+  "ups_clearance_mm": 3.3,
+  "head_recess_diameter_mm": 4.4,
+  "head_recess_depth_mm": 1.2,
+  "screw_head_thickness_mm": 1.0,
+  "left_adapter_hole_mm": 8.5,
+  "sloped_cover_5v_cutout_mm": [
+    14.5,
+    8.5
+  ],
+  "side_reference": "Looking at the display: left is +X; right is -X. Display face is Z=0.",
+  "side_port_centres_mm": {
+    "adapter": [
+      54.0,
+      -33,
+      12.5
+    ],
+    "5v_output": [
+      0,
+      -40,
+      28.0
+    ],
+    "switch": [
+      -54.0,
+      -33,
+      12.5
+    ]
+  },
+  "bottom_closed": true,
+  "extra_left_hole_mm": 5,
+  "extra_left_hole_center_mm": [
+    54.0,
+    0,
+    10
+  ],
+  "bottom_edge_depth_mm": 12,
+  "taper_starts_y_mm": -33,
+  "sloped_cover_normal_thickness_mm": 2.8057318381379543,
+  "hinge_sweep_verified": false,
+  "holder_floor_gap_mm": 7.950000000000003,
+  "reference_intersections_mm3": {
+    "shell_cover": 0,
+    "shell_ups": 0,
+    "cover_ups": 0
+  },
+  "notes": [
+    "Display mounts use original M4 hardware; UPS and cover fasteners remain M2.",
+    "Upper depth 44 mm; lower edge 12 mm. Hinge motion is not yet measured.",
+    "Manufacturer reference omits component and plug details."
+  ],
+  "cover_output_normal": [
+    0.0,
+    -0.9161573349021892,
+    0.4008188340197078
+  ],
+  "ups_spacer_height_mm": 4.95,
+  "ups_centre_offset_y_mm": 5,
+  "previous_switch_and_rectangle_closed": true,
+  "switch_neck_reference_mm": {
+    "diameter": 13,
+    "depth_from_outside": 18,
+    "UPS_intersection_mm3": 0
+  },
+  "outlet_straight_envelope_depth_from_outside_mm": 14,
+  "UPS_screw_tip_beyond_PCB_mm": 2.6500000000000057,
+  "display_head_radial_overlap_mm": 2.1,
+  "display_head_recess_mm": [
+    9.6,
+    2.4
+  ],
+  "ups_support_wall_mm": 1.75,
+  "ups_head_radial_overlap_mm": 0.3500000000000001,
+  "cover_inserts": {
+    "count": 4,
+    "measured_outside_diameter_mm": 3.0,
+    "measured_length_mm": 5.0,
+    "pocket_diameter_mm": 2.9,
+    "pocket_depth_mm": 5.2,
+    "mouth_recess_mm": 0.1,
+    "tip_clearance_mm": 1.7999999999999972,
+    "locations_mm": [
+      [
+        -48,
+        41
+      ],
+      [
+        48,
+        41
+      ],
+      [
+        -50.4,
+        -21
+      ],
+      [
+        50.4,
+        -21
+      ]
+    ],
+    "minimum_radial_plastic_mm": 1.7500000000000002,
+    "dimensions_from": "User confirmed \u00d83 mm x 5 mm M2 inserts",
+    "physical_fit_verified": false
+  },
+  "screws": {
+    "maximum_length_mm": 20,
+    "ups_length_mm": 12,
+    "cover_length_mm": 12,
+    "cover_engagement_mm": 5.0,
+    "display_base_stack_mm": 1.6,
+    "display_external_length_available_with_20mm_screw": 18.4,
+    "display_receiver_and_spacer_fit_verified": false,
+    "ups_shaft_clearance_checks": [
+      {
+        "group": "UPS",
+        "xy_mm": [
+          -43.0,
+          -18.0
+        ],
+        "length_mm": 12,
+        "intersection_mm3": {
+          "shell": 0,
+          "cover": 0,
+          "ups": 0
+        }
+      },
+      {
+        "group": "UPS",
+        "xy_mm": [
+          -43.0,
+          28.0
+        ],
+        "length_mm": 12,
+        "intersection_mm3": {
+          "shell": 0,
+          "cover": 0,
+          "ups": 0
+        }
+      },
+      {
+        "group": "UPS",
+        "xy_mm": [
+          43.0,
+          -18.0
+        ],
+        "length_mm": 12,
+        "intersection_mm3": {
+          "shell": 0,
+          "cover": 0,
+          "ups": 0
+        }
+      },
+      {
+        "group": "UPS",
+        "xy_mm": [
+          43.0,
+          28.0
+        ],
+        "length_mm": 12,
+        "intersection_mm3": {
+          "shell": 0,
+          "cover": 0,
+          "ups": 0
+        }
+      }
+    ]
+  },
+  "revision_checks": {
+    "former_switch_rectangle_and_adapter_filled": true,
+    "new_switch_and_adapter_coaxial": true,
+    "switch_neck_clear_of_body_and_cover": true,
+    "print_meshes_valid_single_connected_watertight": true
+  },
+  "switch_hole_mm": 13
+}
