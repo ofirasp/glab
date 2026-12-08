@@ -12,9 +12,10 @@
  function render(value){
   if(value.available)seen=true;badge.hidden=!seen;
   const valid=value.available&&Number.isFinite(value.voltage)&&Number.isFinite(value.current)&&Number.isFinite(value.power)&&Number.isFinite(value.estimatedPercent);
-  const label=valid?(labels[value.state]||'Battery monitoring'):'Monitoring unavailable';
+  const displayState=valid?(value.displayState||value.state):'unavailable';
+  const label=valid?(labels[displayState]||'Battery monitoring'):'Monitoring unavailable';
   const percent=valid?Math.round(Math.min(100,Math.max(0,Number.isFinite(value.displayPercent)?value.displayPercent:value.estimatedPercent))):null;
-  badge.dataset.state=valid?value.state:'unavailable';badge.classList.toggle('ups-low',valid&&value.estimatedPercent<=20);badge.querySelector('.ups-number').textContent=valid?String(percent):'?';badge.querySelector('.ups-fill').style.width=valid?percent+'%':'0';
+  badge.dataset.state=displayState;badge.classList.toggle('ups-low',valid&&value.estimatedPercent<=20);badge.querySelector('.ups-number').textContent=valid?String(percent):'?';badge.querySelector('.ups-fill').style.width=valid?percent+'%':'0';
   const gauge=badge.querySelector('.ups-gauge');if(valid)gauge.setAttribute('aria-valuenow',String(percent));else gauge.removeAttribute('aria-valuenow');
   const title=valid?`${label} · approximately ${percent}% · ${value.voltage.toFixed(2)} V`:'UPS monitoring unavailable';badge.title=title;badge.setAttribute('aria-label',title);
   get('upsState').textContent=label;get('upsPercent').textContent=valid?'≈'+percent+'%':'—';get('upsVoltage').textContent=valid?value.voltage.toFixed(2)+' V':'—';get('upsCurrent').textContent=valid?Math.abs(value.current).toFixed(2)+' A'+(value.state==='charging'?' into battery':value.state==='discharging'?' from battery':''):'—';get('upsPower').textContent=valid?value.power.toFixed(2)+' W':'—';

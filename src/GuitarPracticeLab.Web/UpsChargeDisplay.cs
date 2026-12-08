@@ -4,11 +4,13 @@ using System.Text.Json;
 public sealed class UpsChargeDisplay
 {
     public sealed record Calibration(double ResistanceOhms, DateTimeOffset MeasuredAt);
-    public sealed record Estimate(int Percent, bool LoadCompensated);
+    public sealed record Estimate(int Percent, bool LoadCompensated, string State);
     readonly double resistance;
     DateTimeOffset? previous;
     double filtered;
     int displayed;
+    string state = "idle", pendingState = "idle";
+    int pendingSamples;
 
     public UpsChargeDisplay(string path)
     {
@@ -27,14 +29,17 @@ public sealed class UpsChargeDisplay
         // Positive current enters the pack; subtract its voltage rise. Add back load sag.
         double target = Math.Clamp((voltage - current * resistance - 9) / 3.6 * 100, 0, 100);
         double elapsed = previous is null ? double.PositiveInfinity : (sampledAt - previous.Value).TotalSeconds;
-        if (elapsed == 0) return new(displayed, resistance > 0);
+        if (elapsed == 0) return new(displayed, resistance > 0, state);
         if (elapsed < 0 || elapsed > 120)
         {
             filtered = target;
             displayed = (int)Math.Round(target);
+            state = current <= -.04 ? "discharging" : current >= .04 ? "charging" : "idle";
+            pendingSamples = 0;
         }
         else
         {
+            UpdateState(current);
             filtered += (1 - Math.Exp(-elapsed / 45)) * (target - filtered);
             // A dead band keeps a rounded boundary such as 94/95 from flickering.
             if (filtered >= displayed + .75) displayed = (int)Math.Floor(filtered + .25);
@@ -47,6 +52,19 @@ public sealed class UpsChargeDisplay
             filtered = Math.Min(filtered, rawPercent);
         }
         previous = sampledAt;
-        return new(Math.Clamp(displayed, 0, 100), resistance > 0);
+        return new(Math.Clamp(displayed, 0, 100), resistance > 0, state);
+    }
+
+    void UpdateState(double current)
+    {
+        // A clear plug/unplug transition responds immediately. Near zero, use
+        // separate enter/leave thresholds and three fresh readings to avoid chatter.
+        string next = current <= -.04 ? "discharging" : current >= .04 ? "charging" : "idle";
+        if (state == "charging" && current >= .015) next = "charging";
+        else if (state == "discharging" && current <= -.015) next = "discharging";
+        if (Math.Abs(current) >= .1) { state = next; pendingSamples = 0; return; }
+        if (next == state) { pendingSamples = 0; return; }
+        if (next != pendingState) { pendingState = next; pendingSamples = 0; }
+        if (++pendingSamples >= 3) { state = next; pendingSamples = 0; }
     }
 }

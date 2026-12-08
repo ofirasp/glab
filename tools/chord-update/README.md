@@ -314,3 +314,11 @@ Missing/invalid files fall back to the voltage estimate. This improves the
 plug/unplug display rather than measuring actual remaining capacity. Raw
 voltage/current/state and shutdown/dimming inputs remain unchanged. A low
 reading is displayed immediately; gaps over two minutes reset the filter.
+
+Charging indicator: near-zero current uses separate 40 mA entry / 15 mA
+exit thresholds and three distinct readings before changing the displayed
+charging/idle state. Clear current changes of 100 mA or more respond
+immediately. This prevents flicker around the original 30 mA boundary.
+The raw state and battery-protection decisions remain unchanged. The bolt
+shows charging current; it does not assert physical adapter presence or
+full charge. Monitoring loss still removes the bolt immediately.

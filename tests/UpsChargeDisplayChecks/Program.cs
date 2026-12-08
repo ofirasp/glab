@@ -52,6 +52,22 @@ try
     Check(step.Update(12.24, -.5, 90, now.AddSeconds(600)).Percent == 90, "A long sampling gap starts a fresh estimate");
     Calibration(.5);
     Check(new UpsChargeDisplay(path).Update(12.425, .05, 95, now).Percent == plugged.Percent, "Calibration survives a new monitor instance");
-    Console.WriteLine("PASS calibrated plug/unplug continuity, repeated transitions, boundary jitter, gradual settling, immediate low readings, duplicate/stale samples, invalid calibration fallback and restart persistence");
+    var indication = new UpsChargeDisplay(path);
+    Check(indication.Update(12.4,.008,94,now).State=="idle", "Near-zero current does not assert charging or adapter presence");
+    for(int i=1;i<=20;i++)
+        Check(indication.Update(12.4,i%2==0?.029:.031,94,now.AddSeconds(i*5)).State=="idle", "30 mA boundary jitter must not flicker the bolt");
+    Check(indication.Update(12.4,.2,94,now.AddSeconds(105)).State=="charging", "Clear charging begins immediately");
+    for(int i=22;i<=40;i++)
+        Check(indication.Update(12.4,i%2==0?.029:.031,94,now.AddSeconds(i*5)).State=="charging", "A charging indication stays steady through threshold noise");
+    Check(indication.Update(12.4,.008,94,now.AddSeconds(205)).State=="charging", "One small reading does not clear charging");
+    Check(indication.Update(12.4,.008,94,now.AddSeconds(210)).State=="charging", "Two small readings do not clear charging");
+    Check(indication.Update(12.4,.008,94,now.AddSeconds(215)).State=="idle", "Sustained near-zero current clears charging");
+    Check(indication.Update(12.4,.05,94,now.AddSeconds(220)).State=="idle", "Weak charging needs confirmation");
+    Check(indication.Update(12.4,.05,94,now.AddSeconds(225)).State=="idle", "Two weak charging readings do not enable the bolt");
+    Check(indication.Update(12.4,.05,94,now.AddSeconds(225)).State=="idle", "Repeated cached read does not count as a new sample");
+    Check(indication.Update(12.4,.05,94,now.AddSeconds(230)).State=="charging", "Three distinct small charging readings enable the bolt");
+    Check(indication.Update(12.3,-.4,91,now.AddSeconds(235)).State=="discharging", "Unplugging clears the bolt immediately");
+    Check(indication.Update(12.4,.005,94,now.AddSeconds(500)).State=="idle", "A long sampling gap cannot preserve a stale charging bolt");
+    Console.WriteLine("PASS calibrated plug/unplug continuity, repeated transitions, boundary jitter, gradual settling, immediate low readings, duplicate/stale samples, invalid calibration fallback restart persistence and stable charging indication with immediate strong transitions");
 }
 finally { Directory.Delete(root, true); }
