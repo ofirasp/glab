@@ -303,3 +303,14 @@ Battery status dialog: use its own compact content layout on the song
 screen, preventing the reader’s general dialog grid from stretching and
 overlapping voltage, current, power and explanatory text. Other app views
 keep the same status layout and direct Power settings button.
+
+Battery charge display: apply the optional per-device load correction from
+`ups-calibration.json` in the lesson-browser settings folder, then smooth
+short voltage fluctuations with a 45-second filter and rounding dead band.
+The measured calibration is not shipped as a universal battery profile.
+The file contains `resistanceOhms` (0–1.5) and ISO `measuredAt`; install it
+before restarting the service. `GUITAR_UPS_CALIBRATION` can override its path.
+Missing/invalid files fall back to the voltage estimate. This improves the
+plug/unplug display rather than measuring actual remaining capacity. Raw
+voltage/current/state and shutdown/dimming inputs remain unchanged. A low
+reading is displayed immediately; gaps over two minutes reset the filter.

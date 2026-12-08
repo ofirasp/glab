@@ -5,6 +5,7 @@ repo=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='glab-ups-api-') as tmp:
  root=Path(tmp);fixture=root/'sample.json';counter=root/'reads.txt'
  fixture.write_text(json.dumps(dict(voltage=10.448,current=-.594)))
+ calibration=root/'calibration.json';calibration.write_text(json.dumps(dict(resistanceOhms=.3,measuredAt='2026-01-01T00:00:00Z')))
  (root/'smbus.py').write_text('''import os,json,time
 from pathlib import Path
 class SMBus:
@@ -21,7 +22,7 @@ class SMBus:
  def close(self):pass
 ''')
  with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
- env=dict(os.environ,GUITAR_SONG_LIBRARY=str(root/'library'),GUITAR_RECORDINGS_ROOT=str(root/'recordings'),GUITAR_UPS_PYTHON=sys.executable,PYTHONPATH=str(root),GPL_TEST_UPS_SAMPLE=str(fixture),GPL_TEST_UPS_COUNT=str(counter))
+ env=dict(os.environ,GUITAR_SONG_LIBRARY=str(root/'library'),GUITAR_RECORDINGS_ROOT=str(root/'recordings'),GUITAR_UPS_PYTHON=sys.executable,PYTHONPATH=str(root),GPL_TEST_UPS_SAMPLE=str(fixture),GPL_TEST_UPS_COUNT=str(counter),GUITAR_UPS_CALIBRATION=str(calibration))
  with (root/'log').open('w') as log:
   process=subprocess.Popen([os.environ['GPL_TEST_DOTNET'],str(repo/'src/GuitarPracticeLab.Web/bin/Debug/net10.0/GuitarPracticeLab.Web.dll'),'--urls',f'http://127.0.0.1:{port}'],cwd=repo/'src/GuitarPracticeLab.Web',env=env,stdout=log,stderr=log)
   try:
@@ -32,10 +33,11 @@ class SMBus:
     try:first=read();break
     except urllib.error.URLError:time.sleep(.1)
    assert first['available'] and first['state']=='discharging' and first['voltage']==10.448 and first['current']==-.594 and first['estimatedPercent']==40 and first['power']==6.21
+   assert first['displayPercent']==45 and first['loadCompensated'],'Presentation uses current-compensated voltage while raw percent stays 40'
    count=counter.read_text();assert read()==first and counter.read_text()==count,'Cached requests must not poll hardware again'
    for value,expected in [(dict(voltage=10.868,current=1.33),'charging'),(dict(voltage=12.5,current=0.001),'idle'),(dict(missing=True),'unavailable'),(dict(voltage=0,current=0),'unavailable')]:
     fixture.write_text(json.dumps(value));time.sleep(5.1);state=read();assert state['state']==expected,(value,state)
     if expected=='unavailable':assert not state['available'] and state['estimatedPercent'] is None and state['voltage'] is None
    fixture.write_text(json.dumps(dict(timeout=True)));time.sleep(5.1);start=time.monotonic();assert not read()['available'];assert time.monotonic()-start<4.5
-   print('PASS live endpoint and read-only SMBus protocol, signed charge/discharge, voltage/power conversion, approximate charge, shared caching, missing/invalid device and bounded timeout')
+   print('PASS live endpoint and read-only SMBus protocol, signed charge/discharge, voltage/power conversion, approximate charge, shared caching, display-only calibration preserving raw readings, missing/invalid device and bounded timeout')
   finally:process.terminate();process.wait(timeout=10)

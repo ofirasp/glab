@@ -13,11 +13,12 @@
   if(value.available)seen=true;badge.hidden=!seen;
   const valid=value.available&&Number.isFinite(value.voltage)&&Number.isFinite(value.current)&&Number.isFinite(value.power)&&Number.isFinite(value.estimatedPercent);
   const label=valid?(labels[value.state]||'Battery monitoring'):'Monitoring unavailable';
-  const percent=valid?Math.round(Math.min(100,Math.max(0,value.estimatedPercent))):null;
-  badge.dataset.state=valid?value.state:'unavailable';badge.classList.toggle('ups-low',valid&&percent<=20);badge.querySelector('.ups-number').textContent=valid?String(percent):'?';badge.querySelector('.ups-fill').style.width=valid?percent+'%':'0';
+  const percent=valid?Math.round(Math.min(100,Math.max(0,Number.isFinite(value.displayPercent)?value.displayPercent:value.estimatedPercent))):null;
+  badge.dataset.state=valid?value.state:'unavailable';badge.classList.toggle('ups-low',valid&&value.estimatedPercent<=20);badge.querySelector('.ups-number').textContent=valid?String(percent):'?';badge.querySelector('.ups-fill').style.width=valid?percent+'%':'0';
   const gauge=badge.querySelector('.ups-gauge');if(valid)gauge.setAttribute('aria-valuenow',String(percent));else gauge.removeAttribute('aria-valuenow');
-  const title=valid?`${label} · approximately ${value.estimatedPercent}% · ${value.voltage.toFixed(2)} V`:'UPS monitoring unavailable';badge.title=title;badge.setAttribute('aria-label',title);
-  get('upsState').textContent=label;get('upsPercent').textContent=valid?'≈'+value.estimatedPercent+'%':'—';get('upsVoltage').textContent=valid?value.voltage.toFixed(2)+' V':'—';get('upsCurrent').textContent=valid?Math.abs(value.current).toFixed(2)+' A'+(value.state==='charging'?' into battery':value.state==='discharging'?' from battery':''):'—';get('upsPower').textContent=valid?value.power.toFixed(2)+' W':'—';
+  const title=valid?`${label} · approximately ${percent}% · ${value.voltage.toFixed(2)} V`:'UPS monitoring unavailable';badge.title=title;badge.setAttribute('aria-label',title);
+  get('upsState').textContent=label;get('upsPercent').textContent=valid?'≈'+percent+'%':'—';get('upsVoltage').textContent=valid?value.voltage.toFixed(2)+' V':'—';get('upsCurrent').textContent=valid?Math.abs(value.current).toFixed(2)+' A'+(value.state==='charging'?' into battery':value.state==='discharging'?' from battery':''):'—';get('upsPower').textContent=valid?value.power.toFixed(2)+' W':'—';
+  dialog.querySelector('.ups-note').textContent=value.loadCompensated?'Approximate charge, corrected for measured load. Voltage and current are live readings.':'Charge is estimated from pack voltage. Charging and load affect the estimate.';
   get('upsUpdated').textContent=valid?'Updated '+new Date(value.sampledAt).toLocaleTimeString():value.message||'Check the UPS connection. Retrying automatically.';
  }
  async function refresh(){if(flight||document.hidden)return;flight=true;try{const response=await fetch('/api/power/ups',{cache:'no-store',signal:AbortSignal.timeout(4500)});if(!response.ok)throw Error();render(await response.json());}catch{if(seen)render({available:false,message:'Connection lost. Retrying automatically.'});}finally{flight=false;}}

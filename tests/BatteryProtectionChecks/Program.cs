@@ -5,7 +5,7 @@ try
     var clock = new TestClock();
     int percentage = 14, calls = 0; string direction = "discharging"; bool available = true, stale = false, fail = false;
     Task<UpsMonitor.Status> Sample(CancellationToken _) => Task.FromResult(available
-        ? new UpsMonitor.Status(true, 9 + percentage * .036, direction == "charging" ? .2 : -.5, 5, percentage, direction, clock.Now.AddSeconds(stale ? -30 : 0))
+        ? new UpsMonitor.Status(true, 9 + percentage * .036, direction == "charging" ? .2 : -.5, 5, percentage, direction, clock.Now.AddSeconds(stale ? -30 : 0), DisplayPercent: 100, LoadCompensated: true)
         : new UpsMonitor.Status(false));
     Task Shutdown(CancellationToken _) { calls++; if (fail) throw new IOException("Desktop rejected shutdown"); return Task.CompletedTask; }
     var path = Path.Combine(folder, "settings.json");
@@ -91,7 +91,7 @@ try
     var displayPrefs=new BatteryProtection(Sample,Shutdown,clock,Path.Combine(folder,"display-settings.json"));
     displayPrefs.Save(new(false,15,BrightnessPercent:80,DimOnLowBattery:true,DimByPercent:30));
     int level=30;bool displaySensor=true,displayStale=false;string displayPower="discharging";
-    Task<UpsMonitor.Status> DisplayBattery(CancellationToken _)=>Task.FromResult(new UpsMonitor.Status(displaySensor,11,-.3,3,level,displayPower,clock.Now.AddSeconds(displayStale?-30:0)));
+    Task<UpsMonitor.Status> DisplayBattery(CancellationToken _)=>Task.FromResult(new UpsMonitor.Status(displaySensor,11,-.3,3,level,displayPower,clock.Now.AddSeconds(displayStale?-30:0),DisplayPercent:100,LoadCompensated:true));
     var display=new ScreenBrightness(displayPrefs,DisplayBattery,displayRoot,clock);
     int Raw()=>int.Parse(File.ReadAllText(Path.Combine(panel,"brightness")));
     async Task DisplayTick(){clock.Now=clock.Now.AddSeconds(5);await display.Check();}

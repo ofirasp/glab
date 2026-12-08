@@ -1,0 +1,57 @@
+using System.Text.Json;
+
+static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
+string root = Path.Combine(Path.GetTempPath(), "glab-ups-display-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(root);
+try
+{
+    string path = Path.Combine(root, "calibration.json");
+    var now = DateTimeOffset.UtcNow;
+    void Calibration(double resistance) => File.WriteAllText(path, JsonSerializer.Serialize(new { resistanceOhms = resistance, measuredAt = now }));
+    Calibration(.5);
+    var display = new UpsChargeDisplay(path);
+    // Same underlying battery voltage with a measured 0.5-ohm load/charge response.
+    var plugged = display.Update(12.425, .05, 95, now);
+    var unplugged = display.Update(12.15, -.5, 88, now.AddSeconds(5));
+    Check(plugged.LoadCompensated && plugged.Percent == unplugged.Percent, "Plug/unplug must preserve charge for the calibrated voltage/current step");
+    for (int i = 2; i < 60; i++)
+    {
+        var result = display.Update(i % 2 == 0 ? 12.425 : 12.15, i % 2 == 0 ? .05 : -.5, i % 2 == 0 ? 95 : 88, now.AddSeconds(5 * i));
+        Check(result.Percent == plugged.Percent, "Repeated charger transitions must not accumulate charge or percentage offsets");
+    }
+    // Recorded near-full charger/battery/charger sequence: raw values span 91–95%.
+    Calibration(.237091);
+    int[] recorded = new (double Voltage, double Current, int Raw)[]
+    {
+        (12.4064,.0334,95), (12.294,-.403,92), (12.276,-.486,91),
+        (12.279,-.419,91), (12.389,.087,94), (12.378,.017,94)
+    }.Select(v => new UpsChargeDisplay(path).Update(v.Voltage,v.Current,v.Raw,now).Percent).ToArray();
+    Check(recorded.Max()-recorded.Min()<=1, "Measured plug/unplug sequence stays within one displayed point even across restarts");
+    // Missing/invalid calibration leaves the estimate usable, without claiming calibration.
+    foreach (string text in new[] { "{", "{\"resistanceOhms\":-1}", "{\"resistanceOhms\":99}", "{\"resistanceOhms\":0.5}", "{\"resistanceOhms\":0.5,\"measuredAt\":\"2099-01-01T00:00:00Z\"}" })
+    {
+        File.WriteAllText(path, text);
+        var fallback = new UpsChargeDisplay(path).Update(12.4, .05, 94, now);
+        Check(!fallback.LoadCompensated && fallback.Percent == 94, "Invalid calibration must fall back to voltage estimate");
+    }
+    File.Delete(path);
+    var smooth = new UpsChargeDisplay(path);
+    int first = smooth.Update(12.408, .05, 95, now).Percent;
+    for (int i = 1; i <= 120; i++)
+        Check(smooth.Update(i % 2 == 0 ? 12.408 : 12.402, .05, i % 2 == 0 ? 95 : 94, now.AddSeconds(5 * i)).Percent == first,
+            "94/95 boundary noise must not flicker");
+    var step = new UpsChargeDisplay(path);
+    int high = step.Update(12.42, .05, 95, now).Percent;
+    int low = step.Update(12.06, -.5, 85, now.AddSeconds(5)).Percent;
+    Check(high - low <= 1, "An uncalibrated large step must settle gradually");
+    for (int i = 2; i <= 60; i++) low = step.Update(12.06, -.5, 85, now.AddSeconds(5 * i)).Percent;
+    Check(low == 85, "A sustained real change must eventually be displayed");
+    Check(step.Update(9.54, -.5, 15, now.AddSeconds(305)).Percent == 15, "Low-battery display must react immediately");
+    int same = step.Update(12.6, .5, 100, now.AddSeconds(305)).Percent;
+    Check(same == 15, "A duplicate sample timestamp must not advance the filter");
+    Check(step.Update(12.24, -.5, 90, now.AddSeconds(600)).Percent == 90, "A long sampling gap starts a fresh estimate");
+    Calibration(.5);
+    Check(new UpsChargeDisplay(path).Update(12.425, .05, 95, now).Percent == plugged.Percent, "Calibration survives a new monitor instance");
+    Console.WriteLine("PASS calibrated plug/unplug continuity, repeated transitions, boundary jitter, gradual settling, immediate low readings, duplicate/stale samples, invalid calibration fallback and restart persistence");
+}
+finally { Directory.Delete(root, true); }

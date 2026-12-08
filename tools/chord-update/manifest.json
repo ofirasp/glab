@@ -45,7 +45,7 @@
   },
   "wwwroot/song-library.html": {
     "before": "22727d4dd74be112f32fbc8a4e59cfe268d05a8b8eaab13d04023ac8cf9bf4a6",
-    "after": "924d17e5e8e0e93eb9bf372a4becd00f100bc3323d41747b08b3d303e29f969c",
+    "after": "adf39c5cdf9432a09d983827707f91565549ddadf7ba7533a351d6b86727d126",
     "compatible": [
       "7b16ac004ae15c4915c43575be8c2b62438fe48be2540cdbbc5ceceb0af2581f",
       "47fae930f6fbae05230bc8b26035d515e45d8479de20339dab9a764f5fd0622f",
@@ -244,7 +244,8 @@
       "140b6e5b5669c6aefcc58eac8ce4b3cd27d4a1eed2a883a34b5b2a29b719c3d1",
       "7e266e8c34dcd43944d560b11b5414f74ef2b9701317e6c92ec197881b67639b",
       "f93078067ecf12c105193252ba2a828435f78dba720147f1b3ad2b9c894995d6",
-      "53e440e1cc53d110cc18fd1503e3681651dd6c4da9b76e673fe050f5c0124d5c"
+      "53e440e1cc53d110cc18fd1503e3681651dd6c4da9b76e673fe050f5c0124d5c",
+      "924d17e5e8e0e93eb9bf372a4becd00f100bc3323d41747b08b3d303e29f969c"
     ]
   },
   "wwwroot/song-library.css": {
@@ -540,7 +541,7 @@
   },
   "wwwroot/practice.html": {
     "before": "febcbe0d51f4e4a4f6730f776e9b67472e92d540309d9ac1723bd923af71d54d",
-    "after": "a0e6e460fba075dd2b53a2dfc7e21a20a6818dbf93c1fd9f7dc223b91edd1d66",
+    "after": "bf0da2b7c5206691459560928d2be6cc8e1774cc88d1fd245dc7af2d1fb12e3b",
     "compatible": [
       "db76e82ed97d42ca8b82f34e8447bad4d6c3206bdd2d88f3c2068b5588ded804",
       "ea1d2809abc819e6c4bbae4b83b126756a0da97f9a436e397849ae7643277fe9",
@@ -613,7 +614,8 @@
       "30ce2f0b79b9f6641e8b4a9d256d001392e554779ad5d13cc15fe3a2c15fc832",
       "09eb3d19f441fe9e3bb6cdd30e145b5716f107d8ece7e0f5c44d26f1ff4e38a9",
       "1dc842e2f0e3e5452f0e05e475ac4a33a35effd3c3e7c7497d4209d14063f1b3",
-      "ba077985209923356d3b4e059545e9d46ebd682a08786d826c66e15224bd2b93"
+      "ba077985209923356d3b4e059545e9d46ebd682a08786d826c66e15224bd2b93",
+      "a0e6e460fba075dd2b53a2dfc7e21a20a6818dbf93c1fd9f7dc223b91edd1d66"
     ]
   },
   "wwwroot/chord-diagram.js": {
@@ -695,7 +697,7 @@
   },
   "wwwroot/lessons.html": {
     "before": null,
-    "after": "90302ab62149beb57fd60c4c732675fe33f7dcd3c9ccb290de3f03b3f0b7e59e",
+    "after": "d296399a4ddb7a464f7dcf559d8bf85d7e055476a61ab0c457e5f2d73b85a633",
     "compatible": [
       "67c5038de8df8a2b7a2cbb4782a4121a0b7c3440b75bb25a91995491221cf940",
       "43cfdef0a18423e5190b8d97ef235224bf09cb8e5ef11c277529295d3b4c8ef1",
@@ -714,7 +716,8 @@
       "6475e79637f34f017d91496dfaf3e5dd8608e9e15a4ec64f166588b0b70f6d0a",
       "43cb6068fe5756fa2f64b9b7c997f21af2f5c7087c9219e16a2b8ac1f44ec969",
       "223d7af27585a549cd7d2854c8c9e30faa299a237618cf2e66dd97f40311c553",
-      "57e53c37c7b800458a3bff380c5b281f1926df14ef4534f6eb40c4c139df0f73"
+      "57e53c37c7b800458a3bff380c5b281f1926df14ef4534f6eb40c4c139df0f73",
+      "90302ab62149beb57fd60c4c732675fe33f7dcd3c9ccb290de3f03b3f0b7e59e"
     ]
   },
   "wwwroot/lessons.css": {
@@ -772,7 +775,7 @@
   },
   "wwwroot/scale-practice.html": {
     "before": null,
-    "after": "6c5821a6ce274e6d56484f06573df406970ecfbde48b59c694997670d5bda440",
+    "after": "87c8acead42a9c1c771f269a61dbb53cd737721731f4514e70862e056e3e6165",
     "compatible": [
       "6f74c789a72b83c94e7f69f25a3046e89ef9eff6543139c47b7bd079094e0a4d",
       "ea78575a0ee07624d3279555d3622d4a23685e8c5a89da0a48f0b85bc278fa6a",
@@ -797,7 +800,8 @@
       "fb408b4e31c9138620ce4be7a990ac39c481f0b755163df8f61712cae79a54b2",
       "4d1b879289e022bf110228c638350fc4cc4654132f7010b947a116432aa0517f",
       "cae17a9b6e9ae199a90ca7cc96ed8dbc5df25e0417e2b941a314ccfa30459d75",
-      "914c84b5abe5d7efcaa88a453c4cbe492c4bb43e4bb558c138233e6d56212ae2"
+      "914c84b5abe5d7efcaa88a453c4cbe492c4bb43e4bb558c138233e6d56212ae2",
+      "6c5821a6ce274e6d56484f06573df406970ecfbde48b59c694997670d5bda440"
     ]
   },
   "wwwroot/scale-practice.css": {
@@ -825,7 +829,7 @@
   },
   "wwwroot/fretboard-map.html": {
     "before": null,
-    "after": "b63feb989a52c0da74aa7de6d325ce5f8fb000308986b0f613393368526bead5",
+    "after": "eb06ceb5ee5fb2c6231f5daf9c4e2272ffee85fb8a2d980766e1fe36fbc00672",
     "compatible": [
       "dbbfd8902f2b9fda4eb9cc991850d3aa8f485e18787ffd461936dc3769f3123e",
       "5edba98ceda873b332e755dbd6e7c6a023b9409aa5b37ccdc5fd18884adb88bf",
@@ -846,7 +850,8 @@
       "c2a7587b1f580bc8406fb99f5af714b23383287210e0b96fb69572f50756f9bd",
       "61033257b8ab159a4ddef112ad74acd686edef15c508c68a930ddeb3366ae0e0",
       "a86076762f4ce33660942e7403249e709fdbd7d3eeb544497ae8e14e2359ad26",
-      "c462a883c826660de98de9c62cbf5ded32b0db1b38891c6eb626d52234779d9e"
+      "c462a883c826660de98de9c62cbf5ded32b0db1b38891c6eb626d52234779d9e",
+      "b63feb989a52c0da74aa7de6d325ce5f8fb000308986b0f613393368526bead5"
     ]
   },
   "wwwroot/fretboard-map.css": {
@@ -976,7 +981,7 @@
   },
   "wwwroot/mic-practice.html": {
     "before": null,
-    "after": "5723ff5dbc34bd87f852673b2606adc70dde727a7f9d3ca250ed96a6d9bd10fa",
+    "after": "896772ecf6b93e41afd3bc1f5e4f7fada0adb0ac6b3eb2d7eeb233b001120d85",
     "compatible": [
       "5ff5a40958e1aea539fe934ea5cf1cdff0571463ec8011a49808c21f4dd1124c",
       "501b3885630e2619b41cf0f5488fda8935dd0ee56cf7bcff842360d9be15c4bd",
@@ -1008,7 +1013,8 @@
       "fe6bcecaa695156538455e1b282d4fa93786e4b2902d48b6e5fb87dd4d8411af",
       "083f55e4489f35a5f572b4dbefaa0e6a55b8a0bb425814808e246f1fcd4ee6b4",
       "caa73413a5be9add33041214df75e2e06a0c86292e7ba4827b81dcebcc5b9fe5",
-      "b69155c9d0aa93ac0a5ceb92eaf30447ff0bdaac10eb55dc327bcc50c0e5bbfb"
+      "b69155c9d0aa93ac0a5ceb92eaf30447ff0bdaac10eb55dc327bcc50c0e5bbfb",
+      "5723ff5dbc34bd87f852673b2606adc70dde727a7f9d3ca250ed96a6d9bd10fa"
     ]
   },
   "wwwroot/mic-practice.js": {
@@ -1081,7 +1087,7 @@
   },
   "wwwroot/looper.html": {
     "before": null,
-    "after": "ecd44475792b1b4b52eb78f46719822e98526aa0a6e881259c0bb02d2b1eda60",
+    "after": "123dbd95763affba089d9322cf5c6530ef8ec02a84e4acecab33328e49009ee5",
     "compatible": [
       "4619c6854615d3092eb69d97c843d86476a0edb4dc796955cf171e25072ca5f1",
       "638704969245616c0a1a0e76eef32ae468c498f8cb927a0bf3d76825f5a34f58",
@@ -1097,7 +1103,8 @@
       "8e15e80dfc51c71c9254bc9bccc3c25a7ebb957c18460bd50fb344beade51ae7",
       "dc73a6f04f4dcdb9c40f062ce784e0e326a106f271a8133432a731b0558a9f23",
       "558d2264407d4494435622fdbb7f0ffcaae5cf4e07f6bbc6df5168f2f9b0fcd9",
-      "13a167b015ab9565c62ffcb14367b376b494c5a52820c5b305f615e89e694aa1"
+      "13a167b015ab9565c62ffcb14367b376b494c5a52820c5b305f615e89e694aa1",
+      "ecd44475792b1b4b52eb78f46719822e98526aa0a6e881259c0bb02d2b1eda60"
     ]
   },
   "wwwroot/looper.js": {
@@ -1118,7 +1125,7 @@
   },
   "wwwroot/guess-chord.html": {
     "before": null,
-    "after": "4989c7b27005205a22838871eaafbbc5eefdb5fb7a7766528a9e1a764989e752",
+    "after": "87bf4534064759336930fa3cd35823f4717edd0c88da8f88013a299581344a42",
     "compatible": [
       "6e7e694861c65f8a0426e5e17c162b172e573d2ee8145f6322dad5529709ef81",
       "94547b6a8b1a176ad345486cdb0e5de3f049e810c258eabd961ead563871ec7e",
@@ -1142,7 +1149,8 @@
       "df131142fff0bd4b60d805f6fce4868c228c0ad8c5b64ff4c990f4aaf4687786",
       "bf0ed9098a483b249b900bc3acd298667f1a64fe35ac9d3c893652fe553c67b2",
       "340b3bfd3e017d6239d102d388b2ceed1e95e260462dfae1957bf06a65611b40",
-      "6b403fb9f01f1bdfa59fda7d3fc1505d1571d3a6566b3716b21fbff6601d88e4"
+      "6b403fb9f01f1bdfa59fda7d3fc1505d1571d3a6566b3716b21fbff6601d88e4",
+      "4989c7b27005205a22838871eaafbbc5eefdb5fb7a7766528a9e1a764989e752"
     ]
   },
   "wwwroot/guess-chord.js": {
@@ -1216,7 +1224,7 @@
   },
   "wwwroot/bar-changes.html": {
     "before": null,
-    "after": "62034cdd4bf2b1ed26d4f57aea0e76fc2b0b69f47f80971289867d4686790fa7",
+    "after": "9f2da81342b69890e032a2244c5a3b95f643e34f92decf3d62c039341b9d25ec",
     "compatible": [
       "3e8e1e99da23e1389724cab6b4e61663fcb2282d9a08ce980327d7a4ee4afc49",
       "52a56224671636048131fb4262be3487533dc8ac8e14c39f7f6741af4a643e98",
@@ -1256,7 +1264,8 @@
       "47269032489475ce4a04fba2e7a6d3efa404e149b513f0ce7bf0cc7a9ee7feee",
       "8cb14cb2dcfb4ea6335d1554be51af6599e9b525926e486aa1c51b00ed19e226",
       "a4797d9e9fa1bf8a57b3390beabe36426df6ea30d70fb877307201bdf564d9bd",
-      "88bcdb5e5682ba0585db87e1e36cbd4b84d77b88733b4b5212694a9e02f10ca7"
+      "88bcdb5e5682ba0585db87e1e36cbd4b84d77b88733b4b5212694a9e02f10ca7",
+      "62034cdd4bf2b1ed26d4f57aea0e76fc2b0b69f47f80971289867d4686790fa7"
     ]
   },
   "wwwroot/bar-changes.css": {
@@ -1431,7 +1440,7 @@
   },
   "wwwroot/audio-settings.html": {
     "before": null,
-    "after": "f0445248797239d80a15371ab85451f90d21ae12187a9a4538df080ef14013f4",
+    "after": "dece633eb22bd6a8882ded7c452fa435d576e0cc0611b90c3f565ac72d9b1f3c",
     "compatible": [
       "3ceb107a24f6fb7b53f8714cd26fe24cb36e477ee0e74d1fcff6d9c964ee5f24",
       "ab2857983b0f7f1731f658f4d1914893110af61a1a5c7b51b742df2432a3d5b9",
@@ -1443,7 +1452,8 @@
       "698ac880466911989aae91844a5473ef49cee189f68d4096164c02323fdcc969",
       "27dd23af76040cc45d163f9eca8d5e48b6f8773b267cd64037b3626e0a92b69a",
       "5e77233f65a0b0de116a1ce43e58a56b7f86a3d283d778c529d08260787b6562",
-      "a68ad03e2b5a1a3f6e7e4598d3036086f8abf15c8e8f0156554e7189f3d1be1c"
+      "a68ad03e2b5a1a3f6e7e4598d3036086f8abf15c8e8f0156554e7189f3d1be1c",
+      "f0445248797239d80a15371ab85451f90d21ae12187a9a4538df080ef14013f4"
     ]
   },
   "SongImages.cs": {
@@ -1638,7 +1648,7 @@
   },
   "wwwroot/warmup-fitness.html": {
     "before": null,
-    "after": "8290b2f364237aacf0025a7e2173c2b684ae93c66a4262f6fea7feb9249d2371",
+    "after": "1cdada021524c89b433ba472ed5820fd2357915eb88b857e68cf097c80b07f38",
     "compatible": [
       "902a57ddf5a0fd0532be9382060f0c0fe37b328f290e00cff5703fafb6d7fc87",
       "7af613322d3a107d07a48f208acc740aa554526069e623f539c8ca7be7f32ba8",
@@ -1656,7 +1666,8 @@
       "0061d8bb7864e09927619582d2400d8fbf8eebe6853f86443066e5f74422f790",
       "6196d0bf8c942d6f0c6d7c83105eae21613ef4a334e2878fdef58dcc7b92f1e0",
       "cdfdbe997fb65c42905b5b9aed53bf8a79cd5393dad75fae9fe074bc83c50fe9",
-      "e3399d468e7f6eb05689bf9eb2f37feb1bf6f6c0cbd3721e16833081565a89f0"
+      "e3399d468e7f6eb05689bf9eb2f37feb1bf6f6c0cbd3721e16833081565a89f0",
+      "8290b2f364237aacf0025a7e2173c2b684ae93c66a4262f6fea7feb9249d2371"
     ]
   },
   "wwwroot/warmup-fitness.css": {
@@ -1684,7 +1695,7 @@
   },
   "wwwroot/routines.html": {
     "before": null,
-    "after": "243f900609d473fd8c653a48d6916d0013ebe9da880a7ecde4c37664e65611aa",
+    "after": "e1afe69b64ce3619cded1e1be511867e8bce748525d412f1fdf37080e06d4f88",
     "compatible": [
       "d96ee038ca3ee945e62ee285889fdc8a90e27efa98ba2f34ded362d979e27d79",
       "2c2ac5eb80c9fc40b40fe1d11ad13b73f4d10daece5f771a6dc299434d7f7495",
@@ -1698,7 +1709,8 @@
       "6cfb95959cf154449f411691456d1fde05f9a045eea5d7ff6e6566fdb0ff578f",
       "4cb3bc2be798e1598288d89b533295830ad0d63ed4f606153dbf2b0af191fac1",
       "5dd40feadd1d2c0c04559c21166ac5f6a23e07ef3fae3f440e638d5ebe7f771c",
-      "050c4451b55fd51f15dc3263b173fbab239e06cad29e0e3e922b8d5f32f2a2ce"
+      "050c4451b55fd51f15dc3263b173fbab239e06cad29e0e3e922b8d5f32f2a2ce",
+      "243f900609d473fd8c653a48d6916d0013ebe9da880a7ecde4c37664e65611aa"
     ]
   },
   "wwwroot/routines.css": {
@@ -2045,15 +2057,18 @@
   },
   "UpsMonitor.cs": {
     "before": null,
-    "after": "5d55fb8dffcd53ebeb2cb87914091f14287e44cadc102ebfbd2180061b07c1af",
-    "compatible": []
+    "after": "be7d8de8834adcc53a29ab552e6d98dc966b2d4bc66704344b244f6ac8b7277b",
+    "compatible": [
+      "5d55fb8dffcd53ebeb2cb87914091f14287e44cadc102ebfbd2180061b07c1af"
+    ]
   },
   "wwwroot/ups-monitor.js": {
     "before": null,
-    "after": "002069fe12db730ffd9b9c304362060221aa6c2813f91e31178720c879f0922a",
+    "after": "d3874f270456075d549186cea629ab205151a654aaa66181eeb893cfe8d8e88c",
     "compatible": [
       "1127f1ae2781f5c3d4dcc966e0523902e0ad705d529ef8ce5815cc31fd16b2f4",
-      "d5837bf029ed35518e13ab4608fa84906e849f1d3caca636c57eae85c2a872dc"
+      "d5837bf029ed35518e13ab4608fa84906e849f1d3caca636c57eae85c2a872dc",
+      "002069fe12db730ffd9b9c304362060221aa6c2813f91e31178720c879f0922a"
     ]
   },
   "wwwroot/ups-monitor.css": {
@@ -2116,5 +2131,10 @@
   "SongLibraryPreferences.cs": {
     "before": null,
     "after": "277712697fed1d5888dcb773676d84c3d693767219bf7705430ce4d0f2786dea"
+  },
+  "UpsChargeDisplay.cs": {
+    "before": null,
+    "after": "15c07100c47a80d5a4b7d3e9810bf489699dc2f81c2a1ff34652fe9bbb1bab66",
+    "compatible": []
   }
 }

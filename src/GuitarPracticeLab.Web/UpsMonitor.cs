@@ -3,10 +3,13 @@ using System.Text.Json;
 
 public static class UpsMonitor
 {
-    public sealed record Status(bool Available,double? Voltage=null,double? Current=null,double? Power=null,int? EstimatedPercent=null,string State="unavailable",DateTimeOffset? SampledAt=null,string? Message=null);
+    public sealed record Status(bool Available,double? Voltage=null,double? Current=null,double? Power=null,int? EstimatedPercent=null,string State="unavailable",DateTimeOffset? SampledAt=null,string? Message=null,int? DisplayPercent=null,bool LoadCompensated=false);
     static readonly SemaphoreSlim Gate=new(1,1);
     static Status cached=new(false,Message:"UPS monitor not detected.");
     static DateTimeOffset checkedAt=DateTimeOffset.MinValue;
+    static readonly UpsChargeDisplay Display = new(Environment.GetEnvironmentVariable("GUITAR_UPS_CALIBRATION") ??
+        Path.Combine(Environment.GetEnvironmentVariable("GUITAR_LESSON_BROWSER") ??
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "GuitarPracticeLab", "lesson-browser"), "ups-calibration.json"));
     // Read the Waveshare 3S INA219 at 0x41 without changing its configuration.
     // The 10 mΩ shunt and 10 µV register units match the vendor's 16V/5A demo.
     const string Reader="""
@@ -51,7 +54,10 @@ except (OSError,ImportError):
             if(process.ExitCode!=0)return new(false,Message:"UPS monitor unavailable. Check I²C and its wiring.");
             using var document=JsonDocument.Parse(text);var value=document.RootElement;
             if(value.TryGetProperty("unavailable",out _))return new(false,Message:"UPS monitor not detected. Check I²C and its wiring.");
-            return Interpret(value.GetProperty("voltage").GetDouble(),value.GetProperty("current").GetDouble(),DateTimeOffset.UtcNow);
+            var reading=Interpret(value.GetProperty("voltage").GetDouble(),value.GetProperty("current").GetDouble(),DateTimeOffset.UtcNow);
+            if(!reading.Available)return reading;
+            var display=Display.Update(reading.Voltage!.Value,reading.Current!.Value,reading.EstimatedPercent!.Value,reading.SampledAt!.Value);
+            return reading with { DisplayPercent=display.Percent, LoadCompensated=display.LoadCompensated };
         }catch(Exception e) when(e is IOException or System.ComponentModel.Win32Exception or OperationCanceledException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException){return new(false,Message:"UPS monitor unavailable. Check I²C and its wiring.");}
     }
     public static async Task<Status> Read(CancellationToken cancellation=default)
