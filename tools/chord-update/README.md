@@ -298,3 +298,8 @@ Library row spacing: favourite stars retain a 36 px touch target, with a
 clear gap before the song title. Compact rows fit five complete songs at
 800 × 480, including two-line titles; search, sort, Open and full-page
 navigation remain available without scrolling the dialog frame.
+
+Battery status dialog: use its own compact content layout on the song
+screen, preventing the reader’s general dialog grid from stretching and
+overlapping voltage, current, power and explanatory text. Other app views
+keep the same status layout and direct Power settings button.

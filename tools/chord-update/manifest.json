@@ -45,7 +45,7 @@
   },
   "wwwroot/song-library.html": {
     "before": "22727d4dd74be112f32fbc8a4e59cfe268d05a8b8eaab13d04023ac8cf9bf4a6",
-    "after": "53e440e1cc53d110cc18fd1503e3681651dd6c4da9b76e673fe050f5c0124d5c",
+    "after": "924d17e5e8e0e93eb9bf372a4becd00f100bc3323d41747b08b3d303e29f969c",
     "compatible": [
       "7b16ac004ae15c4915c43575be8c2b62438fe48be2540cdbbc5ceceb0af2581f",
       "47fae930f6fbae05230bc8b26035d515e45d8479de20339dab9a764f5fd0622f",
@@ -243,7 +243,8 @@
       "d27bd29d2d7b433b835d7db7d80603c5f055e8e5426fe6f48c0cbe8faeba4c32",
       "140b6e5b5669c6aefcc58eac8ce4b3cd27d4a1eed2a883a34b5b2a29b719c3d1",
       "7e266e8c34dcd43944d560b11b5414f74ef2b9701317e6c92ec197881b67639b",
-      "f93078067ecf12c105193252ba2a828435f78dba720147f1b3ad2b9c894995d6"
+      "f93078067ecf12c105193252ba2a828435f78dba720147f1b3ad2b9c894995d6",
+      "53e440e1cc53d110cc18fd1503e3681651dd6c4da9b76e673fe050f5c0124d5c"
     ]
   },
   "wwwroot/song-library.css": {
@@ -2057,11 +2058,12 @@
   },
   "wwwroot/ups-monitor.css": {
     "before": null,
-    "after": "eec02e6e4dd9dd2d4eceae99279974e53255a5ff8cbd875f7cf6727c0fd86599",
+    "after": "e9c7e66c977818a4c775c9845f096f4bf2d3bbfa70a387c8d9a97c99fdebce88",
     "compatible": [
       "a833da217037ce72a96ddc1aaccca7ef9a54286ba2901e9eb9fc08987e538940",
       "7370e501671f7bb84ddbdc86ad77de60d87a64e2f521738d15890e90a2909703",
-      "d1069fc6cc5ae7748bc3effc4316fc5e18cb24de311b89cd4c69e0c715a7d6a3"
+      "d1069fc6cc5ae7748bc3effc4316fc5e18cb24de311b89cd4c69e0c715a7d6a3",
+      "eec02e6e4dd9dd2d4eceae99279974e53255a5ff8cbd875f7cf6727c0fd86599"
     ]
   },
   "BatteryProtection.cs": {
