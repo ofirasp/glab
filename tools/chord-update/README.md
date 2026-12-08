@@ -322,3 +322,14 @@ immediately. This prevents flicker around the original 30 mA boundary.
 The raw state and battery-protection decisions remain unchanged. The bolt
 shows charging current; it does not assert physical adapter presence or
 full charge. Monitoring loss still removes the bolt immediately.
+
+Optional full-charge reference: `fullVoltage` (12.0–12.8 V) and ISO
+`fullMeasuredAt` establish the device's measured charge-complete endpoint.
+Values without a valid measurement time fall back to 12.6 V. Record the
+reference from a verified charge-complete setup, not from the latest
+maximum percentage. It maps the corrected voltage from 9 V to the saved
+endpoint; intermediate values remain voltage estimates, not capacity tests.
+The BAT connector is switched: remove the Pi/display load with the UPS
+output still ON for a no-load check. Switching OFF makes BAT fall to zero
+and cannot reveal cell voltage. The device calibration remains separate
+from updates; raw low-battery protection and dimming are unchanged.

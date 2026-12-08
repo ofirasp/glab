@@ -52,6 +52,23 @@ try
     Check(step.Update(12.24, -.5, 90, now.AddSeconds(600)).Percent == 90, "A long sampling gap starts a fresh estimate");
     Calibration(.5);
     Check(new UpsChargeDisplay(path).Update(12.425, .05, 95, now).Percent == plugged.Percent, "Calibration survives a new monitor instance");
+    File.WriteAllText(path,JsonSerializer.Serialize(new {resistanceOhms=.237091,measuredAt=now,fullVoltage=12.40,fullMeasuredAt=now}));
+    var endpoint = new UpsChargeDisplay(path);
+    var knownFull = endpoint.Update(12.40+.05*.237091,.05,94,now);
+    Check(knownFull.Percent==100 && knownFull.FullChargeCalibrated,"A measured charge-complete reference establishes the display's 100% point");
+    var fullOnBattery=endpoint.Update(12.40-.5*.237091,-.5,91,now.AddSeconds(5));
+    Check(fullOnBattery.Percent==100,"Unplugging does not erase the calibrated full reference");
+    var partial=new UpsChargeDisplay(path).Update(11.38,0,66,now);
+    Check(partial.Percent==70,"A lower voltage must still produce a partial estimate, rather than forcing 100%");
+    Check(endpoint.Update(9.54,-.5,15,now.AddSeconds(10)).Percent==15,"Full-point calibration cannot hide a raw low-battery reading");
+    foreach(var invalid in new[] {11.5,13.0})
+    {
+        File.WriteAllText(path,JsonSerializer.Serialize(new {resistanceOhms=.237091,measuredAt=now,fullVoltage=invalid,fullMeasuredAt=now}));
+        Check(!new UpsChargeDisplay(path).Update(12.4,0,94,now).FullChargeCalibrated,"Reject an invalid full reference independently of the valid load correction");
+    }
+    File.WriteAllText(path,JsonSerializer.Serialize(new {resistanceOhms=.237091,measuredAt=now,fullVoltage=12.4}));
+    Check(!new UpsChargeDisplay(path).Update(12.4,0,94,now).FullChargeCalibrated,"An unverified endpoint without a measurement time cannot claim full calibration");
+    Calibration(.5);
     var indication = new UpsChargeDisplay(path);
     Check(indication.Update(12.4,.008,94,now).State=="idle", "Near-zero current does not assert charging or adapter presence");
     for(int i=1;i<=20;i++)
@@ -68,6 +85,6 @@ try
     Check(indication.Update(12.4,.05,94,now.AddSeconds(230)).State=="charging", "Three distinct small charging readings enable the bolt");
     Check(indication.Update(12.3,-.4,91,now.AddSeconds(235)).State=="discharging", "Unplugging clears the bolt immediately");
     Check(indication.Update(12.4,.005,94,now.AddSeconds(500)).State=="idle", "A long sampling gap cannot preserve a stale charging bolt");
-    Console.WriteLine("PASS calibrated plug/unplug continuity, repeated transitions, boundary jitter, gradual settling, immediate low readings, duplicate/stale samples, invalid calibration fallback restart persistence and stable charging indication with immediate strong transitions");
+    Console.WriteLine("PASS calibrated plug/unplug continuity, repeated transitions, boundary jitter, gradual settling, immediate low readings, duplicate/stale samples, invalid calibration fallback restart persistence and stable charging indication with immediate strong transitions and measured full-charge endpoint");
 }
 finally { Directory.Delete(root, true); }

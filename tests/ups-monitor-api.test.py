@@ -5,7 +5,7 @@ repo=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='glab-ups-api-') as tmp:
  root=Path(tmp);fixture=root/'sample.json';counter=root/'reads.txt'
  fixture.write_text(json.dumps(dict(voltage=10.448,current=-.594)))
- calibration=root/'calibration.json';calibration.write_text(json.dumps(dict(resistanceOhms=.3,measuredAt='2026-01-01T00:00:00Z')))
+ calibration=root/'calibration.json';calibration.write_text(json.dumps(dict(resistanceOhms=.3,measuredAt='2026-01-01T00:00:00Z',fullVoltage=12.4,fullMeasuredAt='2026-01-01T00:00:00Z')))
  (root/'smbus.py').write_text('''import os,json,time
 from pathlib import Path
 class SMBus:
@@ -33,7 +33,7 @@ class SMBus:
     try:first=read();break
     except urllib.error.URLError:time.sleep(.1)
    assert first['available'] and first['state']=='discharging' and first['voltage']==10.448 and first['current']==-.594 and first['estimatedPercent']==40 and first['power']==6.21
-   assert first['displayPercent']==45 and first['loadCompensated'] and first['displayState']=='discharging','Presentation uses current-compensated voltage while raw percent stays 40'
+   assert first['displayPercent']==48 and first['fullChargeCalibrated'] and first['loadCompensated'] and first['displayState']=='discharging','Presentation uses load-corrected full-charge reference while raw percent stays 40'
    count=counter.read_text();assert read()==first and counter.read_text()==count,'Cached requests must not poll hardware again'
    for value,expected in [(dict(voltage=10.868,current=1.33),'charging'),(dict(voltage=12.5,current=0.001),'idle'),(dict(missing=True),'unavailable'),(dict(voltage=0,current=0),'unavailable')]:
     fixture.write_text(json.dumps(value));time.sleep(5.1);state=read();assert state['state']==expected,(value,state)

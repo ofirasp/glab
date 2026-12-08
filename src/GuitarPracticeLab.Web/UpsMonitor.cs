@@ -3,7 +3,7 @@ using System.Text.Json;
 
 public static class UpsMonitor
 {
-    public sealed record Status(bool Available,double? Voltage=null,double? Current=null,double? Power=null,int? EstimatedPercent=null,string State="unavailable",DateTimeOffset? SampledAt=null,string? Message=null,int? DisplayPercent=null,bool LoadCompensated=false,string? DisplayState=null);
+    public sealed record Status(bool Available,double? Voltage=null,double? Current=null,double? Power=null,int? EstimatedPercent=null,string State="unavailable",DateTimeOffset? SampledAt=null,string? Message=null,int? DisplayPercent=null,bool LoadCompensated=false,string? DisplayState=null,bool FullChargeCalibrated=false);
     static readonly SemaphoreSlim Gate=new(1,1);
     static Status cached=new(false,Message:"UPS monitor not detected.");
     static DateTimeOffset checkedAt=DateTimeOffset.MinValue;
@@ -57,7 +57,7 @@ except (OSError,ImportError):
             var reading=Interpret(value.GetProperty("voltage").GetDouble(),value.GetProperty("current").GetDouble(),DateTimeOffset.UtcNow);
             if(!reading.Available)return reading;
             var display=Display.Update(reading.Voltage!.Value,reading.Current!.Value,reading.EstimatedPercent!.Value,reading.SampledAt!.Value);
-            return reading with { DisplayPercent=display.Percent, LoadCompensated=display.LoadCompensated, DisplayState=display.State };
+            return reading with { DisplayPercent=display.Percent, LoadCompensated=display.LoadCompensated, DisplayState=display.State, FullChargeCalibrated=display.FullChargeCalibrated };
         }catch(Exception e) when(e is IOException or System.ComponentModel.Win32Exception or OperationCanceledException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException){return new(false,Message:"UPS monitor unavailable. Check I²C and its wiring.");}
     }
     public static async Task<Status> Read(CancellationToken cancellation=default)

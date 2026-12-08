@@ -3,9 +3,11 @@ using System.Text.Json;
 // Presentation estimate only. Shutdown/dimming continue to use the original UPS reading.
 public sealed class UpsChargeDisplay
 {
-    public sealed record Calibration(double ResistanceOhms, DateTimeOffset MeasuredAt);
-    public sealed record Estimate(int Percent, bool LoadCompensated, string State);
+    public sealed record Calibration(double ResistanceOhms, DateTimeOffset MeasuredAt, double? FullVoltage = null, DateTimeOffset? FullMeasuredAt = null);
+    public sealed record Estimate(int Percent, bool LoadCompensated, string State, bool FullChargeCalibrated);
     readonly double resistance;
+    readonly double fullVoltage = 12.6;
+    readonly bool fullChargeCalibrated;
     DateTimeOffset? previous;
     double filtered;
     int displayed;
@@ -19,7 +21,15 @@ public sealed class UpsChargeDisplay
             var value = JsonSerializer.Deserialize<Calibration>(File.ReadAllText(path), new JsonSerializerOptions(JsonSerializerDefaults.Web));
             if (value is not null && double.IsFinite(value.ResistanceOhms) && value.ResistanceOhms is >= 0 and <= 1.5
                 && value.MeasuredAt > DateTimeOffset.UnixEpoch && value.MeasuredAt <= DateTimeOffset.UtcNow.AddMinutes(5))
+            {
                 resistance = value.ResistanceOhms;
+                if (value.FullVoltage is >= 12 and <= 12.8 && value.FullMeasuredAt > DateTimeOffset.UnixEpoch
+                    && value.FullMeasuredAt <= DateTimeOffset.UtcNow.AddMinutes(5))
+                {
+                    fullVoltage = value.FullVoltage.Value;
+                    fullChargeCalibrated = true;
+                }
+            }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
     }
@@ -27,9 +37,9 @@ public sealed class UpsChargeDisplay
     public Estimate Update(double voltage, double current, int rawPercent, DateTimeOffset sampledAt)
     {
         // Positive current enters the pack; subtract its voltage rise. Add back load sag.
-        double target = Math.Clamp((voltage - current * resistance - 9) / 3.6 * 100, 0, 100);
+        double target = Math.Clamp((voltage - current * resistance - 9) / (fullVoltage - 9) * 100, 0, 100);
         double elapsed = previous is null ? double.PositiveInfinity : (sampledAt - previous.Value).TotalSeconds;
-        if (elapsed == 0) return new(displayed, resistance > 0, state);
+        if (elapsed == 0) return new(displayed, resistance > 0, state, fullChargeCalibrated);
         if (elapsed < 0 || elapsed > 120)
         {
             filtered = target;
@@ -52,7 +62,7 @@ public sealed class UpsChargeDisplay
             filtered = Math.Min(filtered, rawPercent);
         }
         previous = sampledAt;
-        return new(Math.Clamp(displayed, 0, 100), resistance > 0, state);
+        return new(Math.Clamp(displayed, 0, 100), resistance > 0, state, fullChargeCalibrated);
     }
 
     void UpdateState(double current)
