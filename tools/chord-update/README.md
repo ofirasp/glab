@@ -333,3 +333,9 @@ The BAT connector is switched: remove the Pi/display load with the UPS
 output still ON for a no-load check. Switching OFF makes BAT fall to zero
 and cannot reveal cell voltage. The device calibration remains separate
 from updates; raw low-battery protection and dimming are unchanged.
+
+Chord Focus: the numbers inside fretted dots now use the chord diagram's
+finger assignments (1–4), rather than the fret positions. Neck positions,
+fret headings, barre and muted-string markings are preserved. Fingering
+changes also refresh a cached drawing when the fret positions are identical.
+Playback timing and saved chord analyses are unchanged.

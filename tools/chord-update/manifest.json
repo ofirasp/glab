@@ -45,7 +45,7 @@
   },
   "wwwroot/song-library.html": {
     "before": "22727d4dd74be112f32fbc8a4e59cfe268d05a8b8eaab13d04023ac8cf9bf4a6",
-    "after": "6ff0a6b2aa100ceec87b714df299c67b0cf18ac4dabd83b77e125b8ffb39f1e5",
+    "after": "9cc255d18525a7e6e287a268beed7caf40906318593ebbc90ebd47701727de14",
     "compatible": [
       "7b16ac004ae15c4915c43575be8c2b62438fe48be2540cdbbc5ceceb0af2581f",
       "47fae930f6fbae05230bc8b26035d515e45d8479de20339dab9a764f5fd0622f",
@@ -247,7 +247,8 @@
       "53e440e1cc53d110cc18fd1503e3681651dd6c4da9b76e673fe050f5c0124d5c",
       "924d17e5e8e0e93eb9bf372a4becd00f100bc3323d41747b08b3d303e29f969c",
       "adf39c5cdf9432a09d983827707f91565549ddadf7ba7533a351d6b86727d126",
-      "71ac2dc998cf042b29bac3ad353884607b5a9a655f411bc9985072f0e8909bbc"
+      "71ac2dc998cf042b29bac3ad353884607b5a9a655f411bc9985072f0e8909bbc",
+      "6ff0a6b2aa100ceec87b714df299c67b0cf18ac4dabd83b77e125b8ffb39f1e5"
     ]
   },
   "wwwroot/song-library.css": {
@@ -1631,14 +1632,15 @@
   },
   "wwwroot/chord-focus-neck.js": {
     "before": null,
-    "after": "f1c2c3ed8a6246915e6ea1f777e524d2cd71520418ad6002a86e1278ac6d9c5f",
+    "after": "9c8e8605e0a2a6c281e4d1eafe2ec1a93f884a70aadcffc114f52b191bc7ba1f",
     "compatible": [
       "d129df09edf6eecffbd2d63e580d009b13df306f6eed399c1c8adc67771a36c5",
       "e730be3fbe694157689940f0bb7c0f401a4bc67850397235337fe80f8b368e19",
       "bb77f349a360a2ef2570eca98e15139c44e45751fd54e1fca7d604bc8b6872de",
       "549f070ec9d960a84ee6e2ca2b4bf65f00b9fbca3a38fa4694d0cfc75dc0d2ea",
       "0520e4d5fbdcbee1c430f9ef2e1f4799a489af7e0625a13709799db089783886",
-      "0391f2a6c272aada8a38dcfd9d7adb8fe5c0da96f73f6c9499cad1f7bb2e4078"
+      "0391f2a6c272aada8a38dcfd9d7adb8fe5c0da96f73f6c9499cad1f7bb2e4078",
+      "f1c2c3ed8a6246915e6ea1f777e524d2cd71520418ad6002a86e1278ac6d9c5f"
     ]
   },
   "wwwroot/chord-focus-neck.css": {
