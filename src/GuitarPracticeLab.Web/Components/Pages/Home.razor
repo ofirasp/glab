@@ -1,10 +1,7 @@
 @page "/"
-@rendermode InteractiveServer
 @inject NavigationManager Navigation
 
 <PageTitle>Guitar Practice Lab</PageTitle>
-
-<button id="desktopAction" @onclick="ReturnToDesktop" hidden>Exit to Desktop</button>
 
 <iframe id="practiceFrame" class="@CursorClass" src="/practice.html" title="Guitar Practice Lab"
         style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000"></iframe>
@@ -21,16 +18,6 @@
 
 @code {
     private string CursorClass => new Uri(Navigation.Uri).IsLoopback ? "touch-kiosk" : "";
-
-
-    private void ReturnToDesktop()
-    {
-        var command = new System.Diagnostics.ProcessStartInfo("pkill");
-        command.ArgumentList.Add("-f");
-        command.ArgumentList.Add("[g]uitar-lab-browser");
-        command.UseShellExecute = false;
-        using var process = System.Diagnostics.Process.Start(command);
-    }
 }
 
 <style id="outer-screen-fit">

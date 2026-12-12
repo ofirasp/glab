@@ -148,8 +148,8 @@ public static class Lessons
     static async Task<IResult> RequestDesktopAction(HttpContext context, string action)
     {
         if (!KioskRequest(context) || context.Request.Headers.Origin != context.Request.Scheme + "://" + context.Request.Host)
-            return Results.StatusCode(403);
-        if (action is not ("poweroff" or "screen-sleep" or "screen-wake")) return Results.NotFound();
+            return Results.Json(new { message = "Use the Pi app to request desktop actions." }, statusCode: 403);
+        if (action is not ("poweroff" or "screen-sleep" or "screen-wake" or "exit-desktop")) return Results.Json(new { message = "Unknown desktop action." }, statusCode: 404);
         var desktop = DesktopStatus();
         if (desktop.ValueKind != JsonValueKind.Object ||
             !desktop.TryGetProperty("desktopSessionId", out var sessionId) ||

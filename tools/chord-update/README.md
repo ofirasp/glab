@@ -339,3 +339,12 @@ finger assignments (1–4), rather than the fret positions. Neck positions,
 fret headings, barre and muted-string markings are preserved. Fingering
 changes also refresh a cached drawing when the fret positions are identical.
 Playback timing and saved chord analyses are unchanged.
+
+Exit to Desktop now uses the session-bound desktop HTTP action, matching
+Sleep and Shut down. The helper terminates only Chromium using the kiosk
+profile, preserving lesson and normal browser windows. The kiosk wrapper
+no longer opens an interactive server circuit just for its desktop button;
+its controls therefore survive a web-service restart. The template Reload
+bar stays hidden even while styles are unavailable. Request failures remain
+inline and retryable. Restart the desktop helper after installing this update
+(or restart the Pi once) to activate the new exit action.

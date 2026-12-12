@@ -477,19 +477,14 @@ $('toolsTab').onclick=()=>showPage('toolsMenu');
 $('tunerTab').onclick=()=>showPage('tuner');
 $('metroTab').onclick=()=>showPage('metro');
 $('menuBack').onclick=()=>showPage(currentPage==='tuner'||currentPage==='metro'?'toolsMenu':'homeMenu');
-if(window.parent!==window){
-  const exit=window.parent.document.getElementById('desktopAction');
-  if(exit){
-    $('homeActions').hidden=false;
-    $('exitDesktop').onclick=()=>exit.click();
-    const local=['127.0.0.1','localhost','[::1]'].includes(location.hostname);
-    $('shutdownButton').hidden=$('sleepScreen').hidden=!local;
-    $('saverSettingsButton').hidden=!local;
-    const confirm=$('shutdownConfirm');
-    $('shutdownButton').onclick=()=>{confirm.returnValue='';confirm.showModal();};
-    confirm.onclose=()=>{if(confirm.returnValue==='poweroff')requestDesktopAction('poweroff');};
-    $('sleepScreen').onclick=()=>requestDesktopAction('screen-sleep');
-  }
+if(window.parent!==window&&['127.0.0.1','localhost','[::1]'].includes(location.hostname)){
+  $('homeActions').hidden=false;
+  $('saverSettingsButton').hidden=false;
+  $('exitDesktop').onclick=()=>requestDesktopAction('exit-desktop');
+  const confirm=$('shutdownConfirm');
+  $('shutdownButton').onclick=()=>{confirm.returnValue='';confirm.showModal();};
+  confirm.onclose=()=>{if(confirm.returnValue==='poweroff')requestDesktopAction('poweroff');};
+  $('sleepScreen').onclick=()=>requestDesktopAction('screen-sleep');
 }
 const settingsDialog=$('settingsDialog');
 $('audioSettings').onclick=()=>settingsDialog.showModal();
@@ -539,9 +534,9 @@ $('saverSave').onclick = async () => {
   }
 };
 async function requestDesktopAction(action){
-  const status=$('homeActionStatus'), buttons=[$('shutdownButton'),$('sleepScreen')];
+  const status=$('homeActionStatus'), buttons=[$('shutdownButton'),$('sleepScreen'),$('exitDesktop')];
   for(const button of buttons)button.disabled=true;
-  status.textContent=action==='poweroff'?'Shutting down…':'Preparing screen sleep…';
+  status.textContent=action==='poweroff'?'Shutting down…':action==='exit-desktop'?'Returning to Desktop…':'Preparing screen sleep…';
   try{
     const response=await fetch('/api/desktop/'+action,{method:'POST',signal:AbortSignal.timeout(10000)});
     if(!response.ok){

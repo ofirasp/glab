@@ -544,7 +544,7 @@
   },
   "wwwroot/practice.html": {
     "before": "febcbe0d51f4e4a4f6730f776e9b67472e92d540309d9ac1723bd923af71d54d",
-    "after": "799ca1f43fc33b1309266292d06dfbad5005a0c75596182423595ecc5e3d31c3",
+    "after": "b81c54fb5cd79028fc72cc44c7d5680b36ec3c8eea486556895b48ee309f8b3b",
     "compatible": [
       "db76e82ed97d42ca8b82f34e8447bad4d6c3206bdd2d88f3c2068b5588ded804",
       "ea1d2809abc819e6c4bbae4b83b126756a0da97f9a436e397849ae7643277fe9",
@@ -620,7 +620,8 @@
       "ba077985209923356d3b4e059545e9d46ebd682a08786d826c66e15224bd2b93",
       "a0e6e460fba075dd2b53a2dfc7e21a20a6818dbf93c1fd9f7dc223b91edd1d66",
       "bf0da2b7c5206691459560928d2be6cc8e1774cc88d1fd245dc7af2d1fb12e3b",
-      "7d8bdbffb67bfc1f712fc83a1f2fcd9c0cf4a0d90b0ab56e083da30a298e2ae3"
+      "7d8bdbffb67bfc1f712fc83a1f2fcd9c0cf4a0d90b0ab56e083da30a298e2ae3",
+      "799ca1f43fc33b1309266292d06dfbad5005a0c75596182423595ecc5e3d31c3"
     ]
   },
   "wwwroot/chord-diagram.js": {
@@ -671,7 +672,7 @@
   },
   "Lessons.cs": {
     "before": null,
-    "after": "7539df8ab20369397237014ccc3fb6900a4c0b9b54bc979969bf9a5329c3f9c5",
+    "after": "d8a8d4af962984db014c6b61e405b7bae6afc3ec06ecf369843ed773e5deef82",
     "compatible": [
       "9297cf00837d3f66de603c50c3bc7073e1ef71db8b88bb5a0720c6a7c8c61568",
       "a7775b824a03d04907f8aaf27ee47cae83ceb6b1c8dfad40be3a48ddc3a61b52",
@@ -683,7 +684,8 @@
       "6cc30fed321affda9134b98e5f571caf829fd6e2d51ae9a9f5c1ec7f52d18674",
       "da79a1763e91fed71439da5ac59fcfe8bf80430a85754f6c296437ceacb3bb23",
       "5d192e1f12f0a48c89c5b694efc90672ce1ed1011072eed57478d00bd5e4a2e6",
-      "b90521fbec67cf163741e7d4b80ed0f86962650093dbff44d19536dfab966680"
+      "b90521fbec67cf163741e7d4b80ed0f86962650093dbff44d19536dfab966680",
+      "7539df8ab20369397237014ccc3fb6900a4c0b9b54bc979969bf9a5329c3f9c5"
     ]
   },
   "Desktop/lesson-browser.py": {
@@ -889,7 +891,7 @@
   },
   "Components/Pages/Home.razor": {
     "before": "3a4fcfebead67be403083c3ecd51ccfbd025b5ea2e1d9fbbeb3672b2ce0a668a",
-    "after": "421cfcbda746bf72766747d078f7cedb8247c97928b306b7fe614f53fe2a128c",
+    "after": "bd8eafbb18066fb25813cda64f0267d15356186baf9cde802d005ec34bb39cf2",
     "compatible": [
       "48a5a652840d4f1938209de67895a804654a9fd1dda87faa0b42c4adb5ba9d26",
       "e301dd842a8e88b4b999787e887c16bdcc27ce6862bcd1fe2cb8d3283d9341fb",
@@ -902,7 +904,8 @@
       "26ff38b6409db84d92d81bd478175a4a0c8912d8c87e020bd4131a78b5f80c19",
       "2651a07bc74587d72de9fbcf1773d0e421c984bbdbe3b79a00309b977b4f154e",
       "decd736305ec704d1c15f6182fa520fda4696b87d25e0f7ee25242e42d898701",
-      "59ef9c137f2472c0a5a56bc1475d94ea5e4067040b9292b7e827e311bd6cdf86"
+      "59ef9c137f2472c0a5a56bc1475d94ea5e4067040b9292b7e827e311bd6cdf86",
+      "421cfcbda746bf72766747d078f7cedb8247c97928b306b7fe614f53fe2a128c"
     ]
   },
   "wwwroot/guitar-home.jpg": {
@@ -911,7 +914,7 @@
   },
   "Desktop/desktop-session.py": {
     "before": null,
-    "after": "f4e57a36691240958821c742c8e548e1f42a00f3b8af206c57ddbbe1c7ecdda8",
+    "after": "c4049c19098ea6f1d53d0dfe6014275cde475f21fe406d7220ef9f97995a22a3",
     "compatible": [
       "7ceacc221921186999370970c1bca7d78ad84cc40dbaaf37268d62508cefa8df",
       "0eb7f06def5e60b8988dce2fef3756aa313b787cb6314f529ac02b87a137a507",
@@ -919,7 +922,8 @@
       "c401e6651b0f947617627ad4098985f151aafd02e8fbde9bdba36b920867faf9",
       "35d0f77bbcbbf1fb914ce0459f6352f1e576ec3549557f4e60461cc22103300a",
       "4afc837542f0347f71a34708e4f84e16e26ffa56f7e41eb933e3ee68791f2601",
-      "6b423c89ff6a733891e79af141ae675e1cfdde5449e1989c2eb6288f35d3eab2"
+      "6b423c89ff6a733891e79af141ae675e1cfdde5449e1989c2eb6288f35d3eab2",
+      "f4e57a36691240958821c742c8e548e1f42a00f3b8af206c57ddbbe1c7ecdda8"
     ]
   },
   "wwwroot/playback-wake-lock.js": {
@@ -2169,5 +2173,9 @@
       "15c07100c47a80d5a4b7d3e9810bf489699dc2f81c2a1ff34652fe9bbb1bab66",
       "4f5b1c88d11110392b6dbe4ed59f4c795f190066e95de6f0e3c1e3f3677441df"
     ]
+  },
+  "Components/Layout/MainLayout.razor": {
+    "before": "597fdacb97b08dfe422242a77546afe13fcbd07761008915d3d7a3e7d0a1532c",
+    "after": "218cc89973b270b8905d96e0bc0c7ff7d8a64a929413c812918d0d4dbb182cab"
   }
 }

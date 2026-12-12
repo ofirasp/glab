@@ -4,6 +4,7 @@ import importlib.util
 import json
 import logging
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -90,7 +91,7 @@ class DesktopSession(lesson_browser.Browser):
 
     def handle(self, command):
         action = command.get('action')
-        if action not in ('poweroff', 'screen-sleep', 'screen-wake'):
+        if action not in ('poweroff', 'screen-sleep', 'screen-wake', 'exit-desktop'):
             return super().handle(command)
         command_id = command.get('id')
         if command.get('desktopSessionId') != self.desktop_session_id:
@@ -107,6 +108,14 @@ class DesktopSession(lesson_browser.Browser):
                 )
                 if result.returncode:
                     raise RuntimeError(result.stderr.strip() or 'The desktop denied shutdown.')
+            elif action == 'exit-desktop':
+                # Close only the dedicated kiosk profile, preserving lesson/normal browsers.
+                profile = Path.home() / '.config' / 'guitar-lab-browser'
+                pattern = '[c]hromium.*--user-data-dir=' + re.escape(str(profile)) + '([[:space:]]|$)'
+                result = subprocess.run(['pkill', '-TERM', '-f', pattern],
+                                        capture_output=True, text=True, timeout=5)
+                if result.returncode not in (0, 1):
+                    raise RuntimeError(result.stderr.strip() or 'Could not close the Pi app.')
             elif action == 'screen-sleep':
                 self.manual_screen_sleep = True
             else:

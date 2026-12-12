@@ -37,6 +37,33 @@ print('PASS shutdown runs once in its original desktop session and cannot replay
 
 with tempfile.TemporaryDirectory() as directory:
     agent = module.DesktopSession(Path(directory))
+    lesson = Mock(poll=Mock(return_value=None))
+    agent.process = lesson
+    command = {'id':'exit-test', 'action':'exit-desktop', 'created':time.time(),
+               'desktopSessionId':agent.desktop_session_id}
+    with patch.object(module.subprocess, 'run', return_value=Mock(returncode=0)) as run:
+        agent.handle(command)
+        agent.handle(command)
+        run.assert_called_once()
+        assert run.call_args.args[0][:3] == ['pkill','-TERM','-f']
+        pattern = run.call_args.args[0][3]
+        assert module.re.escape(str(Path.home()/'.config/guitar-lab-browser')) in pattern
+        assert module.re.escape(str(Path.home()/'.config/guitar-lab-lessons')) not in pattern
+        assert agent.desktop_result == {'id':'exit-test','error':''}
+        lesson.terminate.assert_not_called()
+        agent.handle({**command,'id':'wrong-session','desktopSessionId':'old-desktop'})
+        agent.handle({**command,'id':'old-exit','created':time.time()-60})
+        run.assert_called_once()
+        run.return_value=Mock(returncode=1)
+        agent.handle({**command,'id':'already-closed'})
+        assert agent.desktop_result['error']==''
+        run.return_value=Mock(returncode=2,stderr='Permission denied')
+        agent.handle({**command,'id':'failed-exit'})
+        assert agent.desktop_result=={'id':'failed-exit','error':'Permission denied'}
+print('PASS desktop exit targets only the kiosk, preserves lesson windows, rejects stale/session-mismatched requests, and reports failures without real browser termination')
+
+with tempfile.TemporaryDirectory() as directory:
+    agent = module.DesktopSession(Path(directory))
     with patch.dict(module.os.environ, {'WAYLAND_DISPLAY': 'test-wayland'}):
         with patch.object(module.subprocess, 'Popen', return_value=Mock(poll=Mock(return_value=None))) as launch:
             agent.check_auto_idle()
