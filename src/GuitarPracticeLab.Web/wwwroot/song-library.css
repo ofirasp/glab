@@ -437,22 +437,18 @@ body.pdf-playing #pdfViewport{scrollbar-width:none}body.pdf-playing #pdfViewport
 
 #noteImageViewport.image-zoomed{touch-action:none}
 
-/* Library arrows share the existing footer, leaving the full list height for songs. */
+/* The full catalogue scrolls directly under a finger; the footer stays fixed. */
 #libraryDialog{width:min(900px,calc(100vw - 16px));height:min(760px,calc(100dvh - 16px));grid-template-rows:36px minmax(0,1fr)40px;gap:6px;padding:10px}
 #libraryDialog .library-body{display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:0 0 4px;min-height:0}
 #libraryDialog #search{flex:0 0 36px;min-height:36px;margin:0;padding:6px 8px}
 .song-browser{display:flex;min-height:0;flex:1}
-#songList{display:flex;flex:1;flex-direction:column;gap:4px;min-height:0;overflow:hidden;outline-offset:-2px}
+#songList{display:flex;flex:1;flex-direction:column;gap:4px;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#607d98 transparent;user-select:none;-webkit-user-select:none;outline-offset:-2px}
 #songList .songrow{flex:0 0 auto;margin:0;min-height:56px;padding:4px 8px;gap:4px 10px}
 #songList .songrow strong{font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
 #songList .songrow small{margin-top:1px;font-size:11px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#libraryDialog .song-list-arrow{position:relative;display:grid;place-items:center;justify-self:center;width:44px;height:40px;min-height:40px;padding:4px;border-radius:9px;background:#253e56;border:1px solid #688da8}
-#libraryDialog .song-list-arrow::before{content:"";position:absolute;inset:-2px 0}
-.song-list-arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #libraryDialog #libraryCount{margin-left:auto;font-size:12px;color:#b8ccdf}
 #libraryDialog .dialoghead button,#libraryDialog .dialogfoot>button{min-height:36px;height:36px}
 #libraryDialog .dialoghead h2{font-size:19px}
-#libraryDialog .library-nav{display:flex;gap:6px;flex:0 0 auto}
 #libraryDialog .dialogfoot{gap:10px}
 #songList .songrow button{min-width:64px;min-height:38px;height:38px;padding:4px 8px}
 

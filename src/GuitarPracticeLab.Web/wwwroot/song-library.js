@@ -395,7 +395,7 @@ async function refreshLibrary() {
   const [items]=await Promise.all([request(),loadLibraryPreferences()]);songs=items;
   renderLibrary();
 }
-const libraryPager=SongLibraryPager({list:$('songList'),up:$('songListUp'),down:$('songListDown'),onRange:({start,end,total})=>{
+const libraryPager=SongLibraryPager({list:$('songList'),onRange:({start,end,total})=>{
  $('libraryCount').textContent=total?`${start+1}–${end} of ${total} ${$('search').value?'matches':'songs'}`:`${visibleLibrarySongs().length} songs`;
 }});
 function visibleLibrarySongs(){
@@ -405,7 +405,7 @@ function visibleLibrarySongs(){
 }
 function renderLibrary() {
   const query = $('search').value.toLowerCase();
-  const list = $('songList'); list.replaceChildren();
+  const list = $('songList'); libraryPager.remember(); list.replaceChildren();
   $('librarySort').value=libraryPreferences.order;
   const filtered = visibleLibrarySongs().filter(item => item.title.toLowerCase().includes(query)).sort(compareLibrarySongs);
   for (const item of filtered) {

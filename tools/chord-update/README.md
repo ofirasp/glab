@@ -348,3 +348,14 @@ its controls therefore survive a web-service restart. The template Reload
 bar stays hidden even while styles are unavailable. Request failures remain
 inline and retryable. Restart the desktop helper after installing this update
 (or restart the Pi once) to activate the new exit action.
+
+### Finger scrolling for lists
+
+The song library and Warm-up & Fitness catalogue now use continuous native
+finger scrolling in place of their up/down paging buttons. The library retains
+five complete rows at 800 × 480, search, favourite-first sorting and its browsing
+position when reopened. Practice can scroll on shorter screens. Routine plans
+and the lesson song picker were also checked with real browser touch gestures.
+Swiping across choices does not open a song, toggle a favourite, select an
+exercise or restart the active exercise timer. This is a browser-assets update;
+reopen the Pi app browser after installation.
