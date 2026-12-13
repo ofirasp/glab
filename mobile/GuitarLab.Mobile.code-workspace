@@ -1,0 +1,23 @@
+{
+  "folders": [
+    { "name": "Guitar Lab Mobile", "path": "." },
+    { "name": "Existing Pi app — reference", "path": "../src/GuitarPracticeLab.Web" }
+  ],
+  "settings": {
+    "window.title": "Guitar Lab Mobile${separator}${activeEditorShort}${separator}${appName}",
+    "git.openRepositoryInParentFolders": "always",
+    "files.exclude": {
+      "**/bin": true,
+      "**/obj": true,
+      "**/.DS_Store": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-dotnettools.dotnet-maui",
+      "ms-dotnettools.csdevkit",
+      "ms-dotnettools.csharp",
+      "github.vscode-pull-request-github"
+    ]
+  }
+}

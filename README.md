@@ -22,6 +22,10 @@ The latest battery power-supply enclosure is [V19 · UPS-only case](hardware/ups
 
 ## Home screen
 
+The planned iPhone/iPad and Android version has a separate
+[mobile VS Code workspace and architecture plan](mobile/README.md). Mobile
+implementation has not started; the Pi app remains in its existing project.
+
 | Menu | What's inside |
 | --- | --- |
 | **Songs** | Import chord PDFs and MP3s, switch between original and backing audio, and follow timed cues. **FullScreen** offers PDF + Chords and Chord Focus. **Split view** restores the playback panel. |
