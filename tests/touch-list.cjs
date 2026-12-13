@@ -18,3 +18,13 @@ exports.swipeList=async function(page,selector,direction='down'){
   },selector,{timeout:3000});
  }finally{await session.detach();}
 };
+
+exports.dragList=async function(page,selector,startSelector){
+ const box=await page.locator(selector).boundingBox();
+ const start=startSelector?await page.locator(startSelector).boundingBox():null;
+ const x=start?start.x+start.width/2:box.x+box.width*.55;
+ const y=start?start.y+start.height/2:box.y+box.height*.82;
+ await page.mouse.move(x,y);await page.mouse.down();
+ await page.mouse.move(x,y-Math.min(150,box.height*.6),{steps:12});
+ await page.mouse.up();await page.waitForTimeout(650);
+};

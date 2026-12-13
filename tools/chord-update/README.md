@@ -359,3 +359,11 @@ and the lesson song picker were also checked with real browser touch gestures.
 Swiping across choices does not open a song, toggle a favourite, select an
 exercise or restart the active exercise timer. This is a browser-assets update;
 reopen the Pi app browser after installation.
+
+### Pi drag-scrolling fallback
+
+Lists now handle pointer drags directly, including displays that expose a finger
+as mouse input. The shared handler covers song/exercise lists, Practice, routine
+plans and lesson lists/pickers, with short momentum and drag-release click
+suppression. True touch drags also work across row buttons, including transfer
+of their implicit pointer capture. Scrollbars and mouse wheels remain usable.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Songs · Guitar Practice Lab</title>
-<link rel="stylesheet" href="song-library.css?v=finger-scroll-33">
+<link rel="stylesheet" href="song-library.css?v=drag-scroll-34">
 <script src="chord-shapes.js?v=added-eleventh-7" defer></script>
 <script src="chord-diagram.js" defer></script>
 <script src="chord-viewer.js?v=alternate-shape-picker-2" defer></script>
@@ -14,7 +14,7 @@
 <script src="clean-chord-bars.js?v=1" defer></script>
 <link rel="stylesheet" href="song-riffs.css?v=quiet-view-16">
 <link rel="stylesheet" href="chord-focus-neck.css?v=quiet-focus-12"><script src="guitar-neck-surface.js?v=tuner-fit-2" defer></script><script src="chord-focus-neck.js?v=finger-labels-11" defer></script><script src="chord-focus-lyrics.js?v=pdf-pair-priority-6" defer></script>
-<script src="song-library-pager.js?v=finger-scroll-2" defer></script>
+<script src="song-library-pager.js?v=drag-scroll-3" defer></script>
 <script src="song-library.js?v=library-finger-scroll-30" defer></script>
 <script src="riff-pdf-view.js?v=hidden-scrollbars-3" defer></script><script src="riff-note-timing.js?v=zero-origin-2" defer></script><script src="song-riffs.js?v=return-to-start-20" defer></script>
 <script src="/pi-microphone.js?v=chord-age" defer></script>
@@ -25,7 +25,7 @@
 <script src="/song-timeline-editor.js?v=full-section-preview" defer></script>
 <script src="/guitar-strum-timing.js?v=shared-pcm" defer></script><script src="/song-timing-calibration.js?v=compact-info-3" defer></script>
 <script src="/touch-keyboard.js?v=explicit-tap" defer></script>
-<link rel="stylesheet" href="/auto-pdf-follow.css?v=editor-pan-3"><script src="/pdf-chord-alignment.js?v=held-print-continuation-2" defer></script><script src="/auto-pdf-follow.js?v=marked-start-cue-fallback-6" defer></script><script src="/song-extraction-rules.js?v=1" defer></script><script src="/import-song-setup.js" defer></script><link rel="stylesheet" href="/media-controls.css?v=shared"><script src="/media-controls.js?v=shared" defer></script><link rel="stylesheet" href="/navigation-controls.css?v=shared"><script src="/navigation-controls.js?v=shared" defer></script><script src="/routine-session.js?v=entry-source-3" defer></script><script src="/routine-badge.js?v=entry-source-3" defer></script><link rel="stylesheet" href="/audio-output-settings.css?v=compact-info-2"><script src="/audio-output-settings.js?v=compact-info-2" defer></script><link rel="stylesheet" href="/guitar-backgrounds.css?v=gallery-1"><link rel="stylesheet" href="/ups-monitor.css?v=compact-dialog-5"><script src="/ups-monitor.js?v=full-reference-6" defer></script><link rel="stylesheet" href="/battery-protection.css?v=power-rows-6"><script src="/battery-protection.js?v=power-rows-6" defer></script><script src="/external-links.js?v=separate-browser-1" defer></script></head>
+<link rel="stylesheet" href="/auto-pdf-follow.css?v=editor-pan-3"><script src="/pdf-chord-alignment.js?v=held-print-continuation-2" defer></script><script src="/auto-pdf-follow.js?v=marked-start-cue-fallback-6" defer></script><script src="/song-extraction-rules.js?v=1" defer></script><script src="/import-song-setup.js" defer></script><link rel="stylesheet" href="/media-controls.css?v=shared"><script src="/media-controls.js?v=shared" defer></script><link rel="stylesheet" href="/navigation-controls.css?v=shared"><script src="/navigation-controls.js?v=shared" defer></script><script src="/routine-session.js?v=entry-source-3" defer></script><script src="/routine-badge.js?v=entry-source-3" defer></script><link rel="stylesheet" href="/audio-output-settings.css?v=compact-info-2"><script src="/audio-output-settings.js?v=compact-info-2" defer></script><link rel="stylesheet" href="/guitar-backgrounds.css?v=gallery-1"><link rel="stylesheet" href="/ups-monitor.css?v=compact-dialog-5"><script src="/ups-monitor.js?v=full-reference-6" defer></script><link rel="stylesheet" href="/battery-protection.css?v=power-rows-6"><script src="/battery-protection.js?v=power-rows-6" defer></script><script src="/external-links.js?v=separate-browser-1" defer></script><script src="/drag-scroll.js?v=pointer-1" defer></script></head>
 <body data-guitar-view="songs">
 <header class="top">
   <a href="/practice.html" class="button">‹ Back</a>
@@ -290,7 +290,7 @@
 </dialog>
 <dialog id="libraryDialog">
   <div class="dialoghead"><h2>Song library</h2><button data-close="libraryDialog">Close</button></div>
-  <div class="dialogbody library-body"><div class="library-filters"><input id="search" type="search" placeholder="Find a song…" aria-label="Find a song"><select id="librarySort" aria-label="Sort songs"><option value="az">A–Z</option><option value="recent">Recently played</option></select></div><div class="song-browser"><div id="songList" role="group" tabindex="0" aria-live="polite"></div></div></div>
+  <div class="dialogbody library-body"><div class="library-filters"><input id="search" type="search" placeholder="Find a song…" aria-label="Find a song"><select id="librarySort" aria-label="Sort songs"><option value="az">A–Z</option><option value="recent">Recently played</option></select></div><div class="song-browser"><div id="songList" data-drag-scroll role="group" tabindex="0" aria-live="polite"></div></div></div>
   <div class="dialogfoot"><button id="libraryImport" class="primary">Import PDF</button><span id="libraryCount"></span></div>
 </dialog>
 <dialog id="importDialog">

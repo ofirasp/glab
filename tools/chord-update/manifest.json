@@ -45,7 +45,7 @@
   },
   "wwwroot/song-library.html": {
     "before": "22727d4dd74be112f32fbc8a4e59cfe268d05a8b8eaab13d04023ac8cf9bf4a6",
-    "after": "fe0207c7c663375da807f1a8ab52262c0a3b0b4f3427034e192142d483c12867",
+    "after": "41717e7bb2fd3110ab9c957da57d6e73b380843230af761cd7afc560bf4f99bc",
     "compatible": [
       "7b16ac004ae15c4915c43575be8c2b62438fe48be2540cdbbc5ceceb0af2581f",
       "47fae930f6fbae05230bc8b26035d515e45d8479de20339dab9a764f5fd0622f",
@@ -249,7 +249,8 @@
       "adf39c5cdf9432a09d983827707f91565549ddadf7ba7533a351d6b86727d126",
       "71ac2dc998cf042b29bac3ad353884607b5a9a655f411bc9985072f0e8909bbc",
       "6ff0a6b2aa100ceec87b714df299c67b0cf18ac4dabd83b77e125b8ffb39f1e5",
-      "9cc255d18525a7e6e287a268beed7caf40906318593ebbc90ebd47701727de14"
+      "9cc255d18525a7e6e287a268beed7caf40906318593ebbc90ebd47701727de14",
+      "fe0207c7c663375da807f1a8ab52262c0a3b0b4f3427034e192142d483c12867"
     ]
   },
   "wwwroot/song-library.css": {
@@ -547,7 +548,7 @@
   },
   "wwwroot/practice.html": {
     "before": "febcbe0d51f4e4a4f6730f776e9b67472e92d540309d9ac1723bd923af71d54d",
-    "after": "e715e3cf7f08ca24f9c6bba07f6f52970ec365d786aad035f9295f5bd36e6e7b",
+    "after": "610adc499f9dd85af6031dd05903d4850c5620f35a3ea46f612aeffb851ba83b",
     "compatible": [
       "db76e82ed97d42ca8b82f34e8447bad4d6c3206bdd2d88f3c2068b5588ded804",
       "ea1d2809abc819e6c4bbae4b83b126756a0da97f9a436e397849ae7643277fe9",
@@ -625,7 +626,8 @@
       "bf0da2b7c5206691459560928d2be6cc8e1774cc88d1fd245dc7af2d1fb12e3b",
       "7d8bdbffb67bfc1f712fc83a1f2fcd9c0cf4a0d90b0ab56e083da30a298e2ae3",
       "799ca1f43fc33b1309266292d06dfbad5005a0c75596182423595ecc5e3d31c3",
-      "b81c54fb5cd79028fc72cc44c7d5680b36ec3c8eea486556895b48ee309f8b3b"
+      "b81c54fb5cd79028fc72cc44c7d5680b36ec3c8eea486556895b48ee309f8b3b",
+      "e715e3cf7f08ca24f9c6bba07f6f52970ec365d786aad035f9295f5bd36e6e7b"
     ]
   },
   "wwwroot/chord-diagram.js": {
@@ -708,7 +710,7 @@
   },
   "wwwroot/lessons.html": {
     "before": null,
-    "after": "f0867c8199f9091112ed27d1bb2a5434eab4bdf441b03418ed656b77fdb0f50f",
+    "after": "c38919857c51e9321fc1b75617719dc310f46d33b1cb39389d7e7f581b9ee1a2",
     "compatible": [
       "67c5038de8df8a2b7a2cbb4782a4121a0b7c3440b75bb25a91995491221cf940",
       "43cfdef0a18423e5190b8d97ef235224bf09cb8e5ef11c277529295d3b4c8ef1",
@@ -730,7 +732,8 @@
       "57e53c37c7b800458a3bff380c5b281f1926df14ef4534f6eb40c4c139df0f73",
       "90302ab62149beb57fd60c4c732675fe33f7dcd3c9ccb290de3f03b3f0b7e59e",
       "d296399a4ddb7a464f7dcf559d8bf85d7e055476a61ab0c457e5f2d73b85a633",
-      "369834840ab13c453aa550fc7f3a1c8ba5e72726237b5d2d19b26c8c15f54a0f"
+      "369834840ab13c453aa550fc7f3a1c8ba5e72726237b5d2d19b26c8c15f54a0f",
+      "f0867c8199f9091112ed27d1bb2a5434eab4bdf441b03418ed656b77fdb0f50f"
     ]
   },
   "wwwroot/lessons.css": {
@@ -1679,7 +1682,7 @@
   },
   "wwwroot/warmup-fitness.html": {
     "before": null,
-    "after": "dff755f3430358730f60ac31888b1871a2b162950f3bab580bb940d8cedac537",
+    "after": "f9c74776c808221093872dd928d0325cc827843dfc96a2cdfc022c0a1267707e",
     "compatible": [
       "902a57ddf5a0fd0532be9382060f0c0fe37b328f290e00cff5703fafb6d7fc87",
       "7af613322d3a107d07a48f208acc740aa554526069e623f539c8ca7be7f32ba8",
@@ -1701,7 +1704,8 @@
       "8290b2f364237aacf0025a7e2173c2b684ae93c66a4262f6fea7feb9249d2371",
       "1cdada021524c89b433ba472ed5820fd2357915eb88b857e68cf097c80b07f38",
       "942821b7c91fe643d02fb695802059ed40c2f03dae25cdc7ed23575523ba0e8b",
-      "075d704381796aeb914daa05ea26a11aaf22f565ffcc10397b2e377f66d58a00"
+      "075d704381796aeb914daa05ea26a11aaf22f565ffcc10397b2e377f66d58a00",
+      "dff755f3430358730f60ac31888b1871a2b162950f3bab580bb940d8cedac537"
     ]
   },
   "wwwroot/warmup-fitness.css": {
@@ -1731,7 +1735,7 @@
   },
   "wwwroot/routines.html": {
     "before": null,
-    "after": "37f1f99725e8ce70a5b2addd9dc7a2a09d2d708e8a90973b6585924931be23ae",
+    "after": "e50b62c285eeabad65975e27be9d56bb01cb14a2eb45a75d684e332c6a9fe1c0",
     "compatible": [
       "d96ee038ca3ee945e62ee285889fdc8a90e27efa98ba2f34ded362d979e27d79",
       "2c2ac5eb80c9fc40b40fe1d11ad13b73f4d10daece5f771a6dc299434d7f7495",
@@ -1748,7 +1752,8 @@
       "050c4451b55fd51f15dc3263b173fbab239e06cad29e0e3e922b8d5f32f2a2ce",
       "243f900609d473fd8c653a48d6916d0013ebe9da880a7ecde4c37664e65611aa",
       "e1afe69b64ce3619cded1e1be511867e8bce748525d412f1fdf37080e06d4f88",
-      "f0db6f87ec057758e00156ec69e3c551f5426c9e84ae8561ed0687d19c609b72"
+      "f0db6f87ec057758e00156ec69e3c551f5426c9e84ae8561ed0687d19c609b72",
+      "37f1f99725e8ce70a5b2addd9dc7a2a09d2d708e8a90973b6585924931be23ae"
     ]
   },
   "wwwroot/routines.css": {
@@ -2187,5 +2192,9 @@
   "Components/Layout/MainLayout.razor": {
     "before": "597fdacb97b08dfe422242a77546afe13fcbd07761008915d3d7a3e7d0a1532c",
     "after": "218cc89973b270b8905d96e0bc0c7ff7d8a64a929413c812918d0d4dbb182cab"
+  },
+  "wwwroot/drag-scroll.js": {
+    "before": null,
+    "after": "026b34333fc942b5d70ea27c14f8f9cf0c86c8adb52b890e9fbc79fa9d004919"
   }
 }
