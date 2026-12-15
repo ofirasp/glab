@@ -345,6 +345,8 @@ For already-imported riffs with stale automatic timing, **Refresh PDF timing** r
 
 The Song library and exercise browser use continuous finger scrolling. Search and library actions remain fixed, and the library retains its browsing position when reopened or resized. Search resets to the first matching song.
 
+Opening **Songs** from the main menu always shows the library list first. Selecting a song opens it paused; playback and its optional count-in begin only when Play is pressed. The most recent **Chord Focus / PDF View** choice is remembered on that browser across song selections and page reloads. Songs without a chord timeline display their PDF without clearing the saved view choice.
+
 Guitar voicing checks also allow six-tone ninth chords with an added slash bass to omit the perfect fifth, while requiring the named bass, root, third, seventh and ninth. This supplies Em9/A without changing the saved chord label. All 16 distinct chords in Give A Little Bit’s PDF and saved timeline have pitch-checked shapes.
 
 Song Studio 2.4.4 shares chord-row recognition between printed-lyric extraction and word-to-chord mapping, including minor added-eleventh slash chords. Extended symbols no longer cause neighboring supported chords to disappear. Too few reliable lyric matches completes as a no-change result; it does not upload empty hints or erase prior hints/chord edits. The voice/word confidence checks remain conservative.

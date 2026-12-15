@@ -51,9 +51,12 @@ try {
   const saved = Number(localStorage.getItem('guitar-reading-zoom'));
   if (saved >= 1 && saved <= 3) preferredZoom = saved;
   readerMode = localStorage.getItem('guitar-reading-view') === 'full';
+  chordFocus = localStorage.getItem('guitar-song-view-style') === 'chords';
   cleanSongLayout = localStorage.getItem('guitar-clean-song-layout') !== 'false';
   if(cleanSongLayout)readerMode=false;
 } catch {}
+$('chordFocusToggle').textContent = chordFocus ? 'PDF View' : 'Chord Focus';
+$('chordFocusToggle').setAttribute('aria-pressed', String(chordFocus));
 let songs = [], song = null, page = 1, zoom = preferredZoom, pageToken = 0;
 let alternatePdf = null, pairedPdf = null;
 let pageReady = false, following = false, activeCue = null, pendingCue = null;
@@ -416,7 +419,7 @@ function renderLibrary() {
     detail.textContent = `${item.pages} pages · ${item.hasBacking ? 'Original + backing · ' : item.hasAudio ? 'MP3 ready · ' : 'Add MP3 · '}${item.hasAudio ? clock(item.duration) + ' · ' : ''}${item.cues.length} cues`;
     description.append(title, detail);
     const button = document.createElement('button'); button.className='song-open';button.textContent = 'Open';
-    button.onclick = () => { if (!busy) selectSong(item, true); };
+    button.onclick = () => { if (!busy) selectSong(item); };
     const favourite=document.createElement('button');favourite.className='song-favourite';favourite.type='button';const marked=!!libraryPreferences.songs[item.id]?.favourite;favourite.setAttribute('aria-pressed',String(marked));favourite.setAttribute('aria-label',(marked?'Remove favourite: ':'Set favourite: ')+item.title);favourite.title=marked?'Remove favourite':'Set favourite';favourite.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>';favourite.onclick=()=>toggleFavourite(item,favourite);
     row.append(description, button, favourite); list.append(row);
   }
@@ -1122,6 +1125,7 @@ $('stageSetRhythm').onclick = () => {
 $('chordFocusToggle').onclick = () => {
   if (!chordFocus) focusPdfPoint = pagePoint();
   chordFocus = !chordFocus;
+  try { localStorage.setItem('guitar-song-view-style', chordFocus ? 'chords' : 'pdf'); } catch {}
   $('chordFocusToggle').textContent = chordFocus ? 'PDF View' : 'Chord Focus';
   $('chordFocusToggle').setAttribute('aria-pressed', String(chordFocus));
   showPlayingChord((takePlayback ?? audio).currentTime);
@@ -1825,7 +1829,7 @@ $('readerControlsToggle').onclick = () => {
   syncReaderControls();
   restorePosition(0, point.y, point.x);
 };
-$('cleanSongLayout').onchange = () => {cleanSongLayout=$('cleanSongLayout').checked;readerMode=false;chordFocus=false;focusPdfPoint=null;$('chordFocusToggle').textContent='Chord Focus';$('chordFocusToggle').setAttribute('aria-pressed','false');readerControlsOpen=false;try{localStorage.setItem('guitar-clean-song-layout',String(cleanSongLayout));localStorage.setItem('guitar-reading-view','split');}catch{}syncReaderControls();update();};
+$('cleanSongLayout').onchange = () => {cleanSongLayout=$('cleanSongLayout').checked;readerMode=false;chordFocus=false;focusPdfPoint=null;$('chordFocusToggle').textContent='Chord Focus';$('chordFocusToggle').setAttribute('aria-pressed','false');readerControlsOpen=false;try{localStorage.setItem('guitar-clean-song-layout',String(cleanSongLayout));localStorage.setItem('guitar-reading-view','split');localStorage.setItem('guitar-song-view-style','pdf');}catch{}syncReaderControls();update();};
 syncReaderControls();
 audio.addEventListener('play', () => {
   if (primingSongAudio || riffOwnsPlayback()) return;
@@ -1850,7 +1854,7 @@ setInterval(tick, 100);
 update();
 refreshLibrary().then(() => {
   let last; try { last = localStorage.getItem('guitar-last-song'); } catch {}
-  const item = songs.find(s => s.id === last);
+  const item = !new URLSearchParams(location.search).has('library') && songs.find(s => s.id === last);
   if (item) selectSong(item); else { status('Choose a song or import a PDF.'); openDialog('libraryDialog'); }
 }).catch(error => { message(error); openDialog('libraryDialog'); });
 
