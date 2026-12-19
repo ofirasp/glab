@@ -1,0 +1,579 @@
+using AVFoundation;
+using CoreGraphics;
+using Foundation;
+using PdfKit;
+using System.Text.Json.Nodes;
+using UIKit;
+using UniformTypeIdentifiers;
+using WebKit;
+
+namespace GuitarLab.Mobile;
+
+sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
+{
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    static extern int GLSheetMap(string path,string output);
+
+    static readonly string Cache=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"SongCache");
+    const string ActiveLibrary="activeSongLibrary35";
+    SongStore store=new(Cache,NSUserDefaults.StandardUserDefaults.StringForKey(ActiveLibrary) ?? SongStore.LibraryKey("/unlinked"));
+    const string Bookmark = "songFolderV1";
+    WKWebView? web;
+    UIDocumentPickerViewController? picker;
+    readonly GuitarInput matcher=new();
+    AVAudioPlayer? audio;
+    PdfDocument? pdf;
+    string folder = "";
+    JsonObject? song;
+    bool syncing;
+    double? loopA, loopB;
+    NSTimer? clock;
+
+    void Send(string kind, JsonNode? data = null)
+    {
+        var packet = new JsonObject { ["type"]=kind, ["data"]=data };
+        web?.EvaluateJavaScript("window.songEvent("+packet.ToJsonString()+")", (_,_)=>{});
+    }
+    void ReportRoute()
+    {
+        var route=AVAudioSession.SharedInstance().CurrentRoute;
+        var ports=route.Inputs.Concat(route.Outputs).ToArray();
+        var identity=string.Join("|",ports.Select(port=>port.UID));
+        var key=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)));
+        Send("timingRoute",new JsonObject {["key"]=key,["label"]=string.Join(" → ",ports.Select(port=>port.PortName))});
+    }
+    void Error(string reason) => Send("error",reason);
+    void ListSongs() => Send("list",new JsonObject {
+        ["linked"]=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark)!=null,
+        ["library"]=store.Library,
+        ["songs"]=store.List()
+    });
+    public void DidReceiveScriptMessage(WKUserContentController controller, WKScriptMessage message)
+    {
+        if (!message.FrameInfo.MainFrame || message.WebView is not WKWebView view) return;
+        web = view;
+        try
+        {
+            var cmd = JsonNode.Parse(message.Body.ToString())!.AsObject();
+            var value = cmd["value"];
+            switch ((string?)cmd["action"])
+            {
+                case "list": ListSongs(); break;
+                case "reprocess":
+                case "removeSong":
+                    if(!syncing && value is JsonObject request)
+                        _=ImportFolder(null,request,(string?)cmd["action"]=="removeSong");
+                    else Send("error","Wait for sync to finish.");
+                    break;
+                case "imports": if(!syncing) _=ImportFolder(null); break;
+                case "import": if(!syncing && value is JsonValue) _=ImportFolder((string)value!); else Send("error","Sync in progress. Try again."); break;
+                case "choose": if (!syncing) Choose(value); break;
+                case "sync": if (!syncing) ResumeSync(value); break;
+                case "lesson":
+                    if (Uri.TryCreate((string?)value,UriKind.Absolute,out var link) && link.Scheme=="https")
+                        UIApplication.SharedApplication.OpenUrl(new NSUrl(link.AbsoluteUri),new UIApplicationOpenUrlOptions(),null);
+                    break;
+                case "open": Open((string)value!); break;
+                case "track": Track((string)value!); break;
+                case "sheet": Sheet((string)value!); break;
+                case "refreshRiffs":
+                    if(song!=null&&Guid.TryParse((string?)song["id"],out var openId)){
+                        var revision=store.Folder(openId.ToString("N"));
+                        var latest=SongStore.Read(Path.Combine(revision,"song.json"));
+                        if(RiffExchange.Audio(latest)==RiffExchange.Audio(song)){
+                            riffRevision=revision;
+                            song["riffs"]=latest["riffs"]?.DeepClone()??new JsonArray();
+                            LoadLocalRiffs();
+                            Send("riffList",new JsonObject{["id"]=openId.ToString("N"),["riffs"]=song["riffs"]!.DeepClone()});
+                        }
+                    }
+                    break;
+                case "riffAction": _=RiffAction(value!.AsObject()); break;
+                case "attachment": Attachment(value!.AsObject()); break;
+                case "pause": Pause(); break;
+                case "page": Page((int)value!); break;
+                case "practiceAwake":
+                    practicing=(bool)value!;
+                    KeepAwake(audio?.Playing==true);
+                    break;
+                case "timingRoute":
+                    if (GuitarInput.RecordingMode()) ReportRoute();
+                    else Send("timingRoute",null);
+                    break;
+                case "timingClose": GuitarInput.Playback(); break;
+                case "practice":
+                    matcher.Stop();
+                    if(value is JsonObject data && data["names"] is JsonArray targets){
+                        var token=(int)data["id"]!;
+                        var namesForRound=targets.Select(n=>(string)n!).Take(128).ToArray();
+                        matcher.Match(new LiveChords(namesForRound,0,true, Math.Clamp((double?)data["threshold"] ?? .004,.001,.02)),sample=>{
+                            if (sample=="ready") ReportRoute();
+                            Send("practice",new JsonObject {["id"]=token,["sample"]=sample});
+                        });
+                    }
+                    break;
+                case "match":
+                    matcher.Stop();
+                    if(value is JsonObject options && options["names"] is JsonArray names) {
+                        var candidates=names.Select(n=>(string)n!).Take(128).ToArray();
+                        var shift=Math.Clamp((int?)options["shift"]??0,-12,12);
+                        if(LiveChords.Candidates(candidates,shift).Count==0) { Send("heard","unsupported"); break; }
+                        matcher.Match(new LiveChords(candidates,shift),name=>{if(name=="ready") ReportRoute(); Send("heard",name);});
+                    }
+                    break;
+                case "play":
+                    if (audio==null) break;
+                    if (audio.Playing) audio.Pause();
+                    else {
+                        if(!matcher.Matching) GuitarInput.Playback();
+                        if (audio.CurrentTime >= audio.Duration-.05) audio.CurrentTime=0;
+                        if (!audio.Play()) Error("Could not start playback.");
+                    }
+                    Tick(); break;
+                case "barTap":
+                    if (audio!=null && song!=null)
+                        Send("barTime",new JsonObject {["id"]=Path.GetFileName(Path.GetDirectoryName(folder)),["time"]=audio.CurrentTime,["tap"]=value?.DeepClone()});
+                    break;
+                case "seek": if (audio!=null) audio.CurrentTime=Math.Clamp((double)value!,0,audio.Duration); Tick(); break;
+                case "speed": if (audio!=null) audio.Rate=(float)Math.Clamp((double)value!, .5, 1.5); break;
+                case "volume": if (audio!=null) audio.Volume=(float)Math.Clamp((double)value!,0,1); break;
+                case "loop":
+                    loopA=(double?)value?["a"]; loopB=(double?)value?["b"]; break;
+                case "close": CloseSong(); break;
+            }
+        }
+        catch (Exception ex) { Console.WriteLine(ex.Message); Error("Could not open this item. Check the offline files and sync again."); }
+    }
+
+    void Choose(JsonNode? edits)
+    {
+        var host = Platform.GetCurrentUIViewController();
+        if (host==null || picker!=null) return;
+        picker=new UIDocumentPickerViewController([UTTypes.Folder],false);
+        picker.WasCancelled += (_,_)=>{ picker=null; Send("cancel"); };
+        picker.DidPickDocumentAtUrls += (_,args)=>{
+            picker=null;
+            if (args.Urls.FirstOrDefault() is NSUrl url) _=Sync(url,edits);
+            else Send("cancel");
+        };
+        host.PresentViewController(picker,true,null);
+    }
+    static void WriteCatalog(string path,Action<string> action)
+    {
+        using var url=NSUrl.FromFilename(path);
+        using var coordinator=new NSFileCoordinator();
+        Exception? failed=null;
+        var done=false;
+        coordinator.CoordinateWrite(url,0,out var error,item=>{
+            try { action(item.Path!); done=true; }
+            catch(Exception ex){failed=ex;}
+        });
+        if(!done) throw failed ?? new IOException(error?.LocalizedDescription ?? "Catalog unavailable.");
+    }
+    void ProcessSong(string path) => LocalAnalysis.Run(path,Progress).GetAwaiter().GetResult();
+    async Task ImportFolder(string? name,JsonObject? change=null,bool remove=false)
+    {
+        syncing=true;
+        processing=!remove && (change!=null || name!=null);
+        if(processing)KeepAwake(true);
+        try {
+            var data=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark);
+            using var url=data==null?null:NSUrl.FromBookmarkData(data,0,null,out _,out _);
+            if(url?.Path is not string root || SongStore.LibraryKey(root)!=store.Library || !url.StartAccessingSecurityScopedResource())
+                throw new IOException("Tap the folder icon and choose iCloud Drive → Guitar Lab first.");
+            try {
+                if(change!=null){
+                    Send("progress",remove?"Removing from iCloud…":"Reprocessing… Keep the app open.");
+                    var sid=(string)change["id"]!;
+                    var hash=(string)change["revision"]!;
+                    if(!store.Current(sid,hash))throw new IOException("Sync and try again.");
+                    await Task.Run(()=>FolderImport.Manage(root,sid,hash,remove,ReadFile,WriteCatalog,ProcessSong));
+                    if(remove){store.Forget(sid);ListSongs();}
+                } else if(name==null){
+                    var choices=await Task.Run(()=>FolderImport.Folders(root));
+                    Send("imports",new JsonArray(choices.Select(x=>(JsonNode?)JsonValue.Create(x)).ToArray()));
+                    return;
+                }
+                else {
+                Send("progress","Importing "+name+"…");
+                await Task.Run(()=>FolderImport.Create(root,name,ReadFile,file=>{
+                    using var player=AVAudioPlayer.FromUrl(NSUrl.FromFilename(file));
+                    return player?.Duration>0 ? player.Duration : throw new IOException("Invalid MP3.");
+                },file=>{
+                    using var doc=new PdfDocument(NSUrl.FromFilename(file));
+                    return doc.PageCount>0 ? (int)doc.PageCount : throw new IOException("Invalid PDF.");
+                },WriteCatalog,ProcessSong));
+                }
+            } finally {url.StopAccessingSecurityScopedResource();}
+            await Sync(url,null);
+        } catch(Exception ex){Error((change==null?"Import: ":"Song: ")+ex.Message);}
+        finally {syncing=false;processing=false;KeepAwake(audio?.Playing==true);}
+    }
+    void ResumeSync(JsonNode? edits)
+    {
+        var data=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark);
+        if (data==null) { Choose(edits); return; }
+        var url=NSUrl.FromBookmarkData(data,0,null,out _,out _);
+        if (url==null) { Choose(edits); return; }
+        _=Sync(url,edits);
+    }
+    static void ReadFile(string path, Action<string> callback)
+    {
+        using var url=NSUrl.FromFilename(path);
+        using var coordinator=new NSFileCoordinator();
+        Exception? failed=null;
+        bool done=false;
+        coordinator.CoordinateRead(url,0,out var error, item=>{
+            try { callback(item.Path!); done=true; }
+            catch (Exception ex) { failed=ex; }
+        });
+        if (!done) throw failed ?? new IOException(error?.LocalizedDescription ?? "File unavailable");
+    }
+    void Progress(string text) => MainThread.BeginInvokeOnMainThread(()=>Send("progress",text));
+    // A separate snapshot per writer prevents iCloud from merging unrelated clients.
+    static void Exchange(string root, JsonArray catalog, JsonNode? edits, JsonArray incoming)
+    {
+        var dir=Path.Combine(root,"Edits");
+        if (new DirectoryInfo(dir).LinkTarget!=null) throw new InvalidDataException();
+        if (edits?["rows"] is JsonObject rows && rows.Count>0 &&
+            Guid.TryParseExact((string?)edits["writer"],"N",out var writer))
+        {
+            var allowed=catalog.Select(e=>Guid.Parse((string)e!["id"]!).ToString("N")).ToHashSet();
+            var local=new JsonObject();
+            foreach(var row in rows)
+                if(allowed.Contains(row.Key)) local[row.Key]=row.Value?.DeepClone();
+            if(local.Count>0)
+            {
+                Directory.CreateDirectory(dir);
+                var file=Path.Combine(dir,writer.ToString("N")+".json");
+                if(new FileInfo(file).LinkTarget!=null) throw new InvalidDataException();
+                var content=local.ToJsonString();
+                using var target=NSUrl.FromFilename(file);
+                using var coordinator=new NSFileCoordinator();
+                bool done=false;
+                Exception? failed=null;
+                coordinator.CoordinateWrite(target,0,out var error,item=>{
+                    try {
+                        var path=item.Path!;
+                        if(!File.Exists(path)||File.ReadAllText(path)!=content){
+                            var tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+                            File.WriteAllText(tmp,content);
+                            File.Move(tmp,path,true);
+                        }
+                        done=true;
+                    } catch(Exception ex){failed=ex;}
+                });
+                if(!done) throw failed??new IOException(error?.LocalizedDescription);
+            }
+        }
+        if(!Directory.Exists(dir)) return;
+        foreach(var file in Directory.EnumerateFiles(dir,"*.json")){
+            var name=Path.GetFileNameWithoutExtension(file);
+            if(name!="pi"&&!Guid.TryParseExact(name,"N",out _)) continue;
+            if(new FileInfo(file).LinkTarget!=null)continue;
+            ReadFile(file,path=>{
+                if(new FileInfo(path).Length>16000000)throw new InvalidDataException();
+                incoming.Add(SongStore.Read(path));
+            });
+        }
+    }
+    async Task Sync(NSUrl url,JsonNode? edits)
+    {
+        syncing=true;
+        bool access=url.StartAccessingSecurityScopedResource();
+        try
+        {
+            if (!access || url.Path==null) throw new IOException("Folder unavailable");
+            Send("progress","Checking iCloud Drive…");
+            var bookmark=url.CreateBookmarkData(NSUrlBookmarkCreationOptions.MinimalBookmark,null,null,out _);
+            if(bookmark==null)throw new IOException("Unable to remember this folder.");
+            var root=url.Path;
+            var libraryKey=SongStore.LibraryKey(root);
+            var target=new SongStore(Cache,libraryKey);
+            if(libraryKey!=store.Library)edits=null;
+            var visible=new HashSet<string>();
+            int updated=0, skipped=0, unchanged=0;
+            var incoming=new JsonArray();
+            var openIds=new HashSet<string>();
+            if(Guid.TryParse((string?)song?["id"],out var activeId))openIds.Add(activeId.ToString("N"));
+            if(Guid.TryParse(sheetKey,out var alternate))openIds.Add(alternate.ToString("N"));
+            bool retryEdits=false;
+            var riffWriter=RiffWriter();
+            await Task.Run(()=>{
+                JsonArray? songs=null;
+                try { ReadFile(Path.Combine(root,"library.json"),path=>{
+                    songs=SongStore.Catalog(path);
+                }); }
+                catch when (!File.Exists(Path.Combine(root,"library.json"))) { }
+                if (songs!=null)
+                {
+                    try { Exchange(root,songs,edits,incoming); }
+                    catch(Exception ex){Console.WriteLine(ex.Message);retryEdits=true;}
+                    int index=0;
+                    foreach (var entry in songs)
+                    {
+                        index++;
+                        try {
+                            var id=Guid.Parse((string)entry!["id"]!).ToString("N");
+                            var hash=(string)entry["sha256"]!;
+                            visible.Add(id);
+                            if (target.Reuse(id,hash)) { unchanged++; continue; }
+                            Progress($"Downloading {index} of {songs.Count}");
+                            ReadFile(Path.Combine(root,"Songs",id+".zip"), file=>target.Import(file,id,hash));
+                            updated++;
+                            // An open player still holds its old immutable package. Forward
+                            // newly committed timeline clocks without restarting playback.
+                            if(openIds.Contains(id)){
+                                var fresh=SongStore.Read(Path.Combine(target.Folder(id),"song.json"));
+                                var row=new JsonObject();
+                                foreach(var kind in new[]{"main","simple"}){
+                                    if(fresh[kind+"Clock"] is not JsonObject clock ||
+                                       fresh[kind=="main"?"chordAnalysis":"simpleChordAnalysis"]?["changes"] is not JsonArray changes)continue;
+                                    var edit=clock.DeepClone();
+                                    edit["value"]=new JsonObject{["audio"]=((string?)fresh["audioHash"]??(string?)fresh["audioFile"]??"").ToLowerInvariant(),["changes"]=changes.DeepClone()};
+                                    row[kind+"Timeline"]=edit;
+                                }
+                                if(fresh["rhythmClock"] is JsonObject rc && fresh["rhythm"] is JsonObject rhythm){
+                                    var mark=rc.DeepClone();
+                                    mark["value"]=new JsonObject{
+                                        ["audio"]=((string?)fresh["audioHash"]??(string?)fresh["audioFile"]??"").ToLowerInvariant(),
+                                        ["rhythm"]=rhythm.DeepClone()};
+                                    row["rhythm"]=mark;
+                                }
+                                if(row.Count>0)incoming.Add(new JsonObject{[id]=row});
+                            }
+                        } catch (Exception ex) { Console.WriteLine(ex.Message); skipped++; }
+                    }
+                }
+                var groups=new Dictionary<string,Dictionary<string,string>>(StringComparer.OrdinalIgnoreCase);
+                foreach (var file in Directory.EnumerateFiles(root))
+                {
+                    if (Path.GetFileName(file).StartsWith('.') || new FileInfo(file).LinkTarget!=null) continue;
+                    var ext=Path.GetExtension(file).ToLowerInvariant();
+                    if (ext is not (".mp3" or ".m4a" or ".wav" or ".pdf")) continue;
+                    var title=Path.GetFileNameWithoutExtension(file);
+                    string field=ext==".pdf" ? "pdfFile" : "audioFile";
+                    if (title.EndsWith("-backing",StringComparison.OrdinalIgnoreCase) && ext!=".pdf")
+                    { field="backingFile"; title=title[..^8]; }
+                    else if (title.EndsWith("-original",StringComparison.OrdinalIgnoreCase)) title=title[..^9];
+                    if (!groups.TryGetValue(title,out var group)) groups[title]=group=new();
+                    if (!group.TryAdd(field,file)) throw new InvalidDataException("Duplicate track");
+                }
+                if (songs==null && groups.Count==0 && Directory.EnumerateFileSystemEntries(root).Any())
+                    throw new IOException("No songs");
+                foreach (var (title,files) in groups)
+                {
+                    try {
+                        var local=new Dictionary<string,string>();
+                        var temp=Directory.CreateTempSubdirectory();
+                        try {
+                            foreach (var (key,file) in files) {
+                                var dest=Path.Combine(temp.FullName,Path.GetFileName(file));
+                                ReadFile(file,path=>File.Copy(path,dest));
+                                local[key]=dest;
+                            }
+                            visible.Add(target.ImportLoose(title,local));
+                            updated++;
+                        } finally { temp.Delete(true); }
+                    } catch { skipped++; }
+                }
+                target.SetVisible(visible);
+                if(songs!=null)try{
+                    RiffExchange.Sync(root,Path.Combine(Cache,"RiffEdits",libraryKey),target,
+                        songs.Select(e=>Guid.Parse((string)e!["id"]!).ToString("N")),riffWriter,ReadFile,WriteCatalog);
+                }catch(Exception ex){Console.WriteLine(ex.Message);retryEdits=true;}
+            });
+            NSUserDefaults.StandardUserDefaults.SetValueForKey(bookmark,new NSString(Bookmark));
+            NSUserDefaults.StandardUserDefaults.SetString(libraryKey,ActiveLibrary);
+            store=target;
+            ListSongs();
+            Send("edits",incoming);
+            Send("done", (retryEdits?"Shared edits incomplete · retry Sync · ":"")+$"{updated} imported · {unchanged} current" + (skipped>0 ? $" · {skipped} skipped, check for conflicts or sync again" : ""));
+        }
+        catch (Exception ex) { Console.WriteLine(ex.Message); Error("Select iCloud Drive → Guitar Lab. Wait for files to sync, then retry."); }
+        finally { if (access) url.StopAccessingSecurityScopedResource(); syncing=false; }
+    }
+
+    void Open(string id)
+    {
+        CloseSong();
+        riffRevision=folder=store.Folder(id);
+        song=SongStore.Read(Path.Combine(folder,"song.json"));
+        LoadLocalRiffs();
+        var detail=new JsonObject {["id"]=id,["simple"]=File.Exists(Path.Combine(folder,"simple.pdf"))};
+        foreach (var key in new[]{"title","duration","audioHash","mainClock","simpleClock","rhythmClock","audioFile","backingFile","pdfFile","cues","timedLyrics","notes","chordAnalysis","simpleChordAnalysis","updated","rhythm","lessonUrl","images","riffs"})
+            detail[key]=song[key]?.DeepClone();
+        Send("song",detail);
+        if (!string.IsNullOrEmpty((string?)song["audioFile"])) Track("original");
+        else if (!string.IsNullOrEmpty((string?)song["backingFile"])) Track("backing");
+        if (!string.IsNullOrEmpty((string?)song["pdfFile"])) Sheet("main");
+    }
+    void Attachment(JsonObject request)
+    {
+        var result=new JsonObject { ["ticket"]=request["ticket"]?.DeepClone() };
+        try
+        {
+            var kind=(string?)request["kind"];
+            if (kind is not ("images" or "riffs")) throw new InvalidDataException();
+            var item=song![kind]![(int)request["index"]!]!;
+            var file=kind=="riffs" && item["devicePdf"] is JsonValue local ? SongStore.Media(RiffRoot,(string)local!) : SongStore.Media(kind=="riffs"?riffRevision:folder,(string)item["file"]!);
+            if (kind=="images")
+            {
+                using var image=UIImage.FromFile(file) ?? throw new InvalidDataException();
+                using var bytes=image.AsJPEG(.92f) ?? throw new InvalidDataException();
+                result["image"]=Convert.ToBase64String(bytes.ToArray());
+            }
+            else if (Path.GetExtension(file).Equals(".txt",StringComparison.OrdinalIgnoreCase))
+                result["tab"]=File.ReadAllText(file);
+            else
+            {
+                using var document=new PdfDocument(NSUrl.FromFilename(file));
+                int number=(int)request["page"]!;
+                if (number<1 || number>document.PageCount) throw new InvalidDataException();
+                using var page=document.GetPage(number-1) ?? throw new InvalidDataException();
+                using var image=page.GetThumbnail(new CGSize(850,1100),PdfDisplayBox.Crop);
+                using var bytes=image.AsJPEG(.9f) ?? throw new InvalidDataException();
+                result["pages"]=(int)document.PageCount;
+                result["image"]=Convert.ToBase64String(bytes.ToArray());
+            }
+        }
+        catch (Exception ex) { Console.WriteLine(ex.Message); result["error"]="Attachment unavailable. Try syncing the library."; }
+        Send("attachment",result);
+    }
+
+    void Track(string track)
+    {
+        if (song==null) return;
+        var file=(string?)song[track=="backing" ? "backingFile" : "audioFile"];
+        if (string.IsNullOrEmpty(file)) return;
+        var next=AVAudioPlayer.FromUrl(NSUrl.FromFilename(SongStore.Media(folder,file)));
+        if (next==null) { Error("Track unavailable."); return; }
+        bool resume=audio?.Playing==true;
+        next.EnableRate=true;
+        next.Rate=audio?.Rate??1;
+        next.Volume=audio?.Volume??1;
+        next.CurrentTime=Math.Min(audio?.CurrentTime??0,next.Duration);
+        // A segment ending at the track boundary can finish between timer ticks.
+        next.FinishedPlaying += (sender,args) => {
+            if (sender==audio && args.Status && loopA is double start && loopB is double end && end>start && audio!=null) {
+                audio.CurrentTime=start;
+                audio.Play();
+            }
+        };
+        next.PrepareToPlay();
+        audio?.Stop(); audio?.Dispose(); audio=next;
+        if (resume) audio.Play();
+        Send("track",new JsonObject {["name"]=track,["duration"]=audio.Duration});
+        clock??=NSTimer.CreateRepeatingScheduledTimer(.08,_=>Tick());
+        Tick();
+    }
+    bool keepingAwake, practicing, processing;
+    void KeepAwake(bool playing)
+    {
+        playing |= practicing || processing;
+        if (keepingAwake==playing) return;
+        UIApplication.SharedApplication.IdleTimerDisabled=playing;
+        keepingAwake=playing;
+    }
+    void Tick()
+    {
+        if (audio==null) return;
+        if (audio.Playing && loopA is double start && loopB is double end && end>start && audio.CurrentTime>=end)
+            audio.CurrentTime=start;
+        KeepAwake(audio.Playing);
+        Send("clock",new JsonObject {["t"]=audio.CurrentTime,["playing"]=audio.Playing});
+    }
+    string sheetKey="main";
+    void Sheet(string variant)
+    {
+        if (song==null) return;
+        var dir=variant is "main" or "simple" ? folder : store.Folder(variant);
+        var source=dir==folder?song:SongStore.Read(Path.Combine(dir,"song.json"));
+        if (dir!=folder && (string?)source["audioHash"]!=(string?)song["audioHash"])
+            throw new InvalidDataException("Different audio for this sheet");
+        bool simple=variant=="simple";
+        string file=simple?"simple.pdf":(string)source["pdfFile"]!;
+        var next=new PdfDocument(NSUrl.FromFilename(SongStore.Media(dir,file)));
+        if (next.PageCount==0) { next.Dispose(); Error("Unable to read sheet."); return; }
+        pdf?.Dispose(); pdf=next; sheetKey=variant;
+        var detail=new JsonObject { ["key"]=variant,
+            ["blueChords"]=source["blueChords"]?.DeepClone(),
+            ["generated"]=!simple && (string?)source["mobileSheet"]=="v1",
+            ["owner"]=Guid.TryParse((string?)source["id"],out var owner)?owner.ToString("N"):null,
+            ["syncAudio"]=(source["audioHash"]??source["audioFile"])?.DeepClone(),
+            ["clock"]=source[simple?"simpleClock":"mainClock"]?.DeepClone(),
+            ["analysis"]=source[simple?"simpleChordAnalysis":"chordAnalysis"]?.DeepClone(),
+            ["cues"]=(simple ? source["simpleCues"] ?? source["cues"] : source["cues"])?.DeepClone() };
+        string pattern=simple?"simple-*":Path.GetFileNameWithoutExtension(file);
+        foreach (var version in new[]{"v2","v1"})
+        {
+            var map=Directory.GetFiles(dir,$"chords-{version}-{pattern}-continuous-v1.json").OrderDescending().FirstOrDefault();
+            if (map==null) continue;
+            try {
+                if (JsonNode.Parse(File.ReadAllText(map)) is JsonArray positions) {
+                    detail["positions"]=positions;
+                    break;
+                }
+            } catch (System.Text.Json.JsonException) { }
+        }
+        // A page-specific index is more precise on PDFs with unequal page widths.
+        foreach (var version in new[]{"v2","v1"})
+        {
+            var raw=Directory.GetFiles(dir,$"chords-{version}-{pattern}.json")
+                .Where(p=>!p.EndsWith("-continuous-v1.json",StringComparison.Ordinal))
+                .OrderDescending().FirstOrDefault();
+            if(raw==null)continue;
+            try {
+                if(JsonNode.Parse(File.ReadAllText(raw)) is JsonArray pages && pages.Count==next.PageCount){
+                    detail["tapPages"]=pages;
+                    break;
+                }
+            } catch(System.Text.Json.JsonException) { }
+        }
+        if(detail["positions"]==null && source[simple?"simplePositions":"sheetPositions"] is JsonArray imported)
+            detail["positions"]=imported.DeepClone();
+        if(detail["positions"]==null && next.PageCount<=100){
+            var temp=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".json");
+            try {
+                if(GLSheetMap(SongStore.Media(dir,file),temp)==0)
+                    detail["positions"]=JsonNode.Parse(File.ReadAllBytes(temp));
+            } finally {File.Delete(temp);}
+        }
+        Send("sheet",detail);
+        Page(1);
+    }
+    void Page(int number)
+    {
+        if (pdf==null || number<1 || number>pdf.PageCount) return;
+        using var page=pdf.GetPage(number-1);
+        if (page==null) return;
+        var lines=new JsonArray();
+        var box=page.GetBoundsForBox(PdfDisplayBox.Crop);
+        using var selection=page.GetSelection(box);
+        foreach (var row in selection?.SelectionsByLine() ?? Array.Empty<PdfSelection>())
+        {
+            using (row)
+            {
+                var line=row.Text?.Trim();
+                if (string.IsNullOrEmpty(line) || box.Height<=0) continue;
+                var rect=row.GetBoundsForPage(page);
+                double y=1-(rect.Y+rect.Height*.5-box.Y)/box.Height;
+                if (y>=0 && y<=1) lines.Add(new JsonObject {["text"]=line,["y"]=y,["height"]=(double)rect.Height/box.Height,["x"]=(double)rect.X});
+            }
+        }
+        using var image=page.GetThumbnail(new CGSize(750,1050),PdfDisplayBox.Crop);
+        using var data=image.AsJPEG(.86f);
+        if (data!=null) Send("page",new JsonObject {
+            ["key"]=sheetKey,["lines"]=lines,["id"]=song?["id"]?.DeepClone(),["number"]=number,["total"]=(int)pdf.PageCount,["image"]=Convert.ToBase64String(data.ToArray())
+        });
+    }
+    public void Pause() { audio?.Pause(); matcher.Stop(); Tick(); }
+    public void CloseSong()
+    {
+        matcher.Stop();
+        KeepAwake(false);
+        clock?.Invalidate(); clock?.Dispose(); clock=null;
+        audio?.Stop(); audio?.Dispose(); audio=null;
+        pdf?.Dispose(); pdf=null; song=null; loopA=loopB=null;
+    }
+}

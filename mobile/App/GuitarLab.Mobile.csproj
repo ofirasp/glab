@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationTitle>Guitar Lab</ApplicationTitle>
+    <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>43</ApplicationVersion>
+    <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
+    <WebRoot>../../src/GuitarPracticeLab.Web/wwwroot</WebRoot>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ProcessingLib>$(MSBuildProjectDirectory)/obj/$(Configuration)/$(RuntimeIdentifier)/libSongProcessing.a</ProcessingLib>
+    <DefineConstants Condition="'$(RuntimeIdentifier)'=='iossimulator-x64'">$(DefineConstants);INTEL_IOS_SIMULATOR</DefineConstants>
+    <ProcessingSdk>iphoneos</ProcessingSdk>
+    <ProcessingArch>arm64</ProcessingArch>
+    <ProcessingSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">iphonesimulator</ProcessingSdk>
+    <ProcessingSuffix Condition="'$(ProcessingSdk)'=='iphonesimulator'">-simulator</ProcessingSuffix>
+    <ProcessingArch Condition="'$(RuntimeIdentifier)'=='iossimulator-x64'">x86_64</ProcessingArch>
+  </PropertyGroup>
+  <ItemGroup>
+    <NativeReference Include="$(ProcessingLib)" Kind="Static" ForceLoad="true" Frameworks="Vision CoreGraphics CoreText ImageIO Accelerate AVFoundation PDFKit CoreML AudioToolbox" />
+  </ItemGroup>
+  <Target Name="BuildSongProcessing" BeforeTargets="PrepareForBuild" Inputs="RiffScan.swift;SongProcessing.m;AutoSheet.m;OnDeviceAudio.m;$(MSBuildProjectFullPath)" Outputs="$(ProcessingLib)">
+    <MakeDir Directories="obj/$(Configuration)/$(RuntimeIdentifier)" />
+    <Exec Command="xcrun --sdk $(ProcessingSdk) clang -arch $(ProcessingArch) -target $(ProcessingArch)-apple-ios16.0$(ProcessingSuffix) -O3 -fobjc-arc -c SongProcessing.m -o &quot;$(ProcessingLib).o&quot;" />
+    <Exec Command="xcrun --sdk $(ProcessingSdk) swiftc -parse-as-library -O -target $(ProcessingArch)-apple-ios16.0$(ProcessingSuffix) -emit-object RiffScan.swift -o &quot;$(ProcessingLib).swift.o&quot;" />
+    <Exec Command="xcrun ar rcs &quot;$(ProcessingLib)&quot; &quot;$(ProcessingLib).o&quot; &quot;$(ProcessingLib).swift.o&quot;" />
+  </Target>
+  <Target Name="PackPractice" BeforeTargets="PrepareForBuild" Condition="Exists('../pack-practice.py')">
+    <Exec Command="python3 &quot;../pack-practice.py&quot; &quot;obj/practice-pack.js&quot;" />
+  </Target>
+  <ItemGroup>
+    <BundleResource Include="Models/**/*" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="Platforms/iOS/PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
+    <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#13243a" />
+    <MauiAsset Include="obj/practice-pack.js" LogicalName="wwwroot/practice-pack.js" />
+    <Compile Include="$(WebRoot)/../TextTabDraft.cs" />
+    <Compile Include="../../src/GuitarPracticeLab.Web/ChordDetector.cs" Link="ChordDetector.cs" />
+    <Compile Include="$(WebRoot)/../SongRhythm.cs;$(WebRoot)/../SongChordAnalysis.cs" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <MauiAsset Include="Resources/Raw/wwwroot/*" LogicalName="wwwroot/%(Filename)%(Extension)" />
+    <MauiAsset Include="$(WebRoot)/scales.js;$(WebRoot)/fretboard-notes.js;$(WebRoot)/fretboard-map.js;$(WebRoot)/fretboard-map.css;$(WebRoot)/pi-microphone.js;$(WebRoot)/guitar-neck-surface.js;$(WebRoot)/tuner-neck.js;$(WebRoot)/live-tuner.js;$(WebRoot)/chord-shapes.js;$(WebRoot)/chord-focus-neck.js;$(WebRoot)/pdf-chord-alignment.js;$(WebRoot)/clean-chord-bars.js"
+               LogicalName="wwwroot/%(Filename)%(Extension)" />
+    <MauiAsset Include="$(WebRoot)/guitar-art/maple.webp;$(WebRoot)/guitar-art/rosewood.webp;$(WebRoot)/guitar-art/tuner.webp"
+               LogicalName="wwwroot/guitar-art/%(Filename)%(Extension)" />
+    <MauiAsset Include="$(WebRoot)/guitar-backgrounds/acoustic-amber.jpg;$(WebRoot)/guitar-backgrounds/electric-blue.jpg"
+               LogicalName="wwwroot/guitar-backgrounds/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

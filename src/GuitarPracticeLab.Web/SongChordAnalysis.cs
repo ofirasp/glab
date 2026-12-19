@@ -48,6 +48,7 @@ public sealed record SongChordAnalysis(int Shift, List<SongChordAnalysis.SongCho
 
     internal static async Task<List<(double[] Chroma, double[] Bass)?>> MeasureFrames(string audio, CancellationToken cancellation)
     {
+#if !IOS
         var info = new ProcessStartInfo("ffmpeg")
         {
             RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false
@@ -56,16 +57,23 @@ public sealed record SongChordAnalysis(int Shift, List<SongChordAnalysis.SongCho
                      "-ar", "16000", "-f", "s16le", "pipe:1" })
             info.ArgumentList.Add(argument);
 
+#endif
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(TimeSpan.FromMinutes(3));
+#if !IOS
         using var process = Process.Start(info) ?? throw new IOException("Could not start FFmpeg.");
         var errors = process.StandardError.ReadToEndAsync();
+#endif
         var bytes = new byte[ChordDetector.Size * 2];
         var samples = new double[ChordDetector.Size];
         var frames = new List<(double[] Chroma, double[] Bass)?>();
         try
         {
+#if IOS
+            using var stream = File.OpenRead(audio);
+#else
             var stream = process.StandardOutput.BaseStream;
+#endif
             // Estimate a stable concert-pitch offset from the opening minute.
             // Buffer complete windows, preserving sample positions and duration.
             var opening = new byte[bytes.Length * (ChordDetector.Rate * 60 / ChordDetector.Size)];
@@ -93,18 +101,22 @@ public sealed record SongChordAnalysis(int Shift, List<SongChordAnalysis.SongCho
             if (read == opening.Length)
                 while (await stream.ReadAtLeastAsync(bytes, bytes.Length, false, deadline.Token) == bytes.Length)
                     Measure(bytes);
+#if !IOS
             await process.WaitForExitAsync(deadline.Token);
             if (process.ExitCode != 0) throw new ArgumentException("Could not decode the original MP3.");
+#endif
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
         {
             throw new ArgumentException("Chord analysis timed out on this recording.");
         }
+#if !IOS
         finally
         {
             if (!process.HasExited) process.Kill(entireProcessTree: true);
             await errors;
         }
+#endif
         return frames;
     }
 

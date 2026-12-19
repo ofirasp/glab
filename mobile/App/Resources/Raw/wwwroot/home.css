@@ -1,0 +1,102 @@
+#homeMenu, #metro {
+  min-height:100dvh; display:grid; grid-template-rows:auto 1fr;
+  padding:clamp(12px,3vh,32px) clamp(16px,4vw,64px);
+  background:linear-gradient(110deg,#081120c9,#08112048),url("guitar-backgrounds/acoustic-amber.jpg") center/cover;
+  gap:clamp(12px,3vh,32px);
+}
+#homeMenu h1, #metro h1 { font-size:clamp(22px,4.3vh,36px); letter-spacing:-.025em }
+.menu-grid {
+  display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
+  gap:clamp(10px,2vh,20px); width:100%; max-width:1100px; justify-self:center;
+}
+.menu-grid button {
+  display:grid; justify-items:start; align-content:center; text-align:left; gap:5px;
+  font-size:clamp(21px,3.4vw,36px); padding:clamp(14px,3vw,38px);
+  border:1px solid #9cb5d090; border-radius:18px;
+  background:linear-gradient(100deg,#132438ed,#13243893);
+}
+.menu-grid button:active { background:#234365 }
+.menu-grid small { color:#d7e3f2; font-size:clamp(13px,1.9vw,18px); font-weight:400 }
+.menu-grid svg { width:clamp(26px,6vh,46px); height:auto; stroke:#ffda90; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none }
+#metro { background-image:linear-gradient(100deg,#081120cc,#08112060),url("guitar-backgrounds/electric-blue.jpg") }
+#metro header { grid-area:auto; gap:16px }
+.metro-panel {
+  width:min(100%,740px); place-self:center; text-align:center;
+  background:#101c2ee6; border:1px solid #647893; border-radius:22px;
+  padding:clamp(12px,3vh,32px) clamp(14px,5vw,52px);
+  display:grid; gap:clamp(6px,2vh,22px);
+}
+#beats { display:flex; gap:10px; justify-content:center }
+#beats i { height:12px; width:22%; border-radius:10px; background:#40536b }
+#beats i.on { background:#6cd3a1 }
+#beats i:first-child.on { background:#65a4ff }
+.bpm { font-size:20px; color:#bfcee0 }
+#tempo { font-size:clamp(54px,15vh,110px); font-weight:700; line-height:1; color:white; font-variant-numeric:tabular-nums }
+.slider-row, .metro-actions { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:14px }
+.slider-row, #metroStatus { color:#bdcfe4; font-size:14px }
+#slider { height:40px; margin:0; min-width:0 }
+.metro-actions { grid-template-columns:1fr 2fr 1fr }
+.metro-actions button { font-size:20px; min-height:clamp(44px,8vh,66px) }
+#start { background:#82e1b4; color:#10283a; border:none }
+#start.playing { background:#ffd48c }
+@media (orientation:portrait) and (max-width:600px) {
+  .menu-grid { grid-template-columns:1fr; grid-template-rows:repeat(4,1fr) }
+  .menu-grid button { grid-template-columns:auto 1fr; column-gap:16px; align-items:center }
+  .menu-grid svg { grid-row:span 2; width:34px }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  main header { gap:4px }
+  main header h1 { font-size:14px }
+  #homeMenu, #metro { padding-block:8px; gap:8px }
+  .menu-grid button { padding-block:8px }
+  .metro-panel { padding-block:10px; gap:6px }
+  #metro header button { padding-inline:14px }
+}
+
+#timingSettings { margin-left:auto; flex:none; width:44px; height:44px; padding:9px; display:grid; place-items:center }
+#timingSettings svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round }
+#menuBack:not([hidden])~#timingSettings { display:none }
+#micTiming { background:#101b2c; color:#eff5ff; width:min(760px,96%); max-width:96%; max-height:94dvh; padding:14px; border-radius:18px; border:1px solid #56728f; margin:auto }
+#micTiming::backdrop { background:#040c18ce }
+.timingHead,.timingRow,#micTiming label { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.timingHead h2 { font-size:20px; margin:0 }
+#micTiming :is(button,select) { font-size:15px; font-weight:650; width:auto; min-width:44px; min-height:44px; padding:6px 10px }
+#micTiming #timingExit { font-size:24px }
+.timingBody { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:12px }
+.timingGuide,.timingReadout { display:flex; flex-direction:column; gap:10px; justify-content:space-between; font-size:15px }
+.timingGuide p,#timingStatus { color:#bed0e5; line-height:1.35; margin:0 }
+#timingDevice { overflow-wrap:anywhere }
+.timingRow button { flex:1 }
+#micTiming :is(#timingApply,#timingStart) { background:#2968b6; flex:1.55 }
+#timingValue { min-width:82px; font-size:18px; font-weight:bold; text-align:center; color:#ffe3a2 }
+#timingPulse { display:grid; place-items:center; background:#203750; border-radius:14px; font-size:30px; font-weight:850; min-height:54px }
+#timingPulse.flash { background:#ffe3a2; color:#13253a }
+#timingStatus { min-height:40px; text-align:center }
+#timingDots { display:flex; gap:5px }
+#timingDots i { background:#384e68; flex:1; height:7px; border-radius:5px }
+#timingDots i.beat { background:#ffe3a2 }
+#timingDots i.heard { background:#72e5b6 }
+@media(max-width:560px){
+  .timingBody { grid-template-columns:1fr }
+  #micTiming { max-width:420px }
+  #timingPulse { min-height:80px }
+}
+@media(max-height:380px){
+  #micTiming { padding:8px 12px; max-height:98dvh }
+  .timingBody { margin-top:5px }
+  .timingGuide,.timingReadout { gap:5px; font-size:14px }
+  #timingPulse { min-height:38px }
+}
+
+#privacyDialog { box-sizing:border-box; margin:auto; width:min(94vw,640px); max-height:88dvh; overflow-y:auto; touch-action:pan-y; padding:0 20px 18px; border:1px solid #56728f; border-radius:18px; background:#101b2c; color:#eff5ff; text-align:left; font-size:16px; line-height:1.5 }
+#privacyDialog::backdrop { background:#040c18dd }
+#privacyDialog form { position:sticky; top:0; background:#101b2c; padding:10px 0; text-align:right }
+#privacyDialog button { min-height:44px; padding:8px 18px; font-size:16px }
+#privacyDialog h2,#privacyDialog h3 { color:#ffe3a2; margin:12px 0 6px }
+#privacyDialog p { margin:0 0 12px }
+#micTiming #openPrivacy { margin-left:auto; color:#ffe3a2; white-space:nowrap }
+
+#mainTiles {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr}
+@media (orientation:portrait) {
+  #mainTiles {grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+}

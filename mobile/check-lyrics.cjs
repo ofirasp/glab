@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const vm=require('node:vm'),fs=require('node:fs');
+const c=vm.createContext({});
+vm.runInContext(fs.readFileSync(__dirname+'/App/Resources/Raw/wwwroot/lyric-rows.js','utf8'),c);
+const row=(text,x,y)=>({text,x,y,height:.02});
+const result=c.lyricRows([row('םולש םלוע',120,.2),row('2026',50,.201),row('ויה',220,.2),row('Am',100,.18)]);
+assert.equal(result[0].text,'Am');
+assert.equal(result[1].text,'היו שלום עולם 2026');
+assert.equal(c.lyricRows([row('שלום עולם',50,.2)])[0].text,'שלום עולם');
+assert.equal(c.lyricRows([row('ןוֹלח',50,.2)])[0].text,'חלוֹן');

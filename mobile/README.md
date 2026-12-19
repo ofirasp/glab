@@ -1,13 +1,117 @@
 # Guitar Lab Mobile
 
-Workspace preparation for a standalone iPhone/iPad app, with Android planned.
-This folder currently contains the workspace and architecture plan; it does not
-yet contain a runnable mobile application.
+Standalone iPhone/iPad app, with Android planned.
+Home follows the Pi layout. Songs opens the scrollable offline library. Tools opens
+Guitar tuner, Metronome, Fretboard Map and Find the Note. Lessons opens
+saved HTTPS song lesson links online. Practice opens warm-ups and fitness,
+routines, chord drills, notes and scales, rhythm exercises and a free practice timer.
+Back returns to the previous menu. One-minute results and free practice totals
+stay on the device. Scales can use generated backing or a local audio file.
+The build uses Python 3 and pack-practice.py to bundle the shared exercise
+pages and artwork offline. Run mobile/practice-check.cjs with Node, Playwright
+and Chrome for layout, routine navigation and simulated microphone checks.
+The metronome uses four beats per bar with a first-beat accent, 40–220 BPM,
+and stops when leaving the screen or sending the app to the background. Choose Tuner to open the offline guitar tuner. It uses the Pi's live
+tuning controller, neck renderer, artwork and six presets with the native
+iOS microphone. Opening Tuner starts listening. Tap a string for manual
+mode or to recheck a confirmed string. Back stops capture and
+returns to the previous screen. The Pi microphone script supplies tuning tables and
+note names only. Mobile replaces the network adapter before use.
+ Touch answers and browser
+reference tones are enabled. Find the Note supports opt-in native iOS microphone
+capture. Play one note at a time. Pitch detection runs locally and sends
+frequency readings to the quiz. Headphones help avoid speaker bleed.
+Run `dotnet run --project mobile/PitchChecks` to test synthetic notes and noise.
+The browser checks simulate the microphone bridge. Verify permission, real
+guitar response and Silent mode playback on the phone.
+The app ID is provisional. Intel simulator build verified. Real guitar validation is pending.
+
+## Mobile practice layouts
+
+One Minute Changes, Change after a Bar and Strumming Timing use responsive
+phone and tablet screens. Setup stays separate from the live exercise. Tap a
+chord card to select its root, type and shape; Back retains the selection without
+an extra confirmation button. Recent pairs is on both chord exercise setup pages.
+Timing, Audio and chord selection each have their own page. During a round,
+Pause/Resume freezes the exercise clock and scoring; Stop ends the unfinished round.
+Existing microphone detection, saved history and strumming patterns are retained.
+
+Tuner stays in Tools, starts listening automatically and keeps its wooden guitar
+neck, frets and strings. Its tuning, automatic-string mode and reference tone are
+under the tuning row. Back leaves that settings page before leaving the tuner.
+Portrait Chord Focus uses larger lyrics with more space between lines and a
+scrollable lyric area above the fretboard.
+
+Fretboard Map and Find the Note show the wooden fretboard with their essential
+actions. The Settings icon opens separate display, notes/scales and sound pages.
+Back retains those choices. Find the Note offers Tap notes and Play guitar;
+opening Settings pauses microphone answers and returning resumes the selected
+input mode. Note hit areas, scoring, reference tones and native pitch detection
+still use the shared controllers. Pi pages are unchanged by these mobile layouts.
+
+Run `node mobile/check.cjs` from the repository root with Playwright and Chrome
+available to exercise the packaged web content offline at eight viewport sizes.
+This browser check does not exercise MAUI or iOS audio.
 
 Open [GuitarLab.Mobile.code-workspace](GuitarLab.Mobile.code-workspace) in VS Code.
 The workspace includes this folder and the existing Pi app source for reference.
 Both belong to the same Git repository: <https://github.com/ofirasp/glab>.
 VS Code Source Control uses that repository's existing `origin` connection.
+
+## Shared song data
+
+The agreed Apple library location is **iCloud Drive → Guitar Lab**.
+On the Mac this is `~/Library/Mobile Documents/com~apple~CloudDocs/Guitar Lab/`.
+Open Songs → Choose folder → iCloud Drive → Guitar Lab → Open.
+The app remembers the folder and refreshes when you enter the library or return to it from the background. Tap Sync to retry.
+If access expires, select the folder again. Allow time for iCloud to download audio.
+
+The version 1 library uses library.json and Songs/<id>.zip packages made by
+pack-library.py from verified Pi snapshots. Imports check SHA-256 before
+switching the active revision in Documents/SongCache. The importer also
+accepts loose song files at the folder root. Song Studio 2.4.38 checks the connected Pi about every 20 seconds while the
+browser tunnel is running. The Mac publishes new and updated Pi packages to
+the shared folder. Sync does not propagate deletions.
+
+Shared song notes and favorite stars travel both ways. Each client writes
+its own Edits/<writer>.json file. Edit times are UTC milliseconds, compared
+separately per field and song. Writer ID breaks ties. Keep device clocks
+synchronized. The Mac infers Pi edits from changed values and the song or
+library-use modification time, so multiple changes between polls may share
+the time of a later save. The phone queues edits locally until the folder
+is available. My notes, preferred shapes, capo and zoom remain local.
+The relay requires the Mac to be awake and connected. iCloud transfers
+may take longer than one poll. Reopen an active song to load updated media.
+
+Expand the sheet toolbar and tap Chords to browse or look up a chord.
+Tap a detected chord directly on the PDF for alternate shapes, capo and
+replacement choices. Unindexed scans support manual lookup only.
+
+Tap a title to open its sheet. Use the microphone icon for original or
+backing audio, drag the time slider to seek, or set A and B for a practice loop.
+The PDF scrolls continuously. Follow uses the Pi's continuous chord positions
+and alignment when available, with saved cues as a fallback. Chord Focus opens
+the Pi fretboard with lyrics extracted from the PDF. PDF View returns to the sheet.
+The chevron opens the PDF selector, count-in toggle, loop and sheet controls.
+Main and Auto PDF share one library entry when their stems and recordings match.
+The five-second count-in can be skipped or cancelled.
+The three transport shortcuts restart the track and move five seconds backward or forward.
+In portrait, Chord Focus shows extra lyric lines above a shorter fretboard.
+
+Notes pauses playback and opens in reading mode. Edit opens the keyboard for
+personal notes. Images displays offline attachments with pan and zoom. Riffs
+opens saved tabs with page navigation and looped song excerpts. Use the
+top-right selector for PDF, Animate, Notes or Text tab. Animate and Notes
+require extracted notes. Text tab appears when the riff has saved tab text.
+The selection is remembered per riff. Switching views keeps audio running. The Pi remains
+the source for the original notes, images and riff definitions.
+
+Chord Match sits beside the backing switch and listens locally when enabled.
+Use headphones. The app resamples input to 16 kHz for the Pi ChordDetector,
+checks the detected name against the timeline and colors matched segments.
+Pausing ends matching. Validate microphone routing and scoring with a real guitar.
+Run dotnet run --project mobile/PitchChecks to check generated notes and chords. Playback keeps the screen awake. Editing cues and publishing
+changes back to the Pi are outside this build.
 
 ## Planned implementation
 
@@ -44,3 +148,107 @@ workspace setup.
 
 Before implementing the complete app, validate audio/animation synchronisation,
 microphone capture, PDF rendering and offline cloud-folder access on devices.
+
+## Intel Mac simulator
+
+Use Xcode 26.0.1 with iOS 26.0 Universal Simulator and a .NET 10 SDK with
+the maui-ios workload. Run from the repository root. Set DOTNET to the path
+of the workload-enabled executable if the default SDK is different.
+Keep build output outside synced Documents folders because Finder metadata
+can prevent code signing.
+
+```sh
+bash mobile/build-intel-simulator.sh
+```
+
+The script stages sources in a temporary directory, verifies the executable
+and signature, and prints the app path. With one iOS 26 simulator booted,
+pass that path to `xcrun simctl install booted "$app"` then run
+`xcrun simctl launch booted com.ofirasp.guitarlab`.
+
+This build targets Intel simulators only. It cannot be installed on a physical device.
+
+## Import from an existing iCloud library (build 30)
+
+In Files or Finder, open iCloud Drive → Guitar Lab → Import. Add one
+folder per song. The folder name becomes its title. Wait for all source
+files to finish syncing before importing. Example layout:
+
+    Guitar Lab/
+      library.json
+      Songs/
+      Import/
+        Artist - Title/
+          song.mp3
+          chords.pdf
+          lyrics.txt
+          simple.pdf
+          backing.mp3
+
+Only the MP3 is required. The main MP3, main PDF and UTF-8 text file
+may have other names. Use the exact names simple.pdf and backing.mp3
+for the alternate tracks. A simple PDF needs a main PDF. Keep the total
+under 500 MiB and the lyrics under 256,000 bytes. Lyrics populate shared
+Notes and remain in the package.
+
+Without a main PDF, mobile builds a selectable Auto PDF from analyzed chords
+and optional lyrics. Hebrew lyrics run right to left. Instrumental sections
+show chord rows. Reprocess regenerates mobile drafts in the same song while
+preserving supplied PDFs. To add a sheet to a previously imported audio-only
+song, choose Reprocess on the song's menu.
+
+Keep the app open through import or reprocessing. Both use local HTDemucs
+vocal separation and the Pi chord and rhythm algorithms. Supplied backing
+tracks are kept. Use selectable PDF text and UTF-8 lyrics.txt in performance
+order, including repeats. Scanned pages cannot supply chord positions.
+On physical iPhones and iPads, import and reprocess align English or Hebrew
+lines to the isolated vocal track offline. Use one line per phrase. Hebrew
+matching ignores vowel marks and bracketed section headers while preserving
+the original display text. With no supplied text, the app looks for selectable
+Hebrew lines below chords in the main PDF. For mixed languages, use the
+dominant language throughout the supplied lyrics. Review line timing after
+processing, especially for ad-libs and long instrumental passages. Existing
+Hebrew timing is retained if a new alignment lacks sufficient evidence.
+The Intel simulator uses its separate timing estimator.
+
+To regenerate the bundled Hebrew model, first cache the Song Studio Hebrew
+XLS-R model and install the same conversion dependencies as models/export.py.
+Run the following from the mobile folder with Core ML Tools and Transformers
+on the Python path.
+
+    python3 models/export.py Hebrew /private/tmp
+    xcrun coremlcompiler compile /private/tmp/Hebrew.mlpackage App/Models
+    dotnet run --project LyricChecks
+
+LyricChecks also accepts paths to UTF-8 lyrics, float32 Hebrew logits (32
+columns per 20 ms frame), and mono 16 kHz signed 16-bit vocal samples.
+The Mac uses Song Studio's lyric tools and can generate a missing sheet.
+It needs .NET 10, Node, Python and the Song Studio audio tools.
+The finished package must fit within 512 MiB. Existing songs are left alone.
+
+On iPhone or iPad, open Songs, connect the Guitar Lab root with the folder
+icon, then tap Import, select a song folder and tap Import song. On Mac,
+choose iCloud Songs → Import from iCloud on the connection screen or Upload tab and
+select the song folder. Import once, then sync the other devices. Wait
+for iCloud to finish syncing before publishing from another device.
+Same-title imports are refused. Originals stay in Import. The Pi relay
+exports Pi packages and exchanges edits for songs it knows. It does not
+create new Pi songs from the cloud catalog.
+
+Cross-platform fixture test on the development Mac:
+    bash tools/mac-song-studio/import-check/run.sh
+
+Managing shared songs
+On mobile, open Songs and tap ••• beside a shared song. On Mac, open
+iCloud Songs and choose a song from the list. Reprocess reads the saved
+package and replaces the same library entry. It requires original audio.
+Supplied backing tracks are kept. Reprocessing uses the packaged files,
+so changes made later in Import are not picked up.
+
+Remove song requires confirmation. Devices running these versions drop
+the entry on the next sync. Mac 2.4.46 and mobile build 34 queue removal
+of the matching Pi song when Song Studio connects. A newer Pi edit blocks
+automatic deletion. Review it in Edit. Earlier cloud-only removals remain
+cloud-only. The Import folder is unchanged.
+Previous packages are kept under Guitar Lab/Recovery as ID-based ZIPs.
+Wait for sync to finish before changing a song on another device.

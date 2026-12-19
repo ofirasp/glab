@@ -1,0 +1,58 @@
+/* Responsive mobile exercise surfaces; never scale a desktop canvas to fit. */
+html:has(.mobile-exercise),body.mobile-exercise{height:auto!important;min-height:100%;overflow:auto!important;background:#101827!important;color:#edf3fd;font:16px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body.mobile-exercise main{display:block!important;max-width:1100px;height:auto!important;min-height:100dvh;margin:0 auto!important;padding:0!important}
+.mobile-exercise [hidden]{display:none!important}
+.mx-shell{display:flex;flex-direction:column;min-height:100dvh;padding:16px 18px;gap:16px}
+.mx-header{display:flex!important;align-items:center;gap:12px;height:auto!important;min-height:52px}
+.mx-header h1{font-size:22px!important;line-height:1.15;flex:1;min-width:0;margin:0}
+.mobile-exercise button,.mobile-exercise select{font:inherit;min-height:52px;border-radius:12px;border:1px solid #3c536e;color:#edf3fd;background:#1a2a3c;padding:10px 14px;touch-action:manipulation}
+.mobile-exercise button:focus-visible,.mobile-exercise select:focus-visible{outline:3px solid #8ec5ff;outline-offset:2px}
+.mobile-exercise button:disabled{opacity:.45}
+.mx-header .mx-icon{width:52px;flex:none;font-size:26px;padding:4px}
+.mx-header .mx-results{font-size:14px;padding:8px}
+.mx-page{display:flex;flex:1;flex-direction:column;gap:22px;min-width:0}
+.mx-page>p{margin:0;line-height:1.6}
+.mx-overline{text-transform:uppercase;letter-spacing:.06em;color:#b2c5db;font-size:13px}
+.mx-setup-grid{display:grid;gap:22px}
+.mx-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.mx-chord{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;width:100%;padding:12px 8px!important}
+.mx-chord small{font-size:13px;color:#b2c5db}
+.mx-name{display:block;font-size:34px;line-height:1.1;font-weight:750;text-align:center}
+.mx-diagram{width:100%;max-width:260px;margin:auto;min-width:0}
+.mx-diagram svg{width:100%;height:auto;max-height:290px;display:block}
+.mx-settings{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.mobile-exercise .mx-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;border-bottom:1px solid #3c536e;border-radius:0;background:transparent;text-align:left;padding:14px 2px;min-height:74px}
+.mx-row strong,.mx-row small{display:block}.mx-row strong{font-size:18px}.mx-row small{font-size:14px;color:#b2c5db;margin-top:4px}.mx-row>span:last-child{font-size:24px}
+.mx-duration{display:flex;align-items:center;justify-content:space-between;color:#b2c5db;padding:8px 2px}.mx-duration strong{font-size:24px;color:#edf3fd}
+.mobile-exercise .mx-primary{background:#2c68af;border-color:#4c8ed5;min-height:58px;font-weight:650;font-size:20px}
+.mx-page>.mx-primary{margin-top:auto;width:100%}
+.mx-page label,.mx-fields{display:flex;flex-direction:column;gap:10px;min-width:0;font-size:16px}
+.mx-page select{width:100%;font-size:18px}
+.mx-fields{gap:24px}.mx-picker-diagram{width:100%;max-width:260px;margin:0 auto}.mx-picker-diagram>.mx-name{margin-bottom:14px}
+.mx-shapes{display:flex;justify-content:center;align-items:center;gap:20px}.mx-shapes button{width:52px}
+.mx-page[data-page=timing] .bar-tempo-stepper{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:12px;align-items:center}
+.mx-page[data-page=timing] .bar-tempo-stepper input{width:100%;grid-column:auto!important;grid-row:auto!important;min-height:52px;text-align:center;font-size:36px;background:transparent;border:0;color:inherit}
+.mx-page[data-page=timing] .bar-tempo-stepper button{grid-column:auto!important;grid-row:auto!important;min-height:52px}
+.mx-page[data-page=timing] .bar-tempo-control{display:flex;flex-direction:column;gap:12px}
+.mx-page[data-page=timing] .bar-tempo-stepper input{order:1}.mx-page[data-page=timing] .bar-tempo-stepper button:last-child{order:2}
+.mx-live-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#b2c5db}.mx-live-meta strong{font-size:30px;color:#edf3fd;font-variant-numeric:tabular-nums}
+.mx-focus{display:grid;gap:22px;align-items:center;flex:1}.mx-now{display:flex;flex-direction:column;align-items:center;gap:12px}.mx-now>.mx-name{font-size:48px}.mx-next{text-align:center;font-size:24px;color:#b2c5db}
+.mx-feedback{font-size:15px;color:#b2c5db;min-height:22px;white-space:normal}
+.mobile-exercise .mx-transport{display:flex;gap:12px;grid-template-columns:none;flex-wrap:nowrap;padding:0;margin-top:auto}.mx-transport>.mx-primary{flex:1}.mx-transport>button{min-width:90px}
+.mx-rhythm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#1a2a3c;border-radius:16px;padding:22px}.mx-bpm{font-size:64px;line-height:1.1}.mx-strokes{font-size:28px;letter-spacing:8px}.mx-muted{color:#b2c5db}
+.mobile-exercise #timingPanel{flex:1;min-height:260px;background:transparent;padding:12px 0}.mobile-exercise .strum-live-center{height:auto;min-height:240px;gap:18px}.mobile-exercise #strumPulseRing{width:130px;height:130px}.mobile-exercise #strumLiveOffset{font-size:15px}.mobile-exercise #strumLiveFeedback{font-size:24px;text-align:center}.mobile-exercise #strumBeatDots{font-size:24px}
+#mobileBeats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}#mobileBeats>span{display:flex;flex-direction:column;align-items:center;padding:8px;background:#243a53;border-radius:12px;min-width:44px;font-size:20px}#mobileBeats>span.current{background:#2c68af;color:white}#mobileBeats i{font-style:normal;font-size:14px}#mobileBeats em{font-style:normal}
+.mobile-exercise dialog{max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important}
+@media(min-width:700px){
+ .mx-shell{padding:20px 26px}.mx-header h1{font-size:26px!important}.mx-setup-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center;flex:1}
+ .mx-page>.mx-primary{align-self:flex-end;max-width:360px}.mx-page[data-page^=pick]{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px}.mx-focus{grid-template-columns:1fr 1fr}
+ .mx-page[data-page=timing],.mx-page[data-page=audio]{max-width:620px;width:100%;margin:0 auto;justify-content:center}.mx-pair .mx-diagram svg{max-height:290px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .mx-shell{padding:8px 18px;gap:10px}.mx-header{min-height:48px}.mx-header h1{font-size:21px!important}.mx-overline{display:none}
+ .mx-setup-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}.mx-chord{min-height:130px}.mobile-exercise .mx-row{min-height:56px!important;padding-block:4px!important}
+ .mx-page{gap:12px}.mx-page[data-page^=pick]{display:grid;grid-template-columns:1fr 1fr;align-items:center}.mx-picker-diagram .mx-diagram svg{max-height:190px}.mx-fields{gap:12px}
+ .mx-focus{grid-template-columns:1fr 1fr;gap:16px}.mx-now{display:grid;grid-template-columns:auto minmax(0,150px);justify-content:center;gap:12px}.mx-now>small{display:none}.mx-now .mx-diagram svg{max-height:160px}.mx-live-meta strong{font-size:23px}.mx-feedback{display:none}
+ .mobile-exercise #timingPanel{min-height:120px;padding:0}.mobile-exercise .strum-live-center{min-height:120px;display:grid;grid-template-columns:100px 1fr;gap:6px 24px;max-width:500px;margin:auto}.mobile-exercise #strumPulseRing{grid-row:1/4;width:96px;height:96px}.mobile-exercise #strumLiveOffset{font-size:13px}.mobile-exercise #strumBeatDots{justify-content:center}.mobile-exercise #strumLiveProgress{bottom:0}
+ .mx-rhythm{padding:14px;gap:4px}.mx-bpm{font-size:46px}.mx-duration{padding:0}.mobile-exercise .mx-primary{min-height:52px}
+}

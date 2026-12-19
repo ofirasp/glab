@@ -1,0 +1,45 @@
+#practiceTiles{display:grid;grid-template-columns:minmax(165px,28%) 1fr;gap:14px;width:100%;max-width:1100px;justify-self:center}
+#practiceTiles nav,#practiceExercises,#freeSession{display:grid;gap:7px}
+#practiceTiles nav{grid-template-rows:repeat(6,1fr)}
+#practiceTiles button{background:#14263cef;border:1px solid #486481;text-align:left;padding:6px 14px;min-height:38px;font-size:clamp(15px,2vw,20px)}
+#practiceTiles [aria-pressed=true],#practiceTiles #startFree{background:#245fa7;border-color:#7cb7fb}
+#drillList{display:grid;align-items:center;background:#091626c9;padding:clamp(10px,2vw,24px);border-radius:18px}
+#practiceExercises button{padding:clamp(10px,2vh,24px) 16px;font-size:clamp(18px,2.6vw,28px)}
+#practiceExercises small,#freeTotal{display:block;font-size:clamp(13px,1.8vw,18px);color:#bbcee3;margin-top:4px;font-weight:400}
+#practiceExercises button::after{content:'›';float:right;color:#ffda90;margin-top:-1.5em}
+#freeSession{justify-items:center;align-content:center}
+#freeClock{font-size:clamp(42px,12vh,90px);font-variant-numeric:tabular-nums;color:#ffda90}
+#exerciseHost{position:fixed;inset:0;overflow:hidden;background:#0b1726;z-index:200}
+#exerciseHost iframe{display:block;border:0;transform-origin:top left;max-width:none;max-height:none}
+@media(orientation:portrait){
+ #practiceTiles{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ #practiceTiles nav{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
+ #practiceTiles nav button{padding:10px 8px;text-align:center}
+ #practiceExercises button{padding:18px 12px}
+}
+#practiceTiles nav{grid-area:auto;align-items:stretch}
+@media(orientation:landscape){
+ #practiceTiles nav{grid-template-columns:minmax(0,1fr)}
+ #practiceTiles nav button{padding:4px 8px}
+}
+@media(orientation:landscape) and (max-height:375px){
+ #practiceTiles nav{gap:4px}
+ #practiceTiles nav button{min-height:31px;font-size:14px}
+ #practiceExercises button{padding:6px 12px}
+ #drillList{padding:6px}
+ #freeSession{gap:3px}
+ #freeClock{font-size:32px}
+ #practiceTiles #freeSession button{min-height:32px;padding:3px 12px}
+}
+#practiceExercises button{display:flex;align-items:center;gap:12px}
+#practiceExercises button::after{margin:0 0 0 auto}
+#practiceExercises svg{width:clamp(25px,5vw,42px);height:auto;flex-shrink:0;color:#ffda90}
+@media(orientation:portrait){
+ #homeMenu:has(#practiceTiles:not([hidden])){padding:14px;gap:16px}
+ #practiceTiles{align-self:start;gap:16px}
+ #drillList{align-items:start;padding:0;background:none;gap:12px}
+ #practiceExercises{gap:10px}
+ #practiceExercises button{min-height:clamp(76px,11vh,115px);padding:12px 14px}
+ #practiceExercises svg{width:32px}
+ #practiceExercises small{font-size:14px}
+}

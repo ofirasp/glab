@@ -17,6 +17,7 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
     public static async Task<SongRhythm> Analyze(string path, CancellationToken cancellation)
     {
         const int rate = 8000, hop = 80, framesPerSecond = rate / hop;
+#if !IOS
         var info = new ProcessStartInfo("ffmpeg")
         {
             UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true
@@ -26,9 +27,12 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
             info.ArgumentList.Add(arg);
 
         using var process = Process.Start(info) ?? throw new IOException("Could not start audio analysis.");
+#endif
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         timeout.CancelAfter(TimeSpan.FromSeconds(60));
+#if !IOS
         var errors = process.StandardError.ReadToEndAsync();
+#endif
         var frames = new List<(double Pulse, double Bass)>();
         var buffer = new byte[hop * 2];
         const int size = 512;
@@ -38,7 +42,12 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
         var hann = Enumerable.Range(0, size).Select(i => .5 - .5 * Math.Cos(2 * Math.PI * i / (size - 1))).ToArray();
         try
         {
-            while (await process.StandardOutput.BaseStream.ReadAtLeastAsync(buffer, buffer.Length, false, timeout.Token) == buffer.Length)
+#if IOS
+            using var stream = File.OpenRead(path);
+#else
+            var stream = process.StandardOutput.BaseStream;
+#endif
+            while (await stream.ReadAtLeastAsync(buffer, buffer.Length, false, timeout.Token) == buffer.Length)
             {
                 Array.Copy(samples, hop, samples, 0, size - hop);
                 for (int i = 0; i < hop; i++)
@@ -58,18 +67,22 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
                 }
                 frames.Add((flux, bass));
             }
+#if !IOS
             await process.WaitForExitAsync(timeout.Token);
             if (process.ExitCode != 0) throw new ArgumentException("Could not decode the original MP3.");
+#endif
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
         {
             throw new ArgumentException("Rhythm analysis timed out.");
         }
+#if !IOS
         finally
         {
             if (!process.HasExited) process.Kill(entireProcessTree: true);
             await errors;
         }
+#endif
 
         if (frames.Count < 8 * framesPerSecond || frames.Max(frame => frame.Pulse) < .01)
             throw new ArgumentException("Could not find a steady rhythm. Enter BPM and meter manually.");

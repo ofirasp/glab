@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar Practice Lab</title>
+<link rel="stylesheet" href="fretboard-map.css">
+<link rel="stylesheet" href="mobile.css">
+<script defer src="scales.js"></script>
+<script defer src="fretboard-notes.js"></script>
+<script defer src="fretboard-map.js"></script>
+<script defer src="pi-microphone.js"></script>
+<script defer src="mobile.js"></script>
+<script defer src="tuner.js"></script>
+<script defer src="guitar-neck-surface.js"></script>
+<script defer src="tuner-neck.js"></script>
+<script defer src="live-tuner.js"></script>
+<link rel="stylesheet" href="tuner.css">
+<link rel="stylesheet" href="home.css">
+<script defer src="home.js"></script>
+<link rel="stylesheet" href="songs.css">
+<script defer src="chord-shapes.js"></script>
+<script defer src="chord-focus-neck.js"></script>
+<script defer src="pdf-chord-alignment.js"></script>
+
+<script defer src="clean-chord-bars.js"></script>
+<script defer src="song-controls.js"></script>
+<script defer src="riff-neck.js"></script>
+<script defer src="song-edits.js"></script>
+<script defer src="riff-note-timing.js"></script>
+<script defer src="pinch.js"></script>
+<script defer src="song-notes.js"></script>
+<script defer src="practice-pack.js"></script>
+<script defer src="lyric-rows.js"></script>
+<script defer src="songs.js"></script>
+<link rel="stylesheet" href="practice-mobile.css">
+<script defer src="practice-mobile.js"></script>
+<link rel="stylesheet" href="map-mobile.css">
+<script defer src="map-mobile.js"></script>
+<script defer src="mic-timing.js"></script>
+</head>
+<body>
+<section id="homeMenu" aria-label="Main menu">
+  <div class="home-title"><button id="menuBack" hidden>‹ Back</button><h1 id="menuTitle">Guitar Practice Lab</h1>
+    <button id="timingSettings" aria-label="Settings — microphone timing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9L19 4.2 21.8 7l-1.3 2.4.9 2L24 12v3l-2.6.6-.9 2 1.3 2.4-2.8 2.8-2.4-1.3-2 .9L14 25h-4l-.6-2.6-2-.9L5 22.8 2.2 20l1.3-2.4-.9-2L0 15v-3l2.6-.6.9-2L2.2 7 5 4.2l2.4 1.3 2-.9z" transform="translate(2 1) scale(.83)"/><circle cx="12" cy="12" r="3.6"/></svg></button></div>
+  <div id="mainTiles" class="menu-grid">
+    <button id="songsTab"><svg viewBox="0 0 32 32"><path d="M10 24V8l16-4v16M10 13l16-4"/><ellipse cx="6" cy="24" rx="4" ry="3"/><ellipse cx="22" cy="20" rx="4" ry="3"/></svg>Songs<small>Chord sheets, backing tracks and lessons</small></button>
+    <button id="practiceTab"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M13 10l9 6-9 6z"/></svg>Practice<small>Warm-ups, routines and drills</small></button>
+    <button id="toolsTab"><svg viewBox="0 0 32 32"><path d="M6 4v24M16 4v24M26 4v24"/><path stroke-width="6" d="M6 10v3M16 19v3M26 8v3"/></svg>Tools<small>Tuner, metronome and fretboard</small></button>
+  </div>
+  <div id="toolTiles" class="menu-grid" hidden>
+    <button id="openTuner"><svg viewBox="0 0 32 32"><path d="M8 4v9a8 8 0 0 0 16 0V4M16 21v8M13 29h6"/></svg>Guitar tuner<small>Live pitch and reference tones</small></button>
+    <button id="metroTab"><svg viewBox="0 0 32 32"><path d="M12 4h7l6 24H5zM15 24 27 5M21 11l4 3M8 21h14"/></svg>Metronome<small>Set a steady tempo</small></button>
+    <button id="fretboardMap"><svg viewBox="0 0 32 32"><path d="M3 8h26v16H3zM12 8v16M21 8v16M3 16h26"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg>Fretboard Map<small>Explore notes and intervals</small></button>
+  </div>
+  <div id="practiceTiles" hidden>
+    <nav aria-label="Practice categories"></nav>
+    <div id="drillList">
+      <div id="practiceExercises"></div>
+      <section id="freeSession" hidden>
+        <output id="freeClock">10:00</output>
+        <div><button id="lessFree" aria-label="One minute less">−</button>
+        <button id="startFree">Start</button><button id="moreFree" aria-label="One minute more">+</button></div>
+        <button id="finishFree" disabled>Finish and save</button>
+        <small id="freeTotal"></small>
+      </section>
+    </div>
+  </div>
+</section>
+<dialog id="privacyDialog" aria-label="Privacy policy"><form method="dialog"><button>Close</button></form>
+<h2>Guitar Lab by Bina</h2>
+<p>Privacy policy · December 15, 2026</p>
+<p>Bina does not collect your personal data through Guitar Lab. The app has no account system, advertising or third-party analytics.</p>
+<h3>Microphone</h3>
+<p>The tuner, calibration and listening exercises use microphone input to identify pitch, timing and chords on your device. Guitar Lab does not save or upload your microphone audio. You can turn access off in Settings under Privacy &amp; Security → Microphone. Touch exercises still work.</p>
+<h3>Library and practice</h3>
+<p>Practice results, settings and offline files stay on your device. If you select a shared folder, the app reads library files and writes edits such as notes and favorites there. People with access to that folder can read those edits. Your chosen storage provider, such as iCloud Drive, handles file sync under its own privacy terms.</p>
+<h3>Your choices</h3>
+<p>To remove local app data, delete the app. Shared files remain until you or the folder owner delete them separately. You can manage folder sharing in Files. Opening a lesson takes you to an external website with its own privacy policy.</p>
+<h3>Support</h3>
+<p>If you contact Bina, we use your message and reply address to respond and resolve the issue. We retain them only as needed for support or legal obligations. For privacy or deletion requests, use the App Support link on the App Store listing.</p>
+</dialog>
+<dialog id="micTiming" aria-labelledby="micHeading">
+  <div class="timingHead"><h2 id="micHeading">Microphone timing</h2><button id="openPrivacy">Privacy policy</button><button id="timingExit" aria-label="Close settings">×</button></div>
+  <div class="timingBody">
+    <div class="timingGuide">
+      <strong id="timingDevice">Device microphone</strong>
+      <p>Wear headphones. Wait four beats, then lightly mute the strings and strum down with each of eight beeps.</p>
+      <label>Pulse speed <select id="timingSpeed"><option value="40">40 BPM</option><option value="60">60 BPM</option></select></label>
+      <div class="timingRow"><button id="timingDemo">Hear pulse</button><button id="timingStart">Start calibration</button></div>
+    </div>
+    <div class="timingReadout">
+      <div id="timingPulse">♪</div><div id="timingDots"></div>
+      <div id="timingStatus" role="status"></div>
+      <div class="timingRow"><button id="timingMinus">−10 ms</button><output id="timingValue"></output><button id="timingPlus">+10 ms</button></div>
+      <div class="timingRow"><button id="timingReset">Reset</button><button id="timingApply">Apply correction</button></div>
+    </div>
+  </div>
+</dialog>
+<section id="exerciseHost" hidden></section>
+<section id="songs" hidden aria-label="Songs">
+  <div class="song-top">
+    <button id="songBack">‹ Back</button><button id="notesButton" hidden>Notes</button><h1 id="songTitle" dir="auto">Songs</h1>
+    <button id="songImport" aria-label="Import song"></button><button id="songFolder">Choose folder</button><button id="songSync" hidden>Sync</button>
+    <select id="sheetMode" aria-label="PDF version" hidden></select><button id="songGuide" hidden></button><span id="songMeter"></span><button id="focus" hidden>Chord Focus</button><button id="extra" hidden aria-label="Timing and sheet controls">⌄</button>
+  </div>
+  <dialog id="barWarning" aria-labelledby="barWarningTitle" aria-describedby="barWarningText">
+    <h2 id="barWarningTitle">Allow bar timing changes?</h2>
+    <p id="barWarningText">Each tap on the beat icon sets beat 1 at the current playback position. Changes save immediately and sync to your linked devices.</p>
+    <p>After you allow changes, tap the icon on beat 1. We’ll ask again after a minute without a tap.</p>
+    <p>Press and hold the beat icon to restore the original bar timing. You’ll be asked to confirm.</p>
+    <div><button id="barCancel" autofocus>Cancel</button><button id="barAllow">Allow changes</button></div>
+  </dialog>
+  <dialog id="barReset" aria-labelledby="barResetTitle" aria-describedby="barResetText">
+    <h2 id="barResetTitle">Restore original bar timing?</h2>
+    <p id="barResetText"></p>
+    <div><button id="resetCancel" autofocus>Cancel</button><button id="resetConfirm">Restore timing</button></div>
+  </dialog>
+  <dialog id="iconGuide" aria-label="Song controls">
+<header><b>Song controls</b><button id="guideClose"></button></header>
+<div id="guideRows"></div></dialog>
+<dialog id="songWork" aria-labelledby="songStep">
+    <div class="work-spinner" aria-hidden="true"></div>
+    <h2 id="songStep" role="status" aria-live="polite">Preparing song…</h2>
+    <p>Keep Guitar Lab open. This can take several minutes.</p>
+  </dialog>
+  <dialog id="manageSong" aria-labelledby="manageTitle">
+    <form method="dialog">
+      <h2 id="manageTitle" dir="auto"></h2>
+      <p id="manageHint"></p>
+      <button value="reprocess" id="reprocessSong">Reprocess</button>
+      <button type="button" id="removeSong">Remove song…</button>
+      <button value="remove" id="confirmRemove" hidden>Remove everywhere</button>
+      <button value="cancel" autofocus>Cancel</button>
+    </form>
+  </dialog>
+  <dialog id="importDialog">
+    <form method="dialog">
+      <h2>Import from iCloud</h2>
+      <p>In Files, open Guitar Lab → Import. Make a folder named after the song and add one MP3.</p>
+      <p>Optional files include chords.pdf, simple.pdf, lyrics.txt and backing.mp3. Without chords.pdf, the app creates a chord sheet from the music and any supplied lyrics. Without backing.mp3 the app makes a vocal-reduced track.</p>
+      <select id="importChoice" aria-label="Song folder"></select>
+      <p id="importEmpty">No folders yet. Add one in Files and reopen Import.</p>
+      <div><button value="cancel">Cancel</button><button value="import" id="importConfirm">Import song</button></div>
+    </form>
+  </dialog>
+  <div id="songStatus" role="status" hidden></div>
+  <div id="library">
+    <div class="song-tools"><input type="search" placeholder="Search songs" id="songSearch" aria-label="Search songs">
+      <select id="songSort" aria-label="Sort songs"><option value="az">A–Z</option><option value="recent">Recently played</option></select>
+      <span id="songCount"></span>
+    </div>
+    <div id="songListArea"><div id="songRows" tabindex="0"></div>
+      </div>
+  </div>
+  <div id="songPlayer" hidden>
+    <div id="beatStrip"></div><div id="sheetBar" hidden><button id="barTap" hidden>Bar starts now</button><button id="chordListButton" aria-label="Song chords">Chords</button><button id="paperColor" aria-label="Use lyric colors for PDF">Aa</button><button id="countToggle"></button><button id="loop"></button><button id="follow">Follow</button></div><div id="paper"><div id="sheetScroll"><div id="sheetCanvas"><div id="sheetMark" hidden></div></div></div>
+
+    </div>
+    <div id="chordPanel"><div class="neckTitle"><b id="chordNow">—</b><div id="lyricPair"><div dir="auto" id="lineNow"></div><div dir="auto" id="lineNext"></div><div dir="auto" id="moreLyrics"></div></div><span id="chordNext"></span></div><div id="songNeck"></div></div>
+    <div id="transport">
+      <div class="scrubber"><span id="position">0:00</span><input type="range" min="0" max="1" value="0" step=".05" id="seekSong" aria-label="Song position"><span id="length">0:00</span></div>
+      <div class="play-row">
+        <button id="vocals"></button><button id="chordMatch" aria-label="Chord match" aria-pressed="false"></button><button id="restart" aria-label="Restart">⏮</button><button id="rewind">−5s</button><button id="playSong">Play</button><button id="forwardSong">+5s</button>
+        <select hidden id="trackSelect" aria-label="Track"><option value="original">Original</option><option value="backing">Backing</option></select>
+        <select id="songSpeed" aria-label="Playback speed"><option>0.5×</option><option>0.75×</option><option>0.9×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option></select>
+        <button id="songMute">Mute</button><input id="songVolume" aria-label="Song volume" type="range" min="0" max="100" value="100">
+      </div>
+    </div>
+  </div>
+  <dialog id="countDialog" aria-label="Song starts in five seconds">
+    <button id="countCancel"></button><span>Get ready</span>
+    <strong id="countNumber" role="timer">5</strong><button id="countSkip">Start now</button>
+  </dialog>
+  <dialog id="timelineDialog" aria-labelledby="tlTitle">
+    <form id="tlForm">
+      <strong id="tlTitle">Chords &amp; timing</strong>
+      <select id="tlSelect" aria-label="Chord change"></select>
+      <div class="tlRow"><label>Chord<input id="tlChord" maxlength="30" autocorrect="off" autocomplete="off" spellcheck="false"></label>
+      <label>Start (seconds)<input id="tlStart" inputmode="decimal" autocomplete="off"></label></div>
+      <div class="tlRow"><button type="button" id="tlEarlier">−0.1 s</button><button type="button" id="tlNow">Use playhead</button><button type="button" id="tlLater">+0.1 s</button></div>
+      <div class="tlRow"><button type="button" id="tlAdd">Add change</button><button type="button" id="tlRemove">Remove change</button></div>
+      <small id="tlHelp" role="status"></small>
+      <div class="tlRow"><button type="button" id="tlCancel">Cancel</button><button type="submit" id="tlSave">Save changes</button></div>
+    </form>
+  </dialog>
+  <dialog id="songNotes" aria-label="Song notes">
+    <div class="noteTabs" role="tablist" aria-label="Song notes sections">
+      <button role="tab" id="readNotes" autofocus>Notes</button>
+      <button role="tab" id="seeImages">Images</button>
+      <button role="tab" id="seeRiffs">Riffs</button>
+      <button id="riffView" hidden></button>
+      <button id="closeNotes" aria-label="Close song notes">✕</button>
+    </div>
+    <section id="noteReading">
+      <b id="noteTitle" dir="auto"></b><div class="lessonActions"><button id="watchLesson">Add Lesson</button>
+      <button id="removeLessonLink" aria-label="Remove lesson link" hidden>×</button>
+      <button id="editTimeline" hidden>Edit chords &amp; timing</button></div>
+      <dialog id="lessonConfirm" aria-labelledby="lessonQuestion">
+        <strong id="lessonQuestion">Remove the lesson link from this song?</strong>
+        <p role="alert" id="removeLessonError"></p>
+        <div class="lessonActions"><button id="keepLesson" autofocus>Cancel</button><button id="unlinkLesson">OK</button></div>
+      </dialog>
+      <form id="lessonForm" hidden novalidate>
+        <label for="lessonAddress">Lesson URL</label>
+        <input id="lessonAddress" type="url" inputmode="url" placeholder="https://…" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" aria-describedby="lessonError">
+        <small id="lessonError" role="alert"></small>
+        <div class="lessonActions"><button type="button" id="cancelLesson">Cancel</button><button class="primary" type="submit">Save Link</button></div>
+      </form>
+      <div class="noteTools"><small>Shared song notes</small><button id="editShared">Edit shared</button></div>
+      <textarea hidden id="sharedText" aria-label="Shared song notes" maxlength="10000" dir="auto" rows="4"></textarea>
+      <div id="originalNotes" dir="auto"></div>
+      <div class="noteTools"><small>My notes <span>On this device</span></small><button id="editNotes">Edit</button></div>
+      <div id="notePreview" dir="auto"></div>
+      <textarea id="localNotes" aria-label="My notes" dir="auto" hidden rows="4"></textarea>
+    </section>
+    <section id="noteMedia" hidden>
+      <div class="noteTools" id="riffTools" hidden>
+        <select id="riffChoice" aria-label="Riff part"></select>
+        <span id="riffTimes"></span><button id="riffPlay"></button><button id="editRiff"></button><button id="addRiff"></button>
+      </div>
+      <div class="noteTools" id="mediaTools">
+        <button id="mediaPrev" aria-label="Previous">‹</button><span id="mediaCount"></span><button id="mediaNext" aria-label="Next">›</button>
+        <button id="mediaFit" aria-label="Fit to width">100%</button>
+      </div>
+      <div id="riffStage" hidden>
+        <svg id="riffNeck" role="img" hidden></svg>
+
+        <pre id="riffText" dir="ltr" hidden></pre>
+        <div id="riffFoot"><span id="riffPlayerStatus"></span><input type="range" step=".01" id="riffSeek" aria-label="Riff position"></div>
+      </div>
+      <div id="mediaFrame"><div id="mediaPaper"><img id="mediaImage" alt="Song reference" hidden><div id="riffMark" hidden></div></div>
+        <pre id="mediaMessage" role="status"></pre>
+      </div>
+    </section>
+  </dialog>
+</section>
+<section id="metro" hidden aria-label="Metronome">
+  <header><button id="metroBack">‹ Back</button><h1>Metronome</h1></header>
+  <div class="metro-panel">
+    <div id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="bpm"><output id="tempo" for="slider">80</output> BPM</div>
+    <div class="slider-row">40<input id="slider" aria-label="Tempo in beats per minute" type="range" min="40" max="220" value="80">220</div>
+    <div class="metro-actions"><button id="minus">−5</button><button id="start">Start</button><button id="plus">+5</button></div>
+    <div id="metroStatus" role="status">4 beats per bar · accented first beat</div>
+  </div>
+</section>
+<main hidden>
+<header>
+<button id="mapBack" aria-label="Back">‹ Back</button>
+<h1>Fretboard Map</h1>
+<button id="mapHelp">Help</button>
+</header>
+<nav>
+<button id="explore" class="active">Explore notes</button>
+<button id="quiz">Find the Note</button>
+<button id="labels" aria-pressed="false">Show intervals</button>
+<button id="tunerTab">Tuner</button>
+</nav>
+<div class="settings">
+<label>Highlight note<select id="highlight">
+<option value="">All notes</option>
+</select>
+</label>
+<label>Root / key<select id="mapKey">
+</select>
+</label>
+<label>Scale filter<select id="mapScale">
+<option value="">All notes</option>
+<option value="major">Major</option>
+<option value="minorPentatonic">Minor pentatonic</option>
+</select>
+</label>
+<label id="mapMicOption" class="check" hidden>
+<input type="checkbox" id="mapMic"> Use mic</label>
+<label class="check">
+<input id="accidentals" type="checkbox"> Include ♯ / ♭</label>
+</div>
+<section class="board">
+<div class="readout">
+<strong id="mapTarget">Tap a note</strong>
+<span id="mapDetail">Standard tuning · no capo</span>
+<span id="score">
+</span>
+</div>
+<div id="mapBoard">
+</div>
+<div class="legend" id="mapLegend">High E at top · low E at bottom · red = root · blue = note</div>
+</section>
+<footer>
+<button id="lower" aria-label="Lower frets">‹ Frets</button>
+<strong id="range">Open–4</strong>
+<button id="higher" aria-label="Higher frets">Frets ›</button>
+<button id="hearMap" disabled>Hear note</button>
+<label>Volume<input id="mapVolume" aria-label="Map volume" type="range" min="0" max="100" value="40">
+</label>
+<button id="mapMute" aria-pressed="false">Mute</button>
+<button id="skip" hidden>Skip</button>
+</footer>
+<p id="mapMessage" role="status">Tap any note to hear it. Use the arrows to explore frets 0–24.</p>
+</main>
+<section id="tuner" hidden>
+<header><button id="backToMap">‹ Back</button><h1>Guitar tuner</h1>
+</header>
+<div class="tuner-instrument"><svg id="tunerNeck" aria-hidden="true" preserveAspectRatio="none"></svg><div id="strings" class="strings tuner-neck" aria-label="Guitar strings, high E at the top and low E at the bottom"></div></div>
+<div class="tuner-readout">
+  <div class="note" id="note">E2</div>
+  <div class="muted" id="freq">82.41 Hz · reference</div>
+  <div class="tuner-gauge" aria-label="Tuning target: center. Flat: tighten. Sharp: loosen.">
+    <div class="track"><span class="tuner-center-zone" aria-hidden="true"></span><span class="tuner-center-mark" aria-hidden="true"></span><span id="needle"></span></div>
+    <div class="tuner-scale"><span>Flat · Tighten →</span><strong>▲ TARGET</strong><span>← Loosen · Sharp</span></div>
+  </div>
+  <div id="tuning">Pluck one string at a time</div>
+  <strong id="guitarInTune" role="status" hidden>✓ Guitar in tune</strong>
+  <div class="tuner-score">
+    <output id="tunerLastScore">Last string · —</output>
+    <meter id="tunerScoreMeter" min="0" max="100" value="0" aria-label="Last string tuning score" hidden></meter>
+  </div>
+  <button id="tunerSettings" type="button"><span id="tunerSettingsName">Standard tuning</span><span aria-hidden="true">›</span></button>
+</div>
+<div class="row tuner-controls">
+  <label hidden>Microphone <select id="tunerDevice"><option value="default">default</option></select></label>
+  <label class="tunerinput">Tuning <select id="tunerTuning"></select></label>
+  <button id="tunerAuto" aria-pressed="true">Auto string</button>
+  <button id="tone">Play tone</button>
+</div>
+<div id="status" role="status"></div></section>
+
+
+<dialog id="mapHelpDialog">
+<h2>Find your way around the guitar</h2>
+<p>The thin high E string is at the top, and the thick low E is at the bottom. Open means fret 0. Each fret raises the pitch by one semitone; fret 12 repeats the open note one octave higher.</p>
+<p>
+<b>Explore:</b> tap a note to hear it. Highlight a note to find its positions. Include ♯ / ♭ to show all twelve pitches. A scale filter automatically includes its sharps or flats; dim dots are outside that scale.</p>
+<p>
+<b>Intervals:</b> R means root, 3 means major third, ♭3 means minor third, and 5 means fifth, all relative to Root / key. These labels describe the sound of the note in the key.</p>
+<p>
+<b>Find the Note:</b> tap any visible position with the requested note name, in any octave. Names are hidden until you answer. Hear target gives an audio hint. Correct answers move to the next question. Changing the fret range or filter chooses a new question.</p>
+<p><b>Use mic:</b> In Find the Note, allow microphone access and play one clean note at a time. Any octave counts. Damp the other strings. Use headphones for hints. Audio stays on your device.</p>
+<button id="mapCloseHelp">Close</button>
+</dialog>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;top:0;left:0;width:0;height:0;pointer-events:none"><defs>
+  <!-- Map sRGB luminance from #ffe3a2 (current lyric) to #16263b (chord panel). -->
+  <filter id="lyricPaper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="-.19426 -.65351 -.06596 0 1
+      -.15758 -.53009 -.05351 0 .890196
+      -.08588 -.28889 -.02915 0 .635294
+      0 0 0 1 0"/>
+  </filter>
+</defs></svg>
+</body>
+</html>

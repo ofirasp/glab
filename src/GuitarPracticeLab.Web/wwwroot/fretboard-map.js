@@ -48,7 +48,7 @@ async function sound(note){
  ignoreMicUntil=performance.now()+1300;micStable=0;
  if(!note){message('Choose a note first.');return;}
  if(muted||Number(el('mapVolume').value)===0){message('Sound is muted. Unmute or raise Volume to hear the note.');return;}
- try{context??=new AudioContext();if(!master){master=context.createGain();master.connect(context.destination);volume();}await context.resume();if(document.hidden)return;stopAudio();
+ try{if(window.toneContext){context=window.toneContext(context);if(master?.context!==context)master=null;}else context??=new AudioContext();if(!master){master=context.createGain();master.connect(context.destination);volume();}await context.resume();if(document.hidden)return;stopAudio();
   const o=context.createOscillator(),g=context.createGain(),t=context.currentTime;o.type='triangle';o.frequency.value=440*2**((note.midi-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.65,t+.015);g.gain.setValueAtTime(.65,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+.95);o.connect(g).connect(master);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+1);message('Playing '+note.name+' · '+Math.floor(note.midi/12-1)+' octave.');
  }catch(e){message('Could not play the reference note: '+e.message);}
 }

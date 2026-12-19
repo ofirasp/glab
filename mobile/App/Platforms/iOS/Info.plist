@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>XSAppIconAssets</key><string>Assets.xcassets/appicon.appiconset</string>
+  <key>NSCameraUsageDescription</key><string>Take a picture of guitar tablature to create a riff.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Listen to your guitar for practice exercises, Chord Match, Guitar Tuner and Find the Note. Audio is processed on this device.</string>
+  <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+  <key>UILaunchScreen</key><dict/>
+  <key>UISupportedInterfaceOrientations</key>
+  <array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+</dict></plist>

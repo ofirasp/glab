@@ -1,0 +1,137 @@
+@media(orientation:landscape) and (max-height:500px){
+ .mx-setup-grid{align-items:center}
+ .mobile-exercise .mx-chord{gap:4px;padding:7px!important;min-height:0}
+ .mx-chord .mx-name{font-size:24px}
+ .mx-chord .mx-diagram svg{max-height:clamp(104px,calc(100dvh - 225px),200px)}
+ .mx-chord small{font-size:12px}
+ .mx-page:has(.mx-pair){display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr auto;gap:8px 22px}
+ .mx-page:has(.mx-pair) .mx-setup-grid{display:contents}
+ .mx-page:has(.mx-pair) .mx-pair{grid-row:1/3;align-self:center}
+ .mx-page:has(.mx-pair) .mx-settings{align-self:center}
+ .mx-page:has(.mx-pair)>.mx-primary{grid-column:2}
+ .mx-page:has(.mx-pair) .mx-row strong{font-size:16px}
+ .mx-page:has(.mx-pair) .mx-row small{margin:0;font-size:13px}
+}
+@media(orientation:landscape){
+ main:has(#cleanPanel:not([hidden])){max-width:1200px}
+ #cleanPanel{grid-template-columns:1fr 1fr}
+ #cleanStrings{grid-template-columns:1fr 1fr;gap:10px}
+ #cleanStrings>*{font-size:18px;padding:15px}
+}
+@media(orientation:portrait){
+ body:not(.mobile-exercise) main{height:auto;min-height:0;grid-template-rows:auto;grid-auto-rows:auto;align-content:start;gap:14px;margin:auto;padding:12px}
+ body:not(.mobile-exercise) header{flex-wrap:wrap}
+ body:not(.mobile-exercise) main button,body:not(.mobile-exercise) select{min-height:46px}
+ body:not(.mobile-exercise) .settings{display:grid;grid-template-columns:1fr 1fr}
+ body:not(.mobile-exercise) .settings label{font-size:15px}
+ #message, #instruction{white-space:normal;height:auto;font-size:15px;line-height:1.4}
+ #cleanPanel{grid-template-columns:1fr;gap:14px}
+ #cleanBoard{grid-template-rows:auto auto;gap:10px}
+ #cleanDiagram svg{display:block;width:min(100%,41dvh);height:auto;margin:auto}
+ #cleanStrings{grid-template-columns:repeat(3,1fr)}
+ #cleanStrings>*{font-size:15px;padding:12px 2px}
+ main:has(#cleanPanel) footer{flex-wrap:wrap}
+ main:has(#cleanPanel) #start{width:100%}
+ main:has(#question) .settings{grid-template-columns:1fr}
+ #guessLevel{flex:1;min-width:0}
+ #question{flex-direction:column;min-height:24dvh;padding:24px 12px}
+ #question small{font-size:16px}
+ #diagram{height:auto;width:min(100%,29dvh);max-width:300px}
+ #answers,#compareChoices{grid-template-columns:1fr 1fr}
+ #answers:empty{display:none}
+ #answers button{min-height:60px}
+ main:has(#question) footer{display:grid;grid-template-columns:1fr 1fr}
+ #nextGuess{grid-row:1;grid-column:1/-1}
+ main:has(#question) footer label{grid-column:1/-1;justify-content:center;padding:10px}
+ #guessVolume{width:60%}
+ body main:has(#scaleBack){margin:0 auto;height:auto}
+ #scaleKey{width:100%}
+ main:has(#scaleBack) .settings{grid-template-columns:1fr 2fr}
+ #directionLabel{grid-column:1/-1}
+ .board{grid-template-rows:auto auto auto;gap:10px}
+ #fretboard svg{width:100%;height:auto}
+ .legend,.options,main:has(#scaleBack) footer{flex-wrap:wrap;height:auto;gap:10px}
+ .legend{font-size:13px}
+ .legend span:last-child{width:100%;text-align:center}
+ .options label{font-size:17px;justify-content:center}
+ #followOptions label{flex-basis:45%}
+ .tempo{flex:1 0 100%}
+ main:has(#scaleBack) footer{justify-content:center}
+ main:has(#exercisePanel){height:100dvh!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;align-content:stretch!important;gap:8px!important}
+ #exercisePanel{grid-template-columns:1fr;grid-template-rows:clamp(105px,17dvh,210px) minmax(0,1fr)}
+ #exerciseList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #exerciseList .exercise-topic{grid-column:1/-1}
+ #exerciseList button{padding:5px;gap:3px}
+ #exerciseList small{display:none}
+ .exercise-body{grid-template-columns:1fr;align-content:start}
+ #exerciseImage{max-height:26dvh;object-fit:contain}
+ .frame-labels span{white-space:normal}
+ #exercisePanel footer{flex-wrap:wrap}
+ #timerStatus{display:none}
+ #exercisePanel #next{margin-left:auto}
+ main:has(.routine-layout){height:100dvh!important;grid-template-rows:auto minmax(0,1fr)!important;align-content:stretch!important}
+ .routine-layout{grid-template-rows:auto minmax(300px,1fr)!important;overflow:auto}
+ .setup{gap:7px}
+ .setup h2,.setup .explanation{display:none}
+ .session-controls{gap:6px}
+ .session-controls #openExercise{flex:1;min-width:110px;padding:6px}
+ #plan li{font-size:16px}
+}
+
+body.scale-body{background:#101827!important}
+body.scale-body main.scale-screen{
+ display:grid;height:100dvh;max-width:1100px;margin:auto;padding:12px 18px;gap:12px;
+ grid-template-rows:auto auto minmax(220px,1fr) auto auto;align-content:stretch;
+}
+.scale-screen header,.scale-meta,.scale-panel-head,.scale-volume{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scale-screen header{flex-wrap:nowrap}
+.scale-screen h1{font-size:22px}
+.scale-meta{font-size:14px;color:#b6c7db;font-weight:600}
+.scale-screen button,.scale-screen select,.scale-screen #scaleBack{min-height:52px;min-width:48px;border-radius:12px;background:#293950;border:1px solid #4c627c;font-size:16px}
+.scale-screen :is(#scaleBack,#editScale){display:grid;place-items:center;width:52px;padding:0;font-size:26px}
+#editScale svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+.scale-screen .board{display:grid;grid-template-rows:auto minmax(170px,1fr) auto;background:none;padding:0;gap:10px}
+.scale-screen .readout{height:auto;display:grid;grid-template-columns:1fr;justify-items:center;gap:4px}
+.scale-screen #target{font-size:36px;color:#edf3fd;line-height:1.1;text-align:center;min-width:0}
+.scale-screen #detail{font-size:16px;color:#b6c7db}
+.scale-screen #progress{position:absolute;right:20px;font-size:14px}
+.scale-screen #fretboard{position:relative;background:#192c3c;border-radius:14px;overflow:hidden}
+.scale-screen #fretboard svg{position:absolute;inset:0;width:100%;height:100%}
+.scale-screen .legend{height:auto;font-size:13px}
+.scale-screen .legend span:last-child{display:none}
+body.scale-body main footer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#scaleSteps{grid-column:1/-1;display:grid;grid-template-columns:52px 1fr 52px;gap:12px}
+#scaleSteps :is(#previous,#next){min-width:0;font-size:26px;padding:0}
+.scale-screen #play,#scaleSettings .primary,#scaleSettings button.active{background:#2c68af;border-color:#669ddd}
+.scale-screen #message{white-space:normal;line-height:1.35;height:auto;font-size:14px;color:#b6c7db}
+#scaleSettings{padding:0;width:min(530px,94vw);max-height:94dvh;overscroll-behavior:contain}
+.scale-panel-head{position:sticky;top:0;z-index:2;background:#192639;border-bottom:1px solid #3c536e;padding:10px 16px;font-size:19px}
+.scale-options{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px}
+#scaleSettings nav button{padding:6px;flex:1;font-size:15px}
+#scaleSettings .settings{display:grid;grid-template-columns:minmax(76px,1fr) 2fr;gap:12px}
+#scaleSettings .settings label{display:grid;gap:5px;font-size:14px}
+#scaleSettings select{width:100%;min-width:0}
+#scaleSettings :is(#directionLabel,#trackLabel,#positionLabel){grid-column:1/-1}
+#scaleSettings .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#scaleSettings .options label{min-height:44px;white-space:normal;gap:6px;font-size:15px}
+#scaleSettings #trackInfo{grid-column:1/-1}
+#scaleSettings .volume{flex:1}
+#scaleSettings input[type=range]{width:100%;height:30px}
+@media(orientation:landscape){
+ body.scale-body main.scale-screen{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(145px,1fr) auto auto;gap:6px 16px;padding:7px 14px}
+ .scale-screen .board,.scale-screen footer,.scale-screen #message{grid-column:1/-1}
+ .scale-screen .board{grid-template-rows:auto minmax(125px,1fr);gap:4px}
+ .scale-screen .readout{display:flex;justify-content:center;gap:16px}
+ .scale-screen #target{font-size:23px}
+ .scale-screen .legend{display:none}
+ body.scale-body main footer{display:flex;justify-content:center;gap:16px;flex-wrap:nowrap}
+ #scaleSteps{grid-column:auto;grid-template-columns:50px 150px 50px}
+ .scale-screen footer>button{width:110px}
+ .scale-screen #message{text-align:center;font-size:13px}
+ .scale-screen button,.scale-screen #scaleBack{min-height:44px}
+}
+@media(orientation:portrait){
+ body.scale-body main.scale-screen .board{grid-template-rows:auto clamp(230px,42dvh,440px) auto;align-content:center;gap:16px}
+ .scale-screen #fretboard{aspect-ratio:auto}
+ .scale-screen #target{font-weight:800}
+}

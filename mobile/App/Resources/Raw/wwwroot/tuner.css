@@ -1,0 +1,108 @@
+.tuner-instrument{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #40536b;border-radius:16px;background:radial-gradient(ellipse at 50% 45%,#24302e,#101a25 80%)}
+#tunerNeck{position:absolute;inset:0;width:100%;height:100%}
+#strings.tuner-neck{position:absolute;inset:0;pointer-events:none}
+.tuner-neck button{position:absolute;left:var(--string-x);top:var(--string-y);transform:translate(-50%,-50%);width:52px;min-width:0;height:var(--string-height,32px);min-height:0;padding:1px 6px;font-size:15px;border-radius:20px;background:#192533eb;border:1px solid #8c9b9c;color:#f7efe4;pointer-events:auto;box-shadow:0 2px 5px #0008}
+.tuner-neck button.active{border:2px solid #ffcf78;box-shadow:0 0 8px #ffcf7844}
+.tuner-neck button.string-in-tune{background:#235a43;border-color:#8af0b4;color:#fff}
+.tuner-neck button.string-out-of-tune{background:#683c1e;border-color:#ffac5d;color:#fff}
+.tuner-neck button.heard{box-shadow:0 0 9px #b9d9be99}
+#guitarInTune{color:#8af0b4;font-weight:800}
+.tuner-readout{display:grid;align-content:center;gap:9px;min-width:0}
+.tuner-score{display:grid;gap:4px;margin:0 8px;font-size:14px;color:#c7d6eb}
+.tuner-score meter{width:100%;height:15px;accent-color:#72dfa5}
+.tuner-controls{grid-column:1/-1;justify-content:center;align-items:center}
+.tuner-controls button{white-space:nowrap;font-size:16px}
+.tuner-gauge{padding-top:8px}
+.tuner-gauge .track{background:linear-gradient(90deg,#aa6648 0%,#344257 44%,#205c48 44%,#205c48 56%,#344257 56%,#aa6648 100%);border:1px solid #8196ae;height:18px}
+.tuner-center-zone{position:absolute;left:44%;width:12%;height:100%;border:1px solid #8de4b0;border-radius:3px;background:#7de7a320}
+.tuner-center-mark{position:absolute;left:50%;top:-8px;bottom:-8px;width:3px;transform:translateX(-50%);background:#8ff3b6;box-shadow:0 0 5px #77e6ab}
+#needle{z-index:1;border:1px solid #111827;box-shadow:0 0 0 1px #ffffff66;border-radius:3px;height:30px;top:-7px}
+#needle.waiting{opacity:.3}
+.tuner-scale{display:flex;justify-content:space-between;align-items:center;margin:8px 8px 0;font-size:11px;color:#e0c5ae;gap:4px}
+.tuner-scale strong{font-size:10px;color:#8ff3b6;white-space:nowrap}
+#tuning{min-height:38px;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1.2}
+#tuning[data-direction="tighten"],#tuning[data-direction="loosen"]{color:#ffc38b;font-weight:700}
+#tuning.in-tune{color:#72dfa5;font-weight:750}
+
+#tunerTab { color:#ffda90; background:#3d3429; border-color:#876c42 }
+#labels { grid-column:auto }
+#tuner {
+  display:grid; height:100dvh; max-width:1440px; margin:auto; padding:12px;
+  grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  gap:12px; text-align:center;
+}
+#tuner header, #status { grid-column:1/-1 }
+#tuner header { grid-row:1; justify-content:space-between }
+#listen[aria-pressed=true], #tunerAuto[aria-pressed=true] { color:#9aefc2; background:#173e35; border-color:#509e80 }
+#status { font-size:13px; color:#bbccdf; min-height:18px }
+#note { font-size:clamp(40px,9vh,90px); font-weight:750; line-height:1.05 }
+#freq { color:#bdd1e8; font-variant-numeric:tabular-nums }
+.track { position:relative; border-radius:6px; margin:0 10px }
+#needle { position:absolute; width:6px; left:50%; transform:translateX(-50%); background:#fff; transition:left .09s linear }
+.tuner-controls { display:flex; gap:10px }
+.tunerinput { display:flex; align-items:center; gap:8px; font-size:14px }
+.tunerinput select { width:auto }
+.tuner-neck button { font-size:clamp(12px,2.8vh,16px) }
+@media (orientation:portrait) {
+  #tuner { grid-template-columns:1fr; grid-template-rows:auto minmax(198px,1fr) auto auto auto; height:auto; min-height:100dvh }
+  .tuner-controls { flex-wrap:wrap }
+  @media (max-height:740px) {
+    #tuner { padding:8px; gap:6px }
+    .tuner-readout { gap:4px }
+    #note { font-size:40px }
+  }
+  .tunerinput { width:100%; justify-content:center }
+  .tunerinput select { flex:1 }
+  .tuner-controls button { flex:1 }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  #tuner { padding:5px 10px; gap:4px 10px }
+  .tuner-readout { gap:4px }
+  .tuner-score { font-size:12px }
+  #tuning { font-size:14px; min-height:32px }
+  #freq, #status { font-size:12px }
+  .tuner-scale { font-size:10px }
+  .tuner-controls button { font-size:14px }
+}
+@media (orientation:landscape) and (max-height:360px) {
+  #note { font-size:30px }
+  .tuner-readout { gap:2px }
+  .tuner-score meter { display:none }
+  .tuner-neck button { padding:0 }
+}
+
+/* Mobile tuner: instrument and pitch first, tuning/reference options on their own page. */
+#tuner{padding:16px 18px;gap:18px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;max-width:1100px}
+#tuner header h1{font-size:24px;line-height:1.15;margin:0}
+#tuner button,#tuner select{min-height:52px;font-size:17px;border-radius:12px;padding:10px 14px}
+#tuner .tuner-instrument{display:grid;grid-template-rows:minmax(230px,1fr) 52px;gap:14px;border:0;background:none;overflow:visible;align-self:center}
+#tunerNeck{position:static;width:100%;height:100%;min-height:230px;border-radius:14px;background:#1a2a3c}
+#strings.tuner-neck{position:static;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;pointer-events:auto}
+#tuner .tuner-neck button{position:static;transform:none;width:auto;height:52px;min-height:52px;padding:6px 0;border-radius:12px;font-size:19px}
+#tuner .tuner-readout{gap:16px;align-self:center}
+#tuner .tuner-controls{display:none}
+#tuner #note{font-size:clamp(60px,10vh,90px)}
+#tuner #status{font-size:14px;white-space:normal}
+#tuner #tunerSettings{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid #3c536e;border-radius:0;text-align:left;padding-inline:2px}
+#tuner .tuner-score{font-size:14px}
+#tuner.settings-open{display:flex;flex-direction:column;justify-content:flex-start}
+#tuner.settings-open .tuner-instrument,#tuner.settings-open .tuner-readout{display:none}
+#tuner.settings-open .tuner-controls{display:flex;flex-direction:column;gap:24px;align-items:stretch;max-width:560px;width:100%;margin:20px auto}
+#tuner.settings-open .tunerinput{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;font-size:17px}
+#tuner.settings-open .tunerinput select{width:100%}
+@media(orientation:portrait){
+ #tuner{display:flex;flex-direction:column;min-height:100dvh;height:auto;gap:20px}
+ #tuner header{width:100%}#tuner .tuner-instrument{width:100%;flex:none;grid-template-rows:250px 52px}
+ #tuner .tuner-readout{width:100%;flex:1;align-content:center;gap:18px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #tuner{padding:8px 18px;gap:8px 24px;height:100dvh;grid-template-rows:52px minmax(0,1fr) auto}
+ #tuner header h1{font-size:21px}#tuner .tuner-instrument{grid-template-rows:minmax(150px,1fr) 48px;gap:8px;height:100%;align-self:stretch}
+ #tunerNeck{min-height:150px}#tuner .tuner-neck button{height:48px;min-height:48px}
+ #tuner .tuner-readout{gap:5px}#tuner #note{font-size:50px}#tuner #freq{font-size:13px}
+ #tuner .tuner-score{display:none}#tuner .tuner-gauge{padding-top:4px}#tuner .tuner-scale{margin-top:5px}
+ #tuner #tunerSettings{min-height:44px;font-size:16px}#tuner #tuning{min-height:24px}
+ #tuner.settings-open .tuner-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px auto}
+ #tuner.settings-open .tunerinput{grid-column:1/-1}#tuner #status:empty{display:none}
+}

@@ -1,0 +1,66 @@
+html, body { height:auto; overflow:auto }
+main { height:auto; min-height:100dvh; grid-template-rows:auto auto auto 1fr auto auto; gap:10px; padding:12px }
+button, select { min-height:44px; padding:5px; font-size:15px }
+.settings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.check { grid-column:1/-1 }
+.board { justify-content:center }
+#mapBoard { flex:none; width:100%; height:clamp(258px,45vh,410px) }
+.readout, footer { flex-wrap:wrap; height:auto }
+#mapDetail { flex:1; min-width:100px }
+.legend, #mapMessage { white-space:normal; height:auto; line-height:1.4 }
+footer { display:grid; grid-template-columns:repeat(3,1fr) }
+footer label { width:auto; min-width:0 }
+#range { min-width:0 }
+#skip { grid-column:1/-1 }
+@media (min-width:700px) {
+  .settings { grid-template-columns:repeat(3,1fr) auto }
+  .check { grid-column:auto }
+  footer { display:flex }
+  footer label { width:110px }
+  button { padding-inline:12px }
+}
+
+/* Landscape keeps configuration beside the strings and transport within reach. */
+@media (orientation:landscape) {
+  main { max-width:1440px; height:100dvh; grid-template-rows:auto auto auto minmax(0,1fr) auto auto }
+  #mapBoard { height:auto; flex:1 }
+  .board { min-height:0 }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  main {
+    padding:5px 8px; gap:5px 8px;
+    grid-template-columns:clamp(185px,26vw,255px) minmax(0,1fr);
+    grid-template-rows:auto auto 1fr auto;
+    grid-template-areas:"title board" "modes board" "filters board" "message controls";
+  }
+  header { grid-area:title }
+  h1 { font-size:16px }
+  nav { grid-area:modes; display:grid; grid-template-columns:1fr 1fr; gap:4px }
+  #labels { grid-column:1/-1 }
+  .settings { grid-area:filters; grid-template-columns:1fr 1fr; gap:4px; align-content:center }
+  .settings label:nth-child(3), .check { grid-column:1/-1 }
+  .board { grid-area:board; padding:3px 6px }
+  .readout { min-height:26px }
+  #mapTarget { font-size:18px }
+  #mapDetail, #score, #mapMessage { font-size:11px }
+  #mapMessage { grid-area:message; align-self:center }
+  footer { grid-area:controls; display:flex; gap:4px }
+  footer label { min-width:42px; flex:1; max-width:105px }
+  footer button { white-space:nowrap }
+  button,select { padding:3px; font-size:13px; min-height:36px }
+  #range { font-size:12px }
+  @media (max-height:360px) {
+    button,select { min-height:30px }
+    .legend { display:none }
+    #mapMessage { line-height:1.1 }
+  }
+}
+
+/* In quiz mode the microphone takes the unused highlight filter's place. */
+.settings:has(#mapMicOption:not([hidden])) > label:first-child { display:none }
+.settings > #mapMicOption { grid-area:1 / 1; color:#ffd677 }
+.settings:has(#mapMicOption:not([hidden])) > label:nth-child(2) { grid-area:1 / 2 }
+@media (orientation:landscape) and (max-height:600px) {
+  #mapLegend { font-size:10px }
+  #mapMessage { white-space:normal }
+}
