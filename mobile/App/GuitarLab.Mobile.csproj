@@ -31,11 +31,18 @@
     <Exec Command="xcrun --sdk $(ProcessingSdk) swiftc -parse-as-library -O -target $(ProcessingArch)-apple-ios16.0$(ProcessingSuffix) -emit-object RiffScan.swift -o &quot;$(ProcessingLib).swift.o&quot;" />
     <Exec Command="xcrun ar rcs &quot;$(ProcessingLib)&quot; &quot;$(ProcessingLib).o&quot; &quot;$(ProcessingLib).swift.o&quot;" />
   </Target>
+  <Target Name="ValidateAudioModels" BeforeTargets="PrepareForBuild" Condition="'$(RuntimeIdentifier)' != 'iossimulator-x64'">
+    <ItemGroup>
+      <RequiredModel Include="Models/Spleeter.mlmodelc;Models/OmniASR_CTC_300M_int8.mlmodelc;Models/Speech.mlmodelc" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(RequiredModel.Identity)/coremldata.bin') Or !Exists('%(RequiredModel.Identity)/weights/weight.bin') Or !Exists('%(RequiredModel.Identity)/model.mil')" Text="Missing offline audio model %(RequiredModel.Identity). See mobile/README.md." />
+    <Error Condition="!Exists('Models/omni-vocabulary.json')" Text="Missing Omnilingual vocabulary." />
+  </Target>
   <Target Name="PackPractice" BeforeTargets="PrepareForBuild" Condition="Exists('../pack-practice.py')">
     <Exec Command="python3 &quot;../pack-practice.py&quot; &quot;obj/practice-pack.js&quot;" />
   </Target>
   <ItemGroup>
-    <BundleResource Include="Models/**/*" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="Models/**/*" Exclude="Models/Separate.mlmodelc/**/*;Models/Hebrew.mlmodelc/**/*" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
     <BundleResource Include="Platforms/iOS/PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
     <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#13243a" />
     <MauiAsset Include="obj/practice-pack.js" LogicalName="wwwroot/practice-pack.js" />

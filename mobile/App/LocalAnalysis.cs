@@ -14,7 +14,7 @@ static class LocalAnalysis
 {
     [DllImport("__Internal")] static extern int GLPCM(string source,string path,int rate);
     [DllImport("__Internal")] static extern int GLSeparate(IntPtr root,string input,string backing,string vocals,IntPtr callback);
-    [DllImport("__Internal")] static extern int GLSpeech(IntPtr root,string input,string output,IntPtr callback,int hebrew);
+    [DllImport("__Internal")] static extern int GLSpeech(IntPtr root,string input,string output,IntPtr callback,[MarshalAs(UnmanagedType.LPUTF8Str)] string? alphabet);
     [DllImport("__Internal")] static extern int GLHebrewLines(string path,string output);
     [DllImport("__Internal")] static extern int GLSheetMap(string path,string output);
 
@@ -66,12 +66,12 @@ static class LocalAnalysis
             if(GLSeparate(IntPtr.Zero,Work("stereo"),Work("music.m4a"),Work("voice.caf"),IntPtr.Zero)!=0)
                 throw new IOException("Vocal separation failed. Original kept.");
             File.Delete(Work("stereo"));
-            if(song["backingFile"]==null || (string?)song["backingMethod"] is "spectral-reduction" or "htdemucs"){
+            if(song["backingFile"]==null || (string?)song["backingMethod"] is "spectral-reduction" or "htdemucs" or "spleeter-moderate"){
                 if(audio==Media("backing.m4a"))throw new IOException("Conflicting backing file.");
                 if((string?)song["backingFile"]=="backing.mp3" && audio!=Media("backing.mp3")) File.Delete(Media("backing.mp3"));
                 File.Copy(Work("music.m4a"),Media("backing.m4a"),true);
                 song["backingFile"]="backing.m4a";
-                song["backingMethod"]="htdemucs";
+                song["backingMethod"]="spleeter-moderate";
                 song["backingDuration"]=song["duration"]?.DeepClone();
             }
             report("Matching lyrics to vocals…");
@@ -82,19 +82,25 @@ static class LocalAnalysis
             if(text!=null){
                 var lines=File.ReadAllLines(text).Where(x=>!string.IsNullOrWhiteSpace(x)).ToArray();
                 bool hebrew=LyricAlignment.IsHebrew(lines);
-                if(hebrew || (lines.Length>0 && !lines.Any(x=>x.Any(c=>char.IsLetter(c)&&c>127)))){
-                    if(hebrew)report("Matching Hebrew lyrics to vocals…");
+                bool omni=hebrew || lines.Any(x=>x.Any(c=>char.IsLetter(c)&&c>127));
+                var alphabet=omni ? LyricAlignment.OmniAlphabet(lines,hebrew) : null;
+                if(lines.Length>0 && (!omni || (OperatingSystem.IsIOSVersionAtLeast(17) && alphabet!.Length>1))){
+                    if(omni)report("Matching lyrics with Omnilingual…");
                     Decode(Work("voice.caf"),"speech",16000);
-                    if(GLSpeech(IntPtr.Zero,Work("speech"),Work("scores"),IntPtr.Zero,hebrew?1:0)!=0)
-                        throw new IOException("Could not analyze vocals.");
-                    var timed=LyricAlignment.Align(lines,File.ReadAllBytes(Work("scores")),hebrew,
-                        hebrew ? File.ReadAllBytes(Work("speech")) : null,wordTimes);
-                    if(timed.Count>0)song["timedLyrics"]=timed;
-                    else if(!hebrew && (string?)song["backingMethod"]=="htdemucs" && song["processingEngine"]==null)song.Remove("timedLyrics");
+                    var rc=GLSpeech(IntPtr.Zero,Work("speech"),Work("scores"),IntPtr.Zero,alphabet);
+                    // An unsupported alphabet must not discard an otherwise usable song.
+                    if(rc!=0 && rc!=6)throw new IOException("Could not analyze vocals.");
+                    if(rc==0){
+                        var timed=LyricAlignment.Align(lines,File.ReadAllBytes(Work("scores")),hebrew,
+                            omni ? File.ReadAllBytes(Work("speech")) : null,wordTimes,alphabet);
+                        if(timed.Count>0)song["timedLyrics"]=timed;
+                        else if(!omni && (string?)song["backingMethod"]=="spleeter-moderate" && song["processingEngine"]==null)
+                            song.Remove("timedLyrics");
+                    }
                 }
             }
             var backingPath=Work("music.m4a");
-            const string engine="htdemucs-ios-v1";
+            const string engine="spleeter-omni-ios-v1";
 #endif
             report("Finding beats and tempo…");
             Decode(audio,"beats",8000);

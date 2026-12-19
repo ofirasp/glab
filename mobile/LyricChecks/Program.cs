@@ -18,6 +18,24 @@ if(!LyricAlignment.IsHebrew(["[Chorus]",..lyrics]) ||
    LyricAlignment.Align(["ET","A"],Scores(false,0,2,3,1,4,0),false).Count!=2 ||
    LyricAlignment.Align(lyrics,new byte[32*4*50],true).Count!=0)
     throw new Exception("Language or confidence regression");
+// An Omni alignment must distinguish real word order from random matches.
+const string phrase="אבגדה וזחטי כלמנס";
+var alpha=LyricAlignment.HebrewLetters;
+int width=alpha.Length+1,frames=phrase.Length*5;
+var raw=new float[frames*width];
+for(int t=0;t<frames;t++){
+    int id=t%5==2 ? alpha.IndexOf(phrase[t/5]==' '?'|':phrase[t/5]) : width-1;
+    raw[t*width+id]=15;
+}
+var projected=new byte[raw.Length*4];
+Buffer.BlockCopy(raw,0,projected,0,projected.Length);
+var audible=Enumerable.Repeat((byte)20,frames*640).ToArray();
+var words=new List<double[]>();
+if(LyricAlignment.Align([phrase],projected,true,audible,words,alpha).Count!=1 ||
+   words.Single().Length!=4 ||
+   LyricAlignment.Align(["תתתתת תתתתת תתתתת"],projected,true,audible,null,alpha).Count!=0 ||
+   LyricAlignment.Align([phrase],projected,true,new byte[audible.Length],null,alpha).Count!=0)
+    throw new Exception("Omnilingual alignment regression");
 if(args.Length>=2){
     lyrics=File.ReadAllLines(args[0]).Where(s=>!string.IsNullOrWhiteSpace(s)).ToArray();
     data=File.ReadAllBytes(args[1]);
@@ -34,7 +52,8 @@ try{
         var path=Path.Combine(dir,"song.json");
         var song=SongStore.Read(path);
         var lines=File.ReadAllLines(Path.Combine(dir,"lyrics.txt"));
-        var result=LyricAlignment.Align(lines,data,LyricAlignment.IsHebrew(lines),args.Length>2?File.ReadAllBytes(args[2]):null);
+        var result=LyricAlignment.Align(lines,data,LyricAlignment.IsHebrew(lines),args.Length>2?File.ReadAllBytes(args[2]):null,
+            omniAlphabet:args.Length>3 && args[3]=="omni" ? LyricAlignment.HebrewLetters : null);
         if(result.Count!=lyrics.Length)throw new Exception($"Aligned {result.Count}/{lyrics.Length}");
         double last=-1;
         for(int i=0;i<result.Count;i++){

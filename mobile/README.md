@@ -197,8 +197,8 @@ show chord rows. Reprocess regenerates mobile drafts in the same song while
 preserving supplied PDFs. To add a sheet to a previously imported audio-only
 song, choose Reprocess on the song's menu.
 
-Keep the app open through import or reprocessing. Both use local HTDemucs
-vocal separation and the Pi chord and rhythm algorithms. Supplied backing
+Keep the app open through import or reprocessing. Both use local Spleeter two-stem
+vocal separation with moderate playback suppression and the Pi chord and rhythm algorithms. Supplied backing
 tracks are kept. Use selectable PDF text and UTF-8 lyrics.txt in performance
 order, including repeats. Scanned pages cannot supply chord positions.
 On physical iPhones and iPads, import and reprocess align English or Hebrew
@@ -211,17 +211,35 @@ processing, especially for ad-libs and long instrumental passages. Existing
 Hebrew timing is retained if a new alignment lacks sufficient evidence.
 The Intel simulator uses its separate timing estimator.
 
-To regenerate the bundled Hebrew model, first cache the Song Studio Hebrew
-XLS-R model and install the same conversion dependencies as models/export.py.
-Run the following from the mobile folder with Core ML Tools and Transformers
-on the Python path.
+### Offline models
 
-    python3 models/export.py Hebrew /private/tmp
-    xcrun coremlcompiler compile /private/tmp/Hebrew.mlpackage App/Models
-    dotnet run --project LyricChecks
+On device, both paths use Spleeter. Moderate suppression only changes the
+backing mix. Alignment uses the original isolated vocals. ASCII English
+retains Speech.mlmodelc. Hebrew and lyrics containing non-ASCII letters use
+Omnilingual INT8 on iOS 17 and later. On iOS 16 or for unsupported alphabets,
+existing timing is retained and a new sheet can use estimated positions.
+Other languages have not been validated. No models download at runtime.
 
-LyricChecks also accepts paths to UTF-8 lyrics, float32 Hebrew logits (32
-columns per 20 ms frame), and mono 16 kHz signed 16-bit vocal samples.
+The compiled models are local build inputs under App/Models, excluded from
+Git. Keep Speech.mlmodelc from the existing English export. For Spleeter,
+use the Deezer 2stems checkpoint (model.index and model.data files). Run
+the extraction in a TensorFlow environment, then conversion with PyTorch
+and coremltools in the same scratch directory:
+
+    python /path/to/mobile/models/spleeter.py extract ./model
+    python /path/to/mobile/models/spleeter.py convert
+    xcrun coremlcompiler compile Spleeter.mlpackage /path/to/mobile/App/Models
+
+Copy OmniASR_CTC_300M_int8.mlmodelc and vocabulary.json from
+[aoiandroid's Core ML conversion](https://huggingface.co/aoiandroid/omniASR_CTC_300M_int8_CoreML/tree/996a669842bf7096171f166b807c928fe67bc7a9)
+into App/Models. Rename vocabulary.json to omni-vocabulary.json.
+The bundle excludes the former Separate and Hebrew models.
+
+Run `dotnet run --project LyricChecks` from mobile. For the Hebrew Omni
+round trip, append `-- lyrics.txt scores.f32 vocals.s16 omni`. Supply one
+sung line per row, 16 kHz mono signed 16-bit vocals and one float32 row
+per 20 ms in HebrewLetters order with blank last. The default three-file
+mode tests legacy 32-column logits.
 The Mac uses Song Studio's lyric tools and can generate a missing sheet.
 It needs .NET 10, Node, Python and the Song Studio audio tools.
 The finished package must fit within 512 MiB. Existing songs are left alone.
