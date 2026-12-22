@@ -51,7 +51,7 @@
     clearTimeout(syncTimer);
     if(!linked||!host)return;
     syncTimer=setTimeout(()=>{
-      if(syncing){pendingSync=true;return;}
+      if(syncing||importBox.open){pendingSync=true;return;}
       busy(true);send('sync',edits.packet());
     },delay);
   }
@@ -60,9 +60,21 @@
   });
   const star = s => edits.read(s.id,'favourite') ?? pref(s.id).star ?? s.favourite ?? false;
   const recent = s => pref(s.id).played ?? (Date.parse(s.lastPlayed)||0);
+  let importNoticeTimer;
   function status(text) {
+    clearTimeout(importNoticeTimer);
+    el('songStatus').classList.remove('headphone-reminder');
     el('songStatus').textContent=text;
     el('songStatus').hidden=!text;
+  }
+  function headphoneReminder(ready){
+    if(playing)return;
+    clearTimeout(importNoticeTimer);
+    const banner=el('songStatus');
+    banner.classList.add('headphone-reminder');
+    banner.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg><span><strong>Use headphones</strong> <small></small></span>';
+    banner.querySelector('small').textContent=ready?'Chord match ready':'Starting chord match…';
+    banner.hidden=false;
   }
   let sheet=null,lyrics=[],counting=null;
   function families(songs) {
@@ -119,6 +131,7 @@
     // An explicit, newer edit prevents an older device from replaying its corrections.
     if(!edits.put(current.id,'rhythm',{audio:recording(),original,rhythm:{...original,points:original.points||[]}},current.rhythmClock?.at))return;
     resetDialog.close();
+    updateSongMeter();
     drawBars();
     status('Original bar timing restored.');
   };
@@ -191,34 +204,80 @@
     const anchor=r.firstDownbeat||0,bar=pulse*pulses;
     return {pulse,pulses,meter,bar,anchor,windowBar:Math.floor((t-anchor)/bar+1e-6)};
   }
-  let matching=false,matched=new Set();
+  const routine=window.GuitarRoutineSession;
+  function songStep(){
+    const state=routine?.read();
+    return routine?.inExercise(state)?state:null;
+  }
+  function playbackTimer(on){
+    const state=songStep();
+    if(state&&(state.deadline!==null)!==on)routine.toggle(state);
+  }
+  function leaveSongs(){
+    if(current){library();send('close');}
+    scheduleSync();
+    active=false;el('songs').hidden=true;
+    document.body.classList.remove('routine-songs');
+    window.dispatchEvent(new Event('guitar-routine-change'));
+  }
+  window.leaveRoutineSongs=path=>{leaveSongs();window.practiceGo(path);};
+  let heardInput=false;
+  let matching=false,matched=new Set(),routineMatch=false;
+  let matchKey='';
+  // The native matcher shifts pitches and reports the original shape name.
+  function matchShift(){
+    return songCapo() || (sheet?.analysis?.shift ?? current.chordAnalysis?.shift ?? 0);
+  }
+  function recordMatch(index,correct){
+    if(!document.body.classList.contains('routine-songs'))return;
+    const setting=[current.id,el('songSpeed').value];
+    const shift=matchShift();
+    if(shift)setting.push(shift);
+    PracticeScore.record('match',correct?100:0,setting,index);
+  }
+  function matchOptions(){
+    return {names:[...new Set(changes.map(c=>c.name))],shift:matchShift()};
+  }
   function match(enabled){
     matching=enabled;
     el('chordMatch').setAttribute('aria-pressed',String(enabled));
     if(enabled){
-      matched.clear();
-      status('Chord match · Use headphones to keep the backing track out of the microphone.');
-      send('match',{names:[...new Set(changes.map(c=>c.name))],shift:sheet?.analysis?.shift??current.chordAnalysis?.shift??0});
+      matched.clear();heardInput=false;
+      headphoneReminder(false);
+      const options=matchOptions();matchKey=JSON.stringify(options);send('match',options);
     }else{
       send('match',null);status('');
     }
     if(current)drawBars();
   }
-  el('chordMatch').onclick=()=>match(!matching);
+  let resetForMatch=false;
+  el('chordMatch').onclick=()=>{
+    routineMatch=false;
+    if(!playing){match(!matching);return;}
+    if(resetForMatch)return;
+    // Wait for the player's pause acknowledgement before arming the mic.
+    resetForMatch=true;
+    send('pause');
+  };
   function heard(name){
     if(!matching)return;
     if(['failed','denied','unsupported'].includes(name)){
-      match(false);
+      routineMatch=false;match(false);
       status(name==='unsupported'?'No supported chords in this sheet.':name==='denied'?'Allow microphone access in Settings.':'Microphone unavailable.');
       return;
     }
-    if(name==='ready'){status('Chord match ready · Use headphones');return;}
+    if(name==='ready'){headphoneReminder(true);return;}
     if(!playing)return;
     const index=changes.findLastIndex(c=>c.time<=t-(.128+mobileTiming.seconds())*parseFloat(el('songSpeed').value));
-    if(index>=0 && name===changes[index].name)matched.add(index);
+    if(name)heardInput=true;
+    if(index>=0&&name){
+      const correct=name===changes[index].name;
+      if(correct)matched.add(index);
+      recordMatch(index,correct);
+    }
     status('Heard '+name+'  ·  '+matched.size+' / '+changes.length+' matched');
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&matching)match(false);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){resetForMatch=false;if(matching)match(false);}});
   function drawBars(){
     const grid=beatGrid(),{anchor,pulse,bar,windowBar}=grid;
     const timeline=[];
@@ -281,6 +340,7 @@
   el('countCancel').onclick=el('countDialog').oncancel=()=>finishCount(false);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)finishCount(false);});
   async function startPlay(){
+    if(!playing&&routineMatch&&!matching&&changes.length)match(true);
     if(playing||load('count')===false)return send('play');
     if(counting)return;
     const job=counting={end:performance.now()+5000,tones:[]};
@@ -292,8 +352,8 @@
     try{
       await audio();
       if(job!==counting||muted)return;
-      const {anchor,bar,pulses}=beatGrid(),rate=parseFloat(el('songSpeed').value);
-      const beat=bar/(current.rhythm?.meter?.endsWith('/8')?pulses/3:pulses);
+      const {anchor,bar,pulses,meter}=beatGrid(),rate=parseFloat(el('songSpeed').value);
+      const beat=bar/(meter.endsWith('/8')?pulses/3:pulses);
       for(let k=Math.ceil((t-5*rate-anchor)/beat);k*beat+anchor<t;k++){
         const delay=(job.end-performance.now())/1000+(anchor+k*beat-t)/rate;
         if(delay<0)continue;
@@ -306,30 +366,99 @@
     }catch{ /* The visual countdown still runs without Web Audio. */ }
   }
   el('restart').onclick=()=>send('seek',0);
-  el('vocals').onclick=()=>send('track',el('trackSelect').value==='original'?'backing':'original');
-  el('extra').onclick=()=>{
-    el('sheetBar').hidden=!el('sheetBar').hidden;
+  const trackLabels={original:'Original',backing:'Backing Track',vocals:'Vocals Only'};
+  const notice=el('trackNotice');
+  let noticeTimer;
+  function hideTrackNotice(){
+    clearTimeout(noticeTimer);
+    notice.hidden=true;
+  }
+  function nextTrack(name){
+    const available=Object.keys(trackLabels).filter(key=>current[key==='original'?'audioFile':key+'File']);
+    return available[(available.indexOf(name)+1)%available.length];
+  }
+  function showTrack(name,announce){
+    const label=trackLabels[name], next=nextTrack(name);
+    const button=el('vocals');
+    songIcon('vocals',name==='vocals'?'soloVoice':'mic',
+      next===name?label:label+' · Switch to '+trackLabels[next],name==='backing');
+    button.classList.toggle('solo-active',name==='vocals');
+    el('trackSelect').value=name;
+    if(!announce)return;
+    clearTimeout(noticeTimer);
+    notice.querySelector('span').replaceChildren(button.querySelector('svg').cloneNode(true));
+    notice.querySelector('strong').textContent=label;
+    notice.hidden=false;
+    noticeTimer=setTimeout(hideTrackNotice,2000);
+  }
+  el('vocals').onclick=()=>send('track',nextTrack(el('trackSelect').value));
+  function setTools(open){
+    el('sheetBar').hidden=!open;
+    el('extra').setAttribute('aria-expanded',String(open));
     songIcon('extra',el('sheetBar').hidden?'expand':'collapse',el('sheetBar').hidden?'Show tools':'Hide tools');
+  }
+  el('extra').onclick=()=>{
+    setTools(el('sheetBar').hidden);
     requestAnimationFrame(refreshView);
   };
+  window.resolveSuggestions=step=>{
+    if(!step.songs?.length)return;
+    const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s*[-–—]\s*chords\s*$/,'').replace(/[^\p{L}\p{N}]+/gu,'');
+    const names=new Map(),byId=new Map(items.map(s=>[s.id,s]));
+    for(const song of items){
+      const k=normalize(song.title);
+      if(k)names.set(k,names.has(k)?null:song);
+    }
+    const titles=new Map();
+    for(const id of step.songs){
+      const title=step.songTitles?.[id];
+      const song=byId.get(id)||names.get(normalize(title));
+      titles.set(song?.id??id,song?.title||title||'Unavailable song');
+    }
+    step.songs=[...titles.keys()];step.songTitles=Object.fromEntries(titles);
+  };
+  window.routineSongs=()=>items.map(({id,title})=>({id,title}));
+  window.refreshRoutineSongs=()=>send('list');
+  let allSongs=false;
   function render() {
     const query=el('songSearch').value.trim().toLocaleLowerCase();
-    const rows=items.filter(s=>s.title.toLocaleLowerCase().includes(query));
-    rows.sort((x,y)=>Number(star(y))-Number(star(x)) ||
+    const state=songStep(),step=state?.plan.steps[state.index];
+    const suggested=new Set(['match','song'].includes(step?.kind)?step.songs:[]);
+    const byId=new Map(items.map(s=>[s.id,s]));
+    const source=!allSongs&&suggested.size?[...suggested].map(id=>byId.get(id)||{
+      id,title:step.songTitles?.[id]||'Unavailable song',missing:true
+    }):items;
+    const rows=source.filter(s=>s.title.toLocaleLowerCase().includes(query));
+    rows.sort((x,y)=>Number(!!x.missing)-Number(!!y.missing)||Number(star(y))-Number(star(x)) ||
       (el('songSort').value==='recent' ? recent(y)-recent(x) : 0) || x.title.localeCompare(y.title));
-    el('songCount').textContent=rows.length+' offline';
+    el('songCount').textContent=rows.filter(s=>!s.missing).length+' offline';
     const list=el('songRows');
     list.replaceChildren();
+    if(suggested.size){
+      const header=document.createElement('div'),toggle=document.createElement('button');
+      header.className='song-suggestions';
+      header.textContent=allSongs?'All songs':'Suggested songs';
+        toggle.textContent=allSongs?'Suggestions':'All songs';
+        toggle.onclick=()=>{allSongs=!allSongs;el('songSearch').value='';render();};
+      header.append(toggle);
+      list.append(header);
+    }
     if (!rows.length) {
       const hint=document.createElement('p');
       hint.style.padding='12px';
-      hint.textContent=items.length ? 'No matching songs.' : 'Choose folder → iCloud Drive → Guitar Lab, then tap Open.';
+      hint.textContent=items.length ? 'No matching songs.' : 'Tap Import at the top to choose a folder and add songs.';
       list.append(hint);
     }
     for (const song of rows) {
       const row=document.createElement('div'), favourite=document.createElement('button');
       const title=document.createElement('button'), info=document.createElement('small');
       row.dataset.songId=song.id;row.className='song-row'; favourite.className='star'; title.className='song-name';
+      if(song.missing){
+        row.classList.add('missing-song');
+        title.disabled=true;title.dir='auto';title.textContent=song.title;
+        info.textContent='Not in library';
+        row.append(title,info);list.append(row);continue;
+      }
       favourite.textContent=star(song)?'★':'☆';
       favourite.setAttribute('aria-label','Favourite '+song.title);
       favourite.setAttribute('aria-pressed',String(star(song)));
@@ -355,12 +484,12 @@
     const dialog=el('manageSong');
     dialog.returnValue='';
     el('manageTitle').textContent=song.title;
-    el('manageHint').textContent='Update chords, lyrics and PDF timing in place. A supplied backing track is kept.';
+    el('manageHint').textContent='Update vocals, chords, lyrics and PDF timing in place. A supplied backing track is kept.';
     el('reprocessSong').hidden=!song.audio;
     el('removeSong').hidden=false;
     el('confirmRemove').hidden=true;
     el('removeSong').onclick=()=>{
-      el('manageHint').textContent='Remove this song from the shared library on all synced devices? A copy stays in Guitar Lab → Recovery. The Pi copy is removed when Song Studio next syncs with the Pi. The Import folder stays unchanged.';
+      el('manageHint').textContent='Remove this song from the shared library on all synced devices? A copy stays in Guitar Lab → Recovery. Your source files stay unchanged.';
       el('reprocessSong').hidden=el('removeSong').hidden=true;
       el('confirmRemove').hidden=false;
       dialog.querySelector('[value=cancel]').focus();
@@ -374,24 +503,60 @@
     };
     dialog.showModal();
   }
+  const tips=[
+    ['focus','Change views','Tap here to switch between the PDF sheet and the chord view with lyrics and finger positions.'],
+    ['sheetScroll','Tap a PDF chord','Tap a chord on the sheet to see its fingering. Select “Choose alternate chord” to play a different chord in its place.'],
+    ['vocals','Switch tracks','Tap the microphone to cycle through Original, Backing Track and Vocals Only when available.'],
+    ['notesButton','Song notes','Tap the pencil to set the capo, add a lesson or write notes. You can also save images and riffs here.']
+  ];
+  const seenTips=new Set(load('tour')||[]);
+  let tourTimer;
+  function startTour(replay=false){
+    clearTimeout(tourTimer);
+    tourTimer=0;
+    if(!current||(!replay&&(songStep()||playing)))return;
+    const rect=id=>id==='sheetScroll'?GuitarChordViewer.visibleChord():el(id).getBoundingClientRect();
+    const steps=tips.filter(([id])=>(replay||!seenTips.has(id))&&!el(id).disabled&&el(id).getClientRects().length&&rect(id));
+    featureTour.start({title:'SONG PLAYER',steps,rect,
+      observe:['songs','songPlayer','transport',...tips.map(([id])=>id)].map(el),
+      visit(id,done,skip){
+        if(skip)tips.forEach(([key])=>seenTips.add(key));
+        else seenTips.add(id);
+        save('tour',[...seenTips]);
+      }
+    });
+  }
+  el('replaySongTour').onclick=()=>{el('iconGuide').close();startTour(true)};
+  function offerTour(){
+    if(!el('focus').hidden&&!seenTips.has('sheetScroll')){
+      // Native PDF pages arrive after the song. Don't block a tour on a failed PDF.
+      tourTimer=setTimeout(()=>startTour(),1800);
+    }else startTour();
+  }
   function library() {
+    clearTimeout(tourTimer);
+    tourTimer=0;
+    featureTour.close();
+    if(playing)playbackTimer(false);
+    playing=false;routineMatch=false;resetForMatch=false;
     if(matching)match(false);
     ChordFocusNeck.pause(el('songNeck'));
     resetSheet();
     lockBar();
+    hideTrackNotice();
     current=null;mainLines=null;sheet=null;
     el('songPlayer').hidden=true;
     el('library').hidden=false;
     el('songTitle').textContent='Songs';
     el('extra').hidden=true;el('songMeter').textContent='';finishCount(false);
-    el('songFolder').hidden=false;
-    el('songSync').hidden=false;el('songImport').hidden=false;
+    el('songImport').hidden=false;
     for(const id of ['focus','sheetMode','songGuide','notesButton']) el(id).hidden=true;
     render();
   }
   function focused(value) {
     el('songPlayer').classList.toggle('focused',value);
-    songIcon('focus',value?'sheet':'neck',value?'PDF View':'Chord Focus');
+    songIcon('focus',value?'sheet':'neck',value?'Show PDF':'Show chords');
+    el('focus').dataset.label=value?'PDF':'Chords';
     if (!value) ChordFocusNeck.pause(el('songNeck'));
     refreshView();
   }
@@ -403,7 +568,7 @@
       const change=changes[chordIndex];
       ChordFocusNeck.render(el('songNeck'),{current:change?.name,time:t,playing,
         sweepStart:change?.time||0,sweepEnd:changes[chordIndex+1]?.time||+el('seekSong').max,
-        songId:current.id});
+        songId:current.id,capo:songCapo()});
       return;
     }
     const mark=el('sheetMark'), hit=marks[highlightIndex(chordIndex)]?.hit;
@@ -425,7 +590,7 @@
       width:'calc('+hit.width*100+'% + 6px)',height:'calc('+hit.height*100+'% + 4px)'});
     }
     mark.hidden=false;
-    if (!following || pinching()) return;
+    if (!following || resizeTimer || pinching()) return;
     const scroll=el('sheetScroll');
     const dy=mark.offsetTop-scroll.scrollTop, dx=mark.offsetLeft-scroll.scrollLeft;
     if (dy<8 || dy+mark.offsetHeight>scroll.clientHeight-56)
@@ -517,7 +682,9 @@
     if(sheet?.key==='main')mainLines=null;
 
     el('chordMatch').disabled=!changes.length;
-    if(matching)match(false);
+    const autoMatch=routineMatch&&changes.length&&!document.hidden;
+    if(matching&&!autoMatch)match(false);
+    if(autoMatch&&(!matching||matchKey!==JSON.stringify(matchOptions())))match(true);
     chordIndex=-2;
     const positions=sheet?.positions||current.originalPositions;
     const hits=PdfChordAlignment.positions(positions||[],'auto',/[א-ת]/.test(current.title));
@@ -561,7 +728,7 @@
   }
 
   function positionSheet(cue) {
-    if(pinching())return;
+    if(resizeTimer||pinching())return;
     const scroll=el('sheetScroll'),img=images[(cue.page||1)-1];
     if (img) scroll.scrollTop=img.offsetTop+(cue.position||0)*Math.max(0,img.clientHeight-scroll.clientHeight);
   }
@@ -579,6 +746,8 @@
     if (!dragging) el('seekSong').value=t;
     const index=changes.findLastIndex(change=>change.time<=t);
     if (index!==chordIndex) {
+      if(playing&&matching&&heardInput&&index===chordIndex+1&&chordIndex>=0)
+        recordMatch(chordIndex,false);
       chordIndex=index;
       el('chordNow').textContent=changes[index]?.name || '—';
       el('chordNext').textContent=changes[index+1] ? 'Next · '+changes[index+1].name : '';
@@ -600,23 +769,84 @@
     el('loop').setAttribute('aria-pressed',String(b!==null));
     send('loop',{a,b});
   }
+  const capoSelect=el('songCapo');
+  for(let fret=1;fret<=12;fret++)capoSelect.add(new Option('Fret '+fret,String(fret)));
+  function songCapo(){
+    const fret=current && pref(current.id).capo;
+    return Number.isInteger(fret)&&fret>0&&fret<=12?fret:0;
+  }
+  const rhythmForm=el('songRhythmForm'), bpmField=el('songBpm'), signature=el('songSignature');
+  const feedback=el('rhythmFeedback');
+  for(const meter of songMeters)signature.add(new Option(meter,meter));
+  function fillRhythm(){
+    const r=playerRhythm();
+    bpmField.value=r?.bpm||'';
+    signature.value=songMeters.includes(r?.meter)?r.meter:'4/4';
+    rhythmForm.querySelector('[type=submit]').disabled=!recording();
+    feedback.textContent=!recording()?'Song audio is required to save rhythm.':
+      'Applies to the whole song. Playback speed stays the same.';
+  }
+  const rhythmDialog=el('songRhythmDialog');
+  el('editRhythm').onclick=()=>{fillRhythm();rhythmDialog.showModal();};
+  el('cancelRhythm').onclick=()=>rhythmDialog.close();
+  rhythmForm.oninput=()=>{feedback.textContent='Tap Save rhythm to apply changes.';};
+  rhythmForm.onsubmit=event=>{
+    event.preventDefault();
+    if(!current||!recording())return;
+    const base=playerRhythm()||{}, bpm=bpmField.valueAsNumber, meter=signature.value;
+    // Keep bar anchors and any variation in the setting the user left alone.
+    const points=(base.points||[]).map(p=>({...p,
+      bpm:bpm===base.bpm?p.bpm:bpm,meter:meter===base.meter?p.meter:meter}));
+    const rhythm={...base,bpm,meter,confirmed:true,points};
+    if(!validRhythm(rhythm)){feedback.textContent='Check the tempo and time signature.';return;}
+    const original=originalBar()||(validRhythm(base)?base:undefined);
+    if(!edits.put(current.id,'rhythm',{audio:recording(),original,rhythm},current.rhythmClock?.at)){
+      feedback.textContent='Could not save rhythm. Please try again.';return;
+    }
+    barButton.hidden=!current.audioFile;
+    updateSongMeter();
+    drawBars();
+    rhythmDialog.close();
+  };
+  function updateSongMeter(){
+    const capo=songCapo(), rhythm=playerRhythm();
+    capoSelect.value=String(capo);
+    const meter=el('songMeter');
+    meter.textContent=[rhythm?.meter,rhythm?.bpm && rhythm.bpm+' BPM'].filter(Boolean).join(' · ');
+    if(capo){
+      const badge=document.createElement('strong');
+      badge.textContent='Capo '+capo;
+      meter.append(meter.textContent?' · ':'',badge);
+    }
+  }
+  capoSelect.onchange=()=>{
+    if(!current)return;
+    const settings=pref(current.id), old=songCapo();
+    settings.capo=Number(capoSelect.value);
+    if(save('prefs',prefs)===false)settings.capo=old;
+    updateSongMeter();
+    refreshView();
+  };
   function open(song) {
     lockBar();
+    hideTrackNotice();
     current=song;
+    const step=songStep();
+    routineMatch=step?.plan.steps[step.index].kind==='match';
     if(!song.rhythmClock&&validRhythm(song.rhythm)&&!load(baselineKey()))save(baselineKey(),song.rhythm);
     barButton.hidden=!song.audioFile||!validRhythm(playerRhythm());
     songIcon('barTap','bar','Bar starts now');
     el('sheetBar').scrollLeft=0;
-    t=pages=0; mainLines=null; playing=dragging=muted=false;
+    resetForMatch=false;t=pages=0; mainLines=null; playing=dragging=muted=false;
     a=b=null;loop();
     resetSheet();
     applyZoom();
     sheet=null;
-    el('extra').hidden=false;el('sheetBar').hidden=true;songIcon('extra','expand','Show tools');
-    el('songMeter').textContent=song.rhythm?.bpm?song.rhythm.meter+' · '+song.rhythm.bpm+' BPM':'';
+    el('extra').hidden=false;setTools(false);
+    updateSongMeter();
     countSetting();
     el('songTitle').textContent=song.title;
-    el('songImport').hidden=el('songFolder').hidden=el('songSync').hidden=el('library').hidden=true;
+    el('songImport').hidden=el('library').hidden=true;
     el('songGuide').hidden=el('songPlayer').hidden=el('notesButton').hidden=false;
     const listed=items.find(s=>s.id===song.id);
     const auto=listed?.auto;
@@ -629,12 +859,12 @@
     const remembered=pref(song.id).sheet;
     if([...mode.options].some(o=>o.value===remembered))mode.value=remembered;
     mode.disabled=true;
-    el('vocals').disabled=!(song.audioFile&&song.backingFile);
+    el('vocals').disabled=[song.audioFile,song.backingFile,song.vocalsFile].filter(Boolean).length<2;
     el('focus').hidden=!song.pdfFile;
     el('follow').disabled=!song.cues?.length;
     follow(!!song.cues?.length);
     el('transport').hidden=!song.audioFile && !song.backingFile;
-    el('trackSelect').disabled=!(song.audioFile && song.backingFile);
+    el('trackSelect').disabled=el('vocals').disabled;
     el('songSpeed').value='1×';
     el('songVolume').value=100;songIcon('songMute','sound','Mute');
     songIcon('playSong','play','Play');
@@ -645,6 +875,13 @@
     focused(!song.pdfFile);
     changeTimeline();
   }
+  let openingImport=null;
+  const importTitles=new Map();
+  const importKey=title=>title.trim().normalize('NFC').toLowerCase();
+  function openFromImport(id,source){
+    openingImport={id,source};
+    send('open',id);
+  }
   const work=el('songWork');
   work.oncancel=e=>e.preventDefault();
   function showWork(){
@@ -654,29 +891,98 @@
   function busy(value) {
     if(!value && work.open)work.close();
     syncing=value;
-    el('songImport').disabled=el('songSync').disabled=el('songFolder').disabled=value;
+    el('songFolder').disabled=value;
+    el('importConfirm').disabled=value||!choice.value;
   }
+  const cloud=el('cloudSetup');
+  let choosingCloud=false,cloudFolder='',checkedSetup=false;
+  function presentCloud(first=false){
+    el('cloudCurrent').textContent=linked?'Current folder · '+cloudFolder:'';
+    el('cloudChange').hidden=!linked;
+    el('cloudChoose').textContent=linked?'Change cloud folder':'Choose cloud folder';
+    el('cloudLater').textContent=first?'Not now':'Close';
+    if(!cloud.open)cloud.showModal();
+    cloud.scrollTop=0;
+  }
+  el('openCloud').onclick=()=>{presentCloud();cloudPractice.sync(true)};
+  cloud.oncancel=e=>{if(choosingCloud)e.preventDefault();else localStorage.setItem('cloud.seen','1')};
+  el('cloudLater').onclick=()=>{localStorage.setItem('cloud.seen','1');cloud.close()};
+  function cloudBusy(value){
+    choosingCloud=value;
+    for(const id of ['cloudChoose','cloudLater'])el(id).disabled=value;
+  }
+  el('cloudChoose').onclick=()=>{
+    if(syncing){el('cloudStatus').textContent='Please wait for song sync to finish.';return}
+    cloudBusy(true);
+    el('cloudStatus').textContent='Choose a folder in Files.';
+    busy(true);send('choose',edits.packet());
+  };
+  window.addEventListener('practice-restored',({detail})=>{
+    for(const id of ['roomNoise','practiceClicks']){
+      const input=el(id),saved=localStorage.getItem('practice.'+id);
+      if([...input.options].some(o=>o.value===saved))input.value=saved;
+    }
+    if(detail.has('songs.prefs'))Object.assign(prefs,load('prefs'));
+    if(detail.has('songs.order'))el('songSort').value=load('order')||'az';
+    if(detail.has('songs.lyricPaper'))paperColor(load('lyricPaper')!==false);
+    const restored=load('pdfZoom');
+    if(detail.has('songs.pdfZoom')&&restored>=.5&&restored<=3){zoom=restored;applyZoom()}
+    if(active&&!current)render();
+  });
   window.songEvent = ({type,data}) => {
+    if(type==='cloudPractice')return cloudPractice.receive(data);
+    if(type==='cloudState'){
+      linked=data.linked;cloudFolder=data.folder;
+      selectLibrary(data.library);
+      if(linked)cloudPractice.connect(data.library);
+      else if(!checkedSetup&&!localStorage.getItem('cloud.seen'))presentCloud(true);
+      checkedSetup=true;
+      return;
+    }
+    if(choosingCloud){
+      if(type==='progress')el('cloudStatus').textContent=data;
+      if(['error','done','cancel'].includes(type)){
+        cloudBusy(false);
+        el('cloudStatus').textContent=type==='error'?String(data):'';
+        if(type==='done')cloud.close();
+      }
+    }
     if(type==='progress' && work.open)el('songStep').textContent=data;
     if(type==='imports'){
       busy(false);
-      if(!active||current)return;
-      el('importChoice').replaceChildren(...data.map(n=>new Option(n,n)));
-      el('importChoice').hidden=el('importConfirm').disabled=!data.length;
-      el('importEmpty').hidden=!!data.length;
-      el('importDialog').returnValue='';
-      el('importDialog').showModal();
+      if(!importBox.open)return;
+      el('folderName').textContent=data.folder;
+      el('changeFolder').hidden=false;
+      const names=data.songs;
+      choice.replaceChildren(...names.map(n=>{
+        const title=n.replace(/^\.\//,'');
+        const label=!n.startsWith('./')&&names.includes('./'+title)?'Import / '+title:title;
+        return new Option(label+(importTitles.get(importKey(title))?' · In library':''),n);
+      }));
+      importState(names.length?'':'No songs found. Add a folder with an MP3 for each song, then reopen Import.');
       return;
     }
     if(type==='timingRoute')return mobileTiming.route(data);
     if (['error','cancel','done'].includes(type)){
       busy(false);
-      if(pendingSync){pendingSync=false;scheduleSync();}
+      if(importBox.open){
+        if(type==='error')importState(String(data));
+        else if(linked)loadChoices();
+        else importState('');
+      }else if(pendingSync){pendingSync=false;scheduleSync();}
+    }
+    if(type==='imageList'){
+      if(data.saved)scheduleSync(350);
+      if(current?.id===data.id){
+        if(data.images)current.images=data.images;
+        notebook.imageList(data);
+      }
+      return;
     }
     if(type==='edits'){
       const before=current && timelineSource().rows;
       edits.receive(data);
-      if(current){barButton.hidden=!current.audioFile||!validRhythm(playerRhythm());drawBars();}
+      if(current){updateSongMeter();barButton.hidden=!current.audioFile||!validRhythm(playerRhythm());drawBars();}
       if(current && JSON.stringify(before)!==JSON.stringify(timelineSource().rows))changeTimeline();
       notebook.refreshShared();
       if(active&&!current)render();
@@ -684,16 +990,65 @@
     }
     if (type==='list') {
       selectLibrary(data.library);
+      // Match folder names against the full catalog before grouping alternate sheets.
+      importTitles.clear();
+      for(const song of data.songs){
+        const key=importKey(song.title);
+        importTitles.set(key,importTitles.has(key)?null:song.id);
+      }
       items=families(data.songs);linked=data.linked;
+      // Older routine steps held IDs only. Remember titles while the files are available.
+      function rememberTitles(plans){
+        const before=JSON.stringify(plans);
+        for(const plan of plans)for(const step of plan.steps)resolveSuggestions(step);
+        return before!==JSON.stringify(plans);
+      }
+      try{
+        const key='guitar.saved-routines.v1',plans=JSON.parse(localStorage.getItem(key)||'[]');
+        if(rememberTitles(plans))localStorage.setItem(key,JSON.stringify(plans));
+        const session=routine?.read();
+        if(session&&rememberTitles([session.plan]))routine.save(session);
+      }catch{/* Library browsing still works if device storage is full. */}
+      window.dispatchEvent(new Event('routine-library'));
       if(active&&!syncing)scheduleSync();
       if (!current) library();
       return;
     }
     if (!active) return;
-    if (type==='song') open(data);
+    if(type==='imported'){
+      if(!current && data && !importBox.open){
+        openFromImport(data,'new');
+      }
+      return;
+    }
+    if(type==='error'||type==='cancel')openingImport=null;
+    if(type==='song'){
+      const imported=openingImport?.id===data.id ? openingImport?.source : null;
+      openingImport=null;
+      // Reimporting the same files reuses the ID of the removed song.
+      if(imported==='new' && pref(data.id).capo){
+        pref(data.id).capo=0;
+        save('prefs',prefs);
+      }
+      open(data);
+      if(imported)openNotes(imported);
+      else offerTour();
+    }
     if(type==='error')el('sheetMode').disabled=false;
     if (type==='cancel') status('');
-    if (['progress','error','done'].includes(type) && (!current||type==='error'||String(data).includes('retry Sync'))) status(data);
+    if(type==='error')status(data);
+    if(type==='done'){
+      const {imported,skipped,retryEdits}=data;
+      if(retryEdits||skipped){
+        const issues=[];
+        if(retryEdits)issues.push('Shared edits incomplete');
+        if(skipped)issues.push(skipped+' '+(skipped===1?'song':'songs')+' skipped');
+        status(issues.join(' · ')+' · Reopen Songs to retry');
+      }else if(!current){
+        status(imported?imported+' '+(imported===1?'song':'songs')+' imported':'');
+        if(imported)importNoticeTimer=setTimeout(()=>status(''),2500);
+      }
+    }
     if (!current) return;
     if(type==='sheet'&&(data.key===el('sheetMode').value||(!sheet&&data.key==='main'))){
       resetSheet();sheet=data;current.cues=data.cues||[];changeTimeline();
@@ -704,20 +1059,26 @@
     }
     if(type==='heard')heard(data);
     if(type==='riffList'&&data.id===current.id)current.riffs=data.riffs;
-    if(type==='riffResult'){notebook.riffResult(data);if(data.saved)scheduleSync(900);}
+    if(type==='riffResult'){notebook.riffResult(data);if(data.saved||data.removed)scheduleSync(900);}
     if(type==='attachment') notebook.receive(data);
     if (type==='track') {
-      songIcon('vocals','mic',data.name==='original'?'Switch to backing':'Switch to original',data.name==='backing');
-      el('trackSelect').value=data.name;
+      showTrack(data.name,data.announce);
       el('seekSong').max=data.duration;
       el('length').textContent=time(data.duration);
     }
     if (type==='clock') {
-      if(playing&&!data.playing&&matching)match(false);
+      if(playing&&!data.playing&&matching&&!resetForMatch)match(false);
       if (data.playing && !playing) { pref(current.id).played=Date.now();save('prefs',prefs); }
+      if(playing!==data.playing)playbackTimer(data.playing);
       playing=data.playing;
+      if(playing&&el('songStatus').classList.contains('headphone-reminder'))status('');
       songIcon('playSong',playing?'pause':'play',playing?'Pause':'Play');
       displayTime(data.t);notebook.clock(data);
+      if(resetForMatch&&!playing){
+        resetForMatch=false;
+        send('seek',0);
+        match(true);
+      }
     }
     if (type==='page') {
       if ((data.id && data.id.replaceAll('-','').toLowerCase()!==current.id) || data.number!==images.length+1) return;
@@ -775,6 +1136,7 @@
         }
         refreshView();
         if (following && !marks[chordIndex]?.hit) positionSheet(current.cues?.[cueIndex]||{});
+        if(tourTimer&&images.length===pages&&images.every(page=>page.naturalWidth))startTour();
       };
       img.src='data:image/jpeg;base64,'+data.image;
       if (data.number<pages) send('page',data.number+1);
@@ -786,36 +1148,121 @@
       }
     }
   };
-  window.addEventListener('resize',()=>requestAnimationFrame(refreshView));
+  // Rotation reports several intermediate sizes. Follow the latest cue once settled.
+  let resizeTimer=0;
+  window.addEventListener('resize',()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(()=>{
+      resizeTimer=0;
+      if(!current)return;
+      refreshView();
+      if(following && pages && !marks[highlightIndex(chordIndex)]?.hit && current.cues?.[cueIndex])
+        positionSheet(current.cues[cueIndex]);
+    },150);
+  });
   el('songsTab').onclick=()=>{
+    allSongs=false;
     el('songSearch').value='';
     currentPage='songs';active=true;
     el('homeMenu').hidden=true; el('songs').hidden=false;
-    status(syncing?'Syncing…':''); library(); send('list');
+    status(''); library(); send('list');
   };
   el('songBack').onclick=()=>{
-    if (current) { send('close');status('');library();return; }
-    active=false;el('songs').hidden=true;showHome();
+    if (current) { send('close');status('');library();scheduleSync();return; }
+    leaveSongs();showHome();
   };
-  for (const [id,action] of [['songFolder','choose'],['songSync','sync']])
-    el(id).onclick=()=>{if(host) busy(true);send(action,edits.packet());};
+  const importBox=el('importDialog'),choice=el('importChoice'),info=el('importInfo');
+  const examples=document.querySelectorAll('#importHelp .fileExample');
+  function showExample(selected){
+    for(const button of examples){
+      const open=button===selected;
+      button.setAttribute('aria-expanded',String(open));
+      el(button.getAttribute('aria-controls')).hidden=!open;
+    }
+    if(selected)el(selected.getAttribute('aria-controls')).scrollIntoView({block:'nearest'});
+  }
+  for(const button of examples)button.onclick=()=>showExample(button.getAttribute('aria-expanded')==='true'?null:button);
+  const help=el('importHelp'),track=el('guideTrack'),more=el('guideMore');
+  function updateGuide(){
+    const range=help.scrollHeight-help.clientHeight;
+    track.hidden=range<=1;
+    more.hidden=range-help.scrollTop<=1;
+    if(track.hidden)return;
+    const thumb=track.firstElementChild;
+    const height=Math.max(18,track.clientHeight*help.clientHeight/help.scrollHeight);
+    thumb.style.height=height+'px';
+    thumb.style.top=(track.clientHeight-height)*Math.min(1,Math.max(0,help.scrollTop/range))+'px';
+  }
+  const guideSize=new ResizeObserver(updateGuide);
+  guideSize.observe(help);
+  guideSize.observe(el('importCopy'));
+  help.addEventListener('scroll',updateGuide,{passive:true});
+  more.onclick=()=>help.scrollBy({top:Math.max(48,help.clientHeight-44),behavior:'smooth'});
+  function explain(show){
+    showExample(null);
+    el('importGuide').hidden=help.hidden=!show;
+    if(show)help.scrollTop=0;
+    info.setAttribute('aria-expanded',String(show));
+  }
+  function existingSong(){
+    return importTitles.get(importKey(choice.value.replace(/^\.\//,'')));
+  }
+  function updateImportAction(){
+    el('importConfirm').textContent=existingSong()?'Open song':'Import song';
+  }
+  choice.onchange=updateImportAction;
+  function importState(message){
+    updateImportAction();
+    el('importEmpty').textContent=message;
+    el('importEmpty').hidden=!message;
+    choice.hidden=el('choiceLabel').hidden=!choice.value;
+    el('importConfirm').disabled=syncing||!choice.value;
+  }
+  function loadChoices(){
+    if(info.hidden)explain(false);
+    info.hidden=false;
+    choice.replaceChildren();
+    importState('Looking for songs…');
+    if(!syncing){busy(true);send('imports');}
+  }
+  info.onclick=()=>explain(el('importHelp').hidden);
+  el('songFolder').onclick=()=>{if(!syncing)presentCloud()};
+  if(host)window.addEventListener('load',()=>send('cloudState'),{once:true});
   el('songImport').onclick=()=>{
-    if(!linked)return status('Tap the folder icon and choose iCloud Drive → Guitar Lab first.');
-    busy(true);send('imports');
+    choice.replaceChildren();
+    el('folderName').textContent=linked?'Select folder again':'Choose folder';
+    el('changeFolder').hidden=true;
+    info.hidden=!linked;explain(!linked);importState('');
+    importBox.returnValue='';importBox.showModal();importBox.scrollTop=0;
+    if(linked)loadChoices();
   };
-  el('importDialog').onclose=()=>{
-    if(el('importDialog').returnValue!=='import'||!el('importChoice').value)return;
-    if(syncing)return status('Sync in progress. Try Import again when it finishes.');
+  importBox.onclose=()=>{
+    if(importBox.returnValue!=='import'||!choice.value||syncing){
+      if(pendingSync&&!syncing){pendingSync=false;scheduleSync();}
+      return;
+    }
     el('songSearch').value='';
-    busy(true);showWork();send('import',el('importChoice').value);
+    const existing=existingSong();
+    if(existing){
+      openFromImport(existing,'existing');
+      if(pendingSync){pendingSync=false;scheduleSync();}
+      return;
+    }
+    busy(true);showWork();send('import',choice.value);
   };
   el('songSearch').oninput=render;
   el('songSort').value=load('order')||'az';
   el('songSort').onchange=()=>{save('order',el('songSort').value);render();};
-  const notebook=SongNotes({send,save,load,time,loop,edits:{
+  const notebook=SongNotes({send,save,load,time,loop,playerRhythm,edits:{
     read:(...args)=>edits.read(...args),put:(...args)=>edits.put(...args)
   }});
-  el('notesButton').onclick=()=>{if(matching)match(false);send("refreshRiffs");notebook.open(current,t,playing);};
+  el('seeImages').addEventListener('click',()=>scheduleSync(250));
+  function openNotes(imported=false){
+    if(matching)match(false);
+    send('refreshRiffs');
+    notebook.open(current,t,playing,imported);
+  }
+  el('notesButton').onclick=()=>openNotes();
   el('trackSelect').onchange=e=>send('track',e.target.value);
   el('songSpeed').onchange=e=>send('speed',parseFloat(e.target.value));
   el('playSong').onclick=startPlay;

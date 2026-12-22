@@ -17,6 +17,9 @@ const { pathToFileURL } = require('node:url');
       fs.copyFileSync(path.join(__dirname,'../src/GuitarPracticeLab.Web/wwwroot',file),path.join(dir,file));
     }
     browser = await chromium.launch({channel:'chrome'});
+    await require('./tests/capo-match.cjs')(browser,pathToFileURL(path.join(dir,'index.html')).href);
+    await require("./tests/import-notes.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
+    await require("./tests/cloud-folder.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     for(const [width,height] of [[430,839],[814,410],[667,320],[814,430],[390,844],[1024,768]]){
       const page=await browser.newPage({viewport:{width,height},offline:true});
       const errors=[];
@@ -25,13 +28,72 @@ const { pathToFileURL } = require('node:url');
       await page.goto(pathToFileURL(path.join(dir,'index.html')).href);
       page.setDefaultTimeout(4000);
       await page.click('#practiceTab');
+      async function walk(title){
+        for(let i=1;i<=3;i++){
+          await page.waitForSelector('#featureTour[open]');
+          assert.equal(await page.textContent('#tourStep'),title+'  ·  '+i+' / 3');
+          assert(await page.evaluate(()=>{
+            const rect=id=>document.getElementById(id).getBoundingClientRect();
+            const spot=rect('tourSpot'),card=rect('tourCard');
+            return spot.width>8&&spot.height>8&&spot.top>=0&&spot.bottom<=innerHeight+1&&
+              card.top>=0&&card.bottom<=innerHeight&&rect('tourNext').bottom<=card.bottom+1&&
+              (card.bottom<spot.top||card.top>spot.bottom);
+          }),title+' step '+i+' at '+width);
+          if(title==='MY ROUTINES'&&width===430&&i===2){
+            const score=await page.frameLocator('#exerciseHost iframe').locator('.mr-score').boundingBox();
+            const spot=await page.locator('#tourSpot').boundingBox();
+            assert(Math.abs(spot.y+3-score.y)<1);
+          }
+          if(title==='MY ROUTINES'&&i===3){
+            const frame=page.frameLocator('#exerciseHost iframe');
+            assert.equal(await frame.locator('[title="Import"]').count(),0);
+            assert.equal(await page.textContent('#tourTitle'),'Share a routine');
+            const target=await frame.locator(width===430||width===667?'[title="Share"]':'.mr-card h2').boundingBox();
+            const spot=await page.locator('#tourSpot').boundingBox();
+            assert(Math.abs(spot.y+3-target.y)<1&&Math.abs(spot.x+3-target.x)<1);
+          }
+          await page.click('#tourNext');
+        }
+        assert(!await page.isVisible('#featureTour'));
+      }
+      await walk('PRACTICE');
+      await page.click('#practiceGuide');
+      await page.click('#tourSkip');
+      await page.click('#menuBack');
+      await page.click('#practiceTab');
+      assert(!await page.isVisible('#featureTour'));
+      assert.equal(await page.locator('#practiceTiles nav button[aria-selected=true]').textContent(),'Warm-up & fitness');
       for(const tab of await page.locator('#practiceTiles nav button').all()){
         await tab.click();
         assert(await page.evaluate(()=>document.body.scrollHeight<=innerHeight+1),await tab.textContent()+' overflow '+width);
       }
-      await page.click('#startFree');
-      await page.click('#finishFree');
-      await page.click('#practiceTiles nav button:nth-child(3)');
+      assert.equal(await page.locator('#practiceTiles nav button').count(),5);
+      assert.equal(await page.locator('#freeSession').count(),0);
+      assert.equal(await page.locator('#practiceTiles nav button:last-child').textContent(),'Routines');
+      assert.equal(await page.locator('#practiceExercises button').count(),2);
+      if(width===430||width===667)await page.evaluate(()=>{
+        const plan={id:'practice-test',name:'Morning',steps:[{kind:'warmup',title:'Warm up',seconds:60}]};
+        if(innerWidth===667)plan.steps=Array(40).fill(plan.steps[0]);
+        localStorage.setItem('guitar.saved-routines.v1',JSON.stringify([plan]));
+        const key=JSON.stringify([plan.id,[['warmup',60,null,null,null]]]);
+        localStorage.setItem('guitar.practice-scores.v1',JSON.stringify([{key,score:90,items:[]}]));
+      });
+      await page.click('#practiceExercises button:first-child');
+      await walk('MY ROUTINES');
+      const list=page.frameLocator('#exerciseHost iframe');
+      await page.evaluate(()=>receiveRoutine(JSON.stringify({
+        format:'GuitarLabRoutine',version:1,id:'incoming',name:'Shared warm-up',steps:[{kind:'warmup',seconds:60}]
+      })));
+      await list.locator('.mr-preview').getByText('Shared warm-up').waitFor();
+      await list.locator('.mr-preview').getByRole('button',{name:'Cancel'}).click();
+      await list.locator('[title="Routines tour"]').click();
+      await page.click('#tourSkip');
+      await list.locator('[aria-label="Back"]').click();
+      await page.click('#practiceExercises button:first-child');
+      await list.locator('[title="New routine"]').waitFor();
+      assert(!await page.isVisible('#featureTour'));
+      await list.locator('[aria-label="Back"]').click();
+      await page.getByRole('tab',{name:'Chords',exact:true}).click();
       for(const name of ['warmup-fitness?group=warmup','routines','guess-chord','scale-practice','mic-practice?mode=timing','mic-practice?mode=chord','bar-changes','changes']){
         await page.evaluate(n=>practiceGo('/'+n.replace(/^([^?]+)/,'$1.html')),name);
         await page.waitForTimeout(240);
@@ -41,7 +103,7 @@ const { pathToFileURL } = require('node:url');
         const mobile=['changes','bar-changes','mic-practice?mode=timing'].includes(name);
         if(mobile){
           assert.equal(await page.locator('#exerciseHost iframe').evaluate(e=>e.style.transform),'scale(1)');
-          assert.equal(await f.locator('.mx-shell select:visible').count(),0);
+          assert.equal(await f.locator('.mx-choice select:visible').count(),1);
           if(name!=='mic-practice?mode=timing'){
             assert.equal(await f.locator('.mx-chord .mx-diagram svg:visible').count(),2);
             await f.getByRole('button',{name:/First chord.*Change chord/}).click();
@@ -50,28 +112,105 @@ const { pathToFileURL } = require('node:url');
             await f.selectOption('#changesFirst','D');
             await f.getByRole('button',{name:'Back',exact:true}).click();
             assert.equal(await f.locator('.mx-chord .mx-name').first().textContent(),'D');
-            await f.getByRole('button',{name:/Recent pairs/}).click();
             assert(await f.isVisible('#changesRecent'));
-            await f.getByRole('button',{name:'Back',exact:true}).click();
+            if(name==='bar-changes'){
+              const pattern=f.locator('.mx-pattern-preview');
+              const before=await pattern.textContent();
+              await f.getByRole('button',{name:/Rhythm/}).click();
+              await f.selectOption('[data-page=timing] .mx-choice select','');
+              assert(await f.isVisible('.mx-strokes.editing'));
+              const stroke=f.locator('.mx-strokes button').first();
+              await stroke.click();
+              await f.getByRole('button',{name:'Back',exact:true}).click();
+              assert.notEqual(await pattern.textContent(),before);
+              await f.getByRole('button',{name:/Results.*View past rounds/}).click();
+              assert(await f.isVisible('#changesResults'));
+              await f.click('#changesCloseResults');
+            }
+          }else{
+            assert(await f.locator('.mx-choice option').count()>=4);
+            await f.selectOption('.mx-choice select','DUDUDUDU');
+            await f.selectOption('.mx-choice select','');
+            assert(await f.isVisible('.mx-strokes.editing'));
+            assert.equal(await f.locator('.mx-strokes button').count(),8);
+            await f.locator('.mx-strokes button').first().click();
+            assert.equal(await f.evaluate(()=>window.strumSlots[0]),'U');
+            assert(await f.isVisible('.mx-speed'));
           }
-          await f.getByRole('button',{name:/Audio Device microphone/}).click();
-          assert.equal(await f.locator('.mx-shell select:visible').count(),2);
-          await f.getByRole('button',{name:'Back',exact:true}).click();
+          assert.equal(await f.locator('[data-page="audio"]').count(),0);
         }
         if(width===814 && height===410 && process.env.TUNER_SHOTS && ['changes','bar-changes'].includes(name))
           await page.screenshot({path:path.join(process.env.TUNER_SHOTS,'landscape-'+name+'.png')});
         if(process.env.TUNER_SHOTS)await page.screenshot({path:path.join(process.env.TUNER_SHOTS,width+name+'.png')});
         if(name==='scale-practice'){
           await f.locator('[data-guitar-surface]').waitFor();
-          await f.click('#next');
-          await f.click('#editScale');
+          if(await f.isVisible('#scaleToggle')){
+            assert(!await f.isVisible('#scaleKey'));
+            await f.click('#scaleToggle');
+          }
+          assert(await f.isVisible('#scaleKey'));
+          assert(!await f.isVisible('#hear'));
+          assert(!await f.isVisible('#next'));
           await f.click('#alongMode');
-          await f.click('.scale-panel-head button');
-          assert(!await f.isVisible('#scaleSteps'));
+          assert(await f.isVisible('#backingMenu'));
+          await f.click('#backingMenu');
+          assert(await f.isVisible('#audioFile'));
+          await f.click('#backingMenu');
+          assert(!await f.isVisible('#backingChoices'));
+          assert.equal(await f.inputValue('#backing'),'band');
+          assert.equal(await f.inputValue('#bpm'),'96');
+          assert(!await f.isVisible('#bpm'));
           await f.click('#editScale');
-          await f.click('#followMode');
+          await f.click('#slower');
           await f.click('.scale-panel-head button');
-          assert(await f.isVisible('#scaleSteps'));
+          await f.click('#followMode');
+          assert(!await f.isVisible('#scaleMic'));
+          await f.click('#editScale');
+          assert(await f.isVisible('#scaleMic'));
+          assert(await f.isVisible('#followLoop'));
+          assert(!await f.isChecked('#followLoop'));
+          if(width===814&&height===410){
+            await f.evaluate(()=>{
+              const get=id=>document.getElementById(id);
+              const original=GuitarScales.sequence;
+              GuitarScales.sequence=(...a)=>window.testNotes=original(...a).slice(0,3);
+              get('direction').dispatchEvent(new Event('change'));
+              PiMicrophone.listen=async (device,signal,receive)=>{window.feedScale=()=>{
+                for(const {midi} of testNotes){
+                  const hz=440*2**((midi-69)/12);
+                  receive(hz);receive(hz);receive(null);
+                }
+              }};
+              get('bpm').max=600;get('bpm').value=600;
+            });
+            await f.click('.scale-panel-head button');
+            for(const mic of [false,true]){
+              for(const loop of [false,true]){
+                await f.evaluate(([mic,loop])=>{
+                  document.querySelector('#scaleMic').checked=mic;
+                  document.querySelector('#followLoop').checked=loop;
+                  document.querySelector('#play').click();
+                },[mic,loop]);
+                await f.waitForFunction(()=>document.getElementById('play').textContent==='Pause');
+                if(mic)await f.evaluate(()=>feedScale());else await page.waitForTimeout(1100);
+                if(loop){
+                  assert.equal(await f.locator('#play').textContent(),'Pause');
+                  if(mic)await f.evaluate(()=>{document.getElementById('followLoop').checked=false;feedScale()});
+                  else await f.evaluate(()=>document.getElementById('followLoop').checked=false);
+                }
+                await f.waitForFunction(()=>document.getElementById('play').textContent==='Start');
+                assert.match(await f.locator('#progress').textContent(),/^1 \/ 3/);
+              }
+            }
+            await f.click('#editScale');
+            await f.uncheck('#scaleMic');
+            await f.evaluate(()=>document.getElementById('bpm').value=60);
+          }
+          await f.click('.scale-panel-head button');
+          assert.equal(await f.inputValue('#bpm'),'60');
+          await f.click('#alongMode');
+          assert.equal(await f.inputValue('#bpm'),'91');
+          await f.click('#followMode');
         }
         if(name.startsWith('warmup-fitness')){
           assert.equal(await f.locator('.list-arrow').count(),0);
@@ -95,7 +234,8 @@ const { pathToFileURL } = require('node:url');
           assert(await page.frames()[1].evaluate(()=>practiceSearch.includes('from=routine')));
         }
         if(width===814&&(name==='changes'||name==='bar-changes'||name.includes('timing'))){
-          if(name==='bar-changes')await f.evaluate(()=>{
+          if(name==='bar-changes'||name.includes('timing'))await f.evaluate(()=>{
+            AudioContext.prototype.resume=()=>new Promise(()=>{});
             Object.defineProperty(AudioContext.prototype,'currentTime',{get:()=>0});
           });
           await page.evaluate(()=>window.command=null);
@@ -106,6 +246,16 @@ const { pathToFileURL } = require('node:url');
             for(const sample of ['ready','pcm:'+btoa('\0'.repeat(2048)),...names.flatMap(x=>[x,x])])
               songEvent({type:'practice',data:{id,sample}});
           });
+          if(name.includes('timing')){
+            await f.waitForFunction(()=>document.querySelector('.mx-live-meta strong').textContent==='Count-in');
+            await f.getByRole('button',{name:'Pause',exact:true}).click();
+            const beat=await f.locator('#strumBeatNumber').textContent();
+            await page.waitForTimeout(1100);
+            assert.equal(await f.locator('#strumBeatNumber').textContent(),beat);
+            await f.getByRole('button',{name:'Resume',exact:true}).click();
+            await f.waitForFunction(()=>document.querySelector('.mx-live-meta strong').textContent==='Bar 1 of 8',null,{timeout:6000});
+            await f.getByRole('button',{name:'Stop',exact:true}).click();
+          }
           if(name==='bar-changes'){
             await page.evaluate(()=>{
               const id=command.value.id,sample='pcm:'+btoa('\0'.repeat(2048));

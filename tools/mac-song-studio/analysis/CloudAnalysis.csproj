@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Web>../../../src/GuitarPracticeLab.Web</Web>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Web)/ChordDetector.cs;$(Web)/SongChordAnalysis.cs;$(Web)/SongRhythm.cs;$(Web)/PdfChords.cs" />
+  </ItemGroup>
+</Project>

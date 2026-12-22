@@ -52,10 +52,17 @@ const { pathToFileURL } = require('node:url');
         songs[0].lessonUrl='https://example.org/test';
         songs.push({...songs[14],id:'48',pdfStem:'Practice 15-auto'});
         window.commands=[];
+        const photos=new Map();
         window.webkit.messageHandlers.songs={postMessage(raw){
           const {action,value}=JSON.parse(raw);
           commands.push({action,value});
           const send=(type,data)=>songEvent({type,data});
+          if(action==='imageEdit'){
+            if(value.remove)photos.delete(value.key);else photos.set(value.key,value.jpeg);
+            send('imageList',{id:value.id,ticket:value.ticket,saved:true,selected:value.remove?null:value.key,
+              images:Array.from(photos.keys(),imageKey=>({imageKey,file:imageKey+'.add'}))});
+          }
+          if(action==='attachment'&&value.kind==='images')send('attachment',{ticket:value.ticket,image:photos.get(value.imageKey)});
           if(action==='timingRoute')send('timingRoute',{key:'wired',label:'iPhone microphone → Headphones'});
           if(action==='sync')send('done','');
           if(action==='list') send('list',{songs:structuredClone(songs),linked:true});
@@ -63,7 +70,7 @@ const { pathToFileURL } = require('node:url');
           if(action==='riffAction')send('riffResult',{ticket:value.ticket,saved:value.part,notes:[{beat:0,string:1,fret:2,length:1}]});
           if(action==='open'){
             window.openSongId=songs[value].id;
-            send('song',{...songs[value],rhythm:{meter:'4/4',bpm:60},riffs:[{id:'6560242b-b3dc-411a-bdba-9c393325b3a9',name:'Long riff name '.repeat(12),start:0,end:15,pages:1,bpm:120,notes:[{beat:0,string:3,fret:5,length:1}],tabText:"G|-5-|"}],pdfFile:'main.pdf',audioFile:'track.mp3',backingFile:'backing.mp3',originalPositions:[{number:1,chords:[{name:'Em',x:.1,y:.1,width:.04,height:.01},{name:'G',x:.2,y:.6,width:.03,height:.01}]}],cues:[{time:0,page:1},{time:15,page:2}],chordAnalysis:{changes:[{time:0,name:'Em'},{time:5,name:'G'}]}});
+            send('song',{...songs[value],rhythm:{meter:'4/4',bpm:60},riffs:[{id:'6560242b-b3dc-411a-bdba-9c393325b3a9',name:'Long riff name '.repeat(12),start:0,end:15,pages:1,bpm:120,notes:[{beat:0,string:3,fret:5,length:1}],tabText:"G|-5-|"}],pdfFile:'main.pdf',audioFile:'track.mp3',backingFile:'backing.mp3',vocalsFile:'vocals.m4a',originalPositions:[{number:1,chords:[{name:'Em',x:.1,y:.1,width:.04,height:.01},{name:'G',x:.2,y:.6,width:.03,height:.01}]}],cues:[{time:0,page:1},{time:15,page:2}],chordAnalysis:{changes:[{time:0,name:'Em'},{time:5,name:'G'}]}});
             send('track',{name:'original',duration:120});
             const canvas=document.createElement('canvas');
             canvas.width=800;canvas.height=960;
@@ -76,17 +83,34 @@ const { pathToFileURL } = require('node:url');
             send('page',{number:1,total:2,image});
             send('page',{number:2,total:2,image});
           }
+          if(action==='track') send('track',{name:value,duration:120,announce:true});
           if(action==='play') send('clock',{t:16,playing:true});
         }};
       });
       await page.reload();
       await page.tap('#timingSettings');
+      await page.tap('#openLicences');
+      assert.equal(await page.locator('#licencesDialog details').count(),3);
+      for(const row of await page.locator('#licencesDialog details').all()){
+        await row.locator('summary').tap();
+        assert(await row.locator('pre').isVisible());
+        assert.match(await row.locator('pre').textContent(),/Copyright/);
+        assert(await page.locator('#licencesDialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+        await row.locator('summary').tap();
+      }
+      await page.tap('#licencesDialog button');
+      await page.tap('#openPrivacy');
+      assert.match(await page.innerText('#privacyDialog'),/Camera[\s\S]+Sharing routines/);
+      await page.tap('#privacyDialog button');
+      await page.tap('#openCalibration');
       await checkScreen('mic-timing');
       await page.tap('#timingPlus');
       await page.tap('#timingApply');
       assert.equal(await page.evaluate(()=>mobileTiming.seconds()),.01);
       await page.tap('#timingExit');
+      await page.tap('#settingsExit');
       await page.tap('#timingSettings');
+      await page.tap('#openCalibration');
       assert.equal(await page.textContent('#timingValue'),'+10 ms');
       await page.tap('#timingReset');
       await page.tap('#timingApply');
@@ -108,30 +132,62 @@ const { pathToFileURL } = require('node:url');
         assert(Math.abs(parseInt(await page.textContent('#timingValue'))-100)<25);
       }
       await page.tap('#timingExit');
+      await page.tap('#settingsExit');
       const checkStar=async selected=>{
         assert.deepEqual(await page.locator('.star').evaluate(el=>[el.textContent,getComputedStyle(el).color]),
           selected?['★','rgb(255, 218, 144)']:['☆','rgb(156, 163, 175)']);
       };
+      assert.equal(await page.locator('#songSync').count(),0);
       await page.tap('#songsTab');
+      await page.waitForFunction(()=>commands.some(c=>c.action==='sync'));
       await page.fill('#songSearch','Practice 01');
       await page.tap('.song-name');
+      for(const id of ['focus','sheetScroll','vocals','notesButton']){
+        await page.waitForSelector('#featureTour[open]');
+        assert(await page.evaluate(id=>{
+          const rect=key=>document.getElementById(key).getBoundingClientRect();
+          const spot=rect('tourSpot'),target=id==='sheetScroll'?GuitarChordViewer.visibleChord():rect(id),card=rect('tourCard');
+          return Math.abs(spot.left-target.left+3)<1 && Math.abs(spot.top-target.top+3)<1 &&
+            (card.bottom<spot.top||card.top>spot.bottom) && card.bottom<=innerHeight && card.top>=0 &&
+            rect('tourNext').bottom<=card.bottom;
+        },id),'Tour placement '+id+' at '+width);
+        await page.tap('#tourNext');
+      }
+      assert(!await page.isVisible('#featureTour'));
+      await page.tap('#songGuide');
+      await page.tap('#replaySongTour');
+      await page.tap('#tourSkip');
+      const chordPoint=await page.evaluate(()=>{
+        const r=GuitarChordViewer.visibleChord();
+        return [r.left+r.width/2,r.top+r.height/2];
+      });
+      await page.touchscreen.tap(...chordPoint);
+      await page.waitForSelector('#chordDiagram svg');
+      await page.tap('#chooseAlternateChord');
+      await page.waitForSelector('#alternatePreview svg');
+      await page.tap('[data-close="alternateChordDialog"]');
+      await page.tap('[data-close="chordDialog"]');
       await page.tap('#notesButton');
-      assert.equal(await page.textContent('#watchLesson'),'Watch Lesson');
+      assert.equal(await page.textContent('#watchLesson span'),'Watch Lesson');
+      assert(await page.isVisible('#watchLesson .lessonPlay'));
       await page.tap('#watchLesson');
       assert(await page.evaluate(()=>commands.some(c=>c.action==='lesson'&&c.value==='https://example.org/test')));
       await page.tap('#closeNotes');
       await page.tap('#songBack');
       await page.fill('#songSearch','Practice 02');
       await page.tap('.song-name');
+      assert(!await page.isVisible('#featureTour'));
       await page.tap('#notesButton');
-      assert.equal(await page.textContent('#watchLesson'),'Add Lesson');
+      assert.equal(await page.textContent('#watchLesson span'),'Add Lesson');
+      assert(await page.isVisible('#watchLesson .lessonAdd'));
       await page.tap('#watchLesson');
       await page.fill('#lessonAddress','javascript:alert(1)');
       await page.tap('#lessonForm button[type=submit]');
       assert(await page.textContent('#lessonError'));
       await page.fill('#lessonAddress','https://example.org/lesson?v=2');
       await page.tap('#lessonForm button[type=submit]');
-      assert.equal(await page.textContent('#watchLesson'),'Watch Lesson');
+      assert.equal(await page.textContent('#watchLesson span'),'Watch Lesson');
+      assert(await page.isVisible('#watchLesson .lessonPlay'));
       await page.tap('#removeLessonLink');
       assert.equal(await page.isVisible('#lessonConfirm'),true);
       await page.tap('#keepLesson');
@@ -159,7 +215,13 @@ const { pathToFileURL } = require('node:url');
         await page.tap('#'+id);
         assert(await page.evaluate(n=>commands.some(c=>c.action==='seek'&&c.value===n),seconds));
       }
-      await page.tap('#vocals');
+      assert(!await page.isVisible('#trackNotice'));
+      for(const label of ['Backing Track','Vocals Only','Original']){
+        await page.tap('#vocals');
+        assert.equal(await page.innerText('#trackNotice strong'),label);
+        assert(await page.isVisible('#trackNotice'));
+      }
+      await page.locator('#trackNotice').waitFor({state:'hidden',timeout:3000});
       assert.equal(await page.locator('#pagePrev,#pageCount,#pageNext').count(),0);
       await page.tap('#songGuide');
       assert(await page.isVisible('#guideClose'));
@@ -262,9 +324,27 @@ const { pathToFileURL } = require('node:url');
       await checkScreen('neck');if(height>width)assert(await page.locator('#lyricPair').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=21 && parseFloat(getComputedStyle(e).lineHeight)>=parseFloat(getComputedStyle(e).fontSize)*1.6));
       await page.tap('#notesButton');
       assert(await page.evaluate(()=>document.activeElement.id==='readNotes'));
-      assert(await page.isHidden('#localNotes'));
+      assert(await page.isHidden('#legacyNotes'));
       await page.tap('#seeImages');
+      await page.waitForFunction(()=>!document.querySelector('#addPhoto').disabled);
+      assert(await page.isDisabled('#removePhoto'));
+      const upload=page.waitForEvent('filechooser');
+      await page.tap('#addPhoto');
+      await (await upload).setFiles({name:'sample.png',mimeType:'image/png',buffer:await page.screenshot()});
+      await page.locator('#mediaImage').waitFor({state:'visible'});
+      await page.tap('#readNotes');
+      await page.tap('#seeImages');
+      await page.locator('#mediaImage').waitFor({state:'visible'});
+      assert.equal(await page.innerText('#mediaCount'),'1 / 1');
+      await page.tap('#removePhoto');
+      await page.tap('#keepPhoto');
+      assert(await page.isVisible('#mediaImage'));
+      await page.tap('#removePhoto');
+      await page.tap('#deletePhoto');
+      await page.waitForFunction(()=>document.querySelector('#mediaCount').textContent==='0 / 0');
+      assert(await page.isDisabled('#removePhoto'));
       await page.tap('#seeRiffs');
+      assert(await page.isHidden('#addPhoto'));
       for(const id of ['songNotes','closeNotes','riffPlay','mediaFit','mediaFrame']){
         const box=await page.locator('#'+id).boundingBox();
         assert(box && box.x>=0 && box.x+box.width<=width && box.y>=0 && box.y+box.height<=height,id+' outside viewport '+width);
@@ -303,14 +383,29 @@ const { pathToFileURL } = require('node:url');
       await page.fill('#sharedText','Shared test');
       await page.tap('#editShared');
       assert.equal(await page.textContent('#originalNotes'),'Shared test');
-      await page.tap('#editNotes');
-      await page.fill('#localNotes','Test note');
       await page.tap('#closeNotes');
+      assert(await page.evaluate(()=>{
+        const track=document.querySelector('#vocals'),mute=document.querySelector('#songMute');
+        return track.nextElementSibling===mute && getComputedStyle(track).order===getComputedStyle(mute).order;
+      }));
+      await page.evaluate(()=>{songEvent({type:'clock',data:{t:16,playing:true}});commands.length=0;});
       await page.tap('#chordMatch');
+      await page.evaluate(()=>{
+        songEvent({type:'clock',data:{t:16,playing:false}});
+        songEvent({type:'clock',data:{t:0,playing:false}});
+        songEvent({type:'heard',data:'ready'});
+      });
+      assert.deepEqual(await page.evaluate(()=>commands.filter(c=>['pause','play','seek','match'].includes(c.action)).map(c=>c.action==='seek'?c.value:c.action)),['pause',0,'match']);
+      assert.match(await page.textContent('#songStatus'),/Chord match ready/);
+      assert(await page.isVisible('#songStatus'));
+      await page.tap('#playSong');
+      if(await page.isVisible('#countDialog'))await page.tap('#countSkip');
+      assert(!await page.isVisible('#songStatus'));
       await page.evaluate(()=>songEvent({type:'heard',data:'G'}));
       assert.match(await page.textContent('#songStatus'),/1 \/ 2 matched/);
-      await page.tap('#chordMatch');
+      await page.evaluate(()=>songEvent({type:'clock',data:{t:16,playing:false}}));
       await page.tap('#notesButton');
+      await page.tap('#seeAdvanced');
       await page.tap('#editTimeline');
       await page.locator('#tlChord').fill('Am');
       await page.locator('#tlStart').fill('121');
@@ -320,6 +415,7 @@ const { pathToFileURL } = require('node:url');
       await page.tap('#tlSave');
       assert(await page.isHidden('#timelineDialog'));
       await page.tap('#notesButton');
+      await page.tap('#seeAdvanced');
       await page.tap('#editTimeline');
       assert.equal(await page.inputValue('#tlChord'),'Am');
       assert.equal(await page.inputValue('#tlStart'),'6.25');
@@ -359,6 +455,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#toolTiles button').count(),3);
       await page.tap('#menuBack');
       await page.tap('#practiceTab');
+      await page.tap('#tourSkip');
       await page.tap('#practiceTiles nav button:has-text("Notes & scales")');
       await page.tap('#practiceExercises button:has-text("Find the Note")');
       assert.match(await page.textContent('#mapTarget'),/^Find/);

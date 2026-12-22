@@ -9,7 +9,7 @@
     <ApplicationTitle>Guitar Lab</ApplicationTitle>
     <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>43</ApplicationVersion>
+    <ApplicationVersion>59</ApplicationVersion>
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
     <WebRoot>../../src/GuitarPracticeLab.Web/wwwroot</WebRoot>
   </PropertyGroup>
@@ -45,11 +45,13 @@
     <BundleResource Include="Models/**/*" Exclude="Models/Separate.mlmodelc/**/*;Models/Hebrew.mlmodelc/**/*" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
     <BundleResource Include="Platforms/iOS/PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
     <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#13243a" />
+    <MauiAsset Include="DemoSongs/**/*" LogicalName="DemoSongs/%(RecursiveDir)%(Filename)%(Extension)" />
     <MauiAsset Include="obj/practice-pack.js" LogicalName="wwwroot/practice-pack.js" />
     <Compile Include="$(WebRoot)/../TextTabDraft.cs" />
     <Compile Include="../../src/GuitarPracticeLab.Web/ChordDetector.cs" Link="ChordDetector.cs" />
     <Compile Include="$(WebRoot)/../SongRhythm.cs;$(WebRoot)/../SongChordAnalysis.cs" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <MauiAsset Include="Resources/Raw/wwwroot/loops/*.mp3" LogicalName="wwwroot/loops/%(Filename)%(Extension)" />
     <MauiAsset Include="Resources/Raw/wwwroot/*" LogicalName="wwwroot/%(Filename)%(Extension)" />
     <MauiAsset Include="$(WebRoot)/scales.js;$(WebRoot)/fretboard-notes.js;$(WebRoot)/fretboard-map.js;$(WebRoot)/fretboard-map.css;$(WebRoot)/pi-microphone.js;$(WebRoot)/guitar-neck-surface.js;$(WebRoot)/tuner-neck.js;$(WebRoot)/live-tuner.js;$(WebRoot)/chord-shapes.js;$(WebRoot)/chord-focus-neck.js;$(WebRoot)/pdf-chord-alignment.js;$(WebRoot)/clean-chord-bars.js"
                LogicalName="wwwroot/%(Filename)%(Extension)" />
@@ -58,4 +60,21 @@
     <MauiAsset Include="$(WebRoot)/guitar-backgrounds/acoustic-amber.jpg;$(WebRoot)/guitar-backgrounds/electric-blue.jpg"
                LogicalName="wwwroot/guitar-backgrounds/%(Filename)%(Extension)" />
   </ItemGroup>
+  <PropertyGroup>
+    <CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
+    <ShareDir>obj/$(Configuration)/$(RuntimeIdentifier)/RoutineShare.appex</ShareDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <AdditionalAppExtensions Include="$(MSBuildProjectDirectory)" Name="RoutineShare" BuildOutput="obj/$(Configuration)/$(RuntimeIdentifier)" CodesignEntitlements="$(MSBuildProjectDirectory)/RoutineShare/Entitlements.plist" />
+  </ItemGroup>
+  <Target Name="BuildRoutineShare" BeforeTargets="PrepareForBuild;_ExtendAppExtensionReferences" Inputs="RoutineShare/Info.plist;RoutineShare/Share.swift;$(MSBuildProjectFullPath)" Outputs="$(ShareDir)/RoutineShare">
+    <MakeDir Directories="$(ShareDir);$(ShareDir).build" />
+    <Copy SourceFiles="RoutineShare/Info.plist" DestinationFolder="$(ShareDir)" />
+    <Exec Command="plutil -insert DTPlatformName -string $(ProcessingSdk) $(ShareDir)/Info.plist" />
+    <Exec Condition="'$(ProcessingSdk)'=='iphoneos'" Command="plutil -insert UIRequiredDeviceCapabilities -json '[&quot;arm64&quot;]' $(ShareDir)/Info.plist" />
+    <Exec Command="plutil -replace CFBundleVersion -string $(ApplicationVersion) $(ShareDir)/Info.plist &amp;&amp; plutil -replace CFBundleShortVersionString -string $(ApplicationDisplayVersion) $(ShareDir)/Info.plist" />
+    <Exec Command="xcrun --sdk $(ProcessingSdk) swiftc -parse-as-library -application-extension -g -O -target $(ProcessingArch)-apple-ios16.0$(ProcessingSuffix) -Xlinker -e -Xlinker _NSExtensionMain -framework UIKit -framework Foundation RoutineShare/Share.swift -o $(ShareDir).build/RoutineShare" />
+    <Copy SourceFiles="$(ShareDir).build/RoutineShare" DestinationFolder="$(ShareDir)" />
+    <Exec Condition="'$(ProcessingSdk)'=='iphoneos'" Command="ditto $(ShareDir).build/RoutineShare.dSYM $(ShareDir).dSYM" />
+  </Target>
 </Project>

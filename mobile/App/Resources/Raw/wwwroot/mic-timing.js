@@ -40,7 +40,24 @@ window.mobileTiming=(()=>{
     controls();
   }
   function resetDots(){dots.replaceChildren(...Array.from({length:8},()=>document.createElement('i')));}
-  $('timingSettings').onclick=()=>{
+  for(const id of ['roomNoise','practiceClicks']){
+    const input=$(id),key='practice.'+id;
+    const saved=localStorage.getItem(key);
+    if([...input.options].some(o=>o.value===saved))input.value=saved;
+    input.onchange=()=>localStorage.setItem(key,input.value);
+  }
+  window.practiceAudio={
+    get threshold(){return Number($('roomNoise').value);},
+    get clicks(){return $('practiceClicks').value==='on';}
+  };
+  $('timingSettings').onclick=()=>$('globalSettings').showModal();
+  $('settingsExit').onclick=()=>$('globalSettings').close();
+  $('metroSettings').append($('timingSettings').querySelector('svg').cloneNode(true));
+  $('metroSettings').onclick=()=>$('metroPrefs').showModal();
+  $('metroExit').onclick=()=>$('metroPrefs').close();
+  $('openAudio').onclick=()=>$('audioSettings').showModal();
+  $('audioExit').onclick=()=>$('audioSettings').close();
+  $('openCalibration').onclick=()=>{
     dialog.showModal();resetDots();
     draft=timing.get(key);display();
     say('Adjusts Chord Match and Change After a Bar.');

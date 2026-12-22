@@ -67,9 +67,10 @@ try{
         calls++;
     }
     void Access(string p,Action<string> f)=>f(p);
-    FolderImport.Create(root.FullName,"Test",Access,_=>260,_=>1,Access,Process);
+    var importedId=FolderImport.Create(root.FullName,"Test",Access,_=>260,_=>1,Access,Process);
     var row=SongStore.Catalog(PathOf("library.json")).Single()!;
     var id=(string)row["id"]!;
+    if(id!=importedId)throw new Exception("Imported song ID does not match the catalog");
     FolderImport.Manage(root.FullName,id,(string)row["sha256"]!,false,Access,Access,Process);
     using var zip=ZipFile.OpenRead(PathOf($"Songs/{id}.zip"));
     using var stream=zip.GetEntry("song.json")!.Open();

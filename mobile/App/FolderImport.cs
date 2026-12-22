@@ -12,13 +12,35 @@ public static class FolderImport
         using var input=File.OpenRead(file);
         return Convert.ToHexStringLower(SHA256.HashData(input));
     }
+    static readonly HashSet<string> Reserved=new(StringComparer.OrdinalIgnoreCase){
+        "Import","Songs","Recovery","Edits","RiffEdits","ImageEdits","Practice"
+    };
     public static string[] Folders(string root)
     {
-        var dir=new DirectoryInfo(Path.Combine(root,"Import"));
-        if (dir.LinkTarget!=null) throw new IOException("Invalid Import directory");
-        dir.Create();
-        return dir.EnumerateDirectories().Where(d=>!d.Name.StartsWith('.') && d.LinkTarget==null)
-            .Select(d=>d.Name).Order().ToArray();
+        var names=new List<string>();
+        var legacy=new DirectoryInfo(Path.Combine(root,"Import"));
+        if(legacy.LinkTarget!=null)throw new IOException("Invalid Import directory.");
+        if(legacy.Exists)
+            names.AddRange(legacy.EnumerateDirectories().Where(d=>!d.Name.StartsWith('.') && d.LinkTarget==null)
+                .Select(d=>d.Name));
+        foreach(var d in new DirectoryInfo(root).EnumerateDirectories()){
+            if(d.Name.StartsWith('.')||Reserved.Contains(d.Name)||d.LinkTarget!=null)continue;
+            // Only show direct children that look like a song, never library internals.
+            if(d.EnumerateFiles().Any(f=>f.LinkTarget==null &&
+                (f.Name.EndsWith(".mp3",StringComparison.OrdinalIgnoreCase) ||
+                 f.Name.EndsWith(".mp3.icloud",StringComparison.OrdinalIgnoreCase))))
+                names.Add("./"+d.Name);
+        }
+        return names.OrderBy(n=>Path.GetFileName(n),StringComparer.CurrentCultureIgnoreCase).ToArray();
+    }
+    public static bool NewLibrary(string root)
+    {
+        var manifest=Path.Combine(root,"library.json");
+        if(File.Exists(manifest)||new FileInfo(manifest).LinkTarget!=null ||
+           File.Exists(Path.Combine(root,".library.json.icloud")))return false;
+        var songs=new DirectoryInfo(Path.Combine(root,"Songs"));
+        if(songs.LinkTarget!=null || songs.Exists && songs.EnumerateFileSystemInfos().Any())return false;
+        return !Directory.EnumerateFiles(root).Any(f=>Path.GetExtension(f).ToLowerInvariant() is ".mp3" or ".m4a" or ".wav" or ".pdf");
     }
     // Hash both before processing and again under the catalog write coordinator.
     // Never replace a revision published while analysis was running.
@@ -90,17 +112,20 @@ public static class FolderImport
         } finally {File.Delete(stage);temp.Delete(true);}
     }
 
-    public static void Create(string root,string name,Action<string,Action<string>> read,
+    public static string Create(string root,string name,Action<string,Action<string>> read,
         Func<string,double> duration,Func<string,int> pages,Action<string,Action<string>> write,Action<string>? process=null)
     {
-        if(!Folders(root).Contains(name)) throw new IOException("Select a folder inside Import.");
-        var title=name.Trim().Normalize();
+        if(!Folders(root).Contains(name)) throw new IOException("Choose an available song folder.");
+        var direct=name.StartsWith("./",StringComparison.Ordinal);
+        var leafName=direct?name[2..]:name;
+        var source=direct?Path.Combine(root,leafName):Path.Combine(root,"Import",leafName);
+        var title=leafName.Trim().Normalize();
         if(title.Length is 0 or > 240 || title.Any(char.IsControl)) throw new IOException("Invalid song title.");
         var temp=Directory.CreateTempSubdirectory();
         try {
             var files=new Dictionary<string,string>();
             long left=500L*1024*1024;
-            foreach(var file in new DirectoryInfo(Path.Combine(root,"Import",name)).EnumerateFiles()){
+            foreach(var file in new DirectoryInfo(source).EnumerateFiles()){
                 var leaf=file.Name.ToLowerInvariant();
                 if(leaf.EndsWith(".icloud")) throw new IOException("Download the folder in Files first.");
                 if(leaf.StartsWith('.')) continue;
@@ -131,6 +156,7 @@ public static class FolderImport
                 meta["notes"]=File.ReadAllText(lyrics,new UTF8Encoding(false,true));
             File.WriteAllText(Path.Combine(temp.FullName,"song.json"),meta.ToJsonString());
             process?.Invoke(temp.FullName);
+            var initialize=NewLibrary(root);
             var destDir=new DirectoryInfo(Path.Combine(root,"Songs"));
             if(destDir.LinkTarget!=null) throw new IOException("Invalid Songs directory.");
             destDir.Create();
@@ -139,7 +165,10 @@ public static class FolderImport
                 ZipFile.CreateFromDirectory(temp.FullName,stage,CompressionLevel.NoCompression,false);
                 var hash=Hash(stage);
                 write(Path.Combine(root,"library.json"),path=>{
-                    var catalog=SongStore.Read(path);
+                    var create=initialize&&!File.Exists(path);
+                    if(new FileInfo(path).LinkTarget!=null || (create && (File.Exists(Path.Combine(root,".library.json.icloud")) ||
+                        destDir.EnumerateFiles("*.zip").Any())))throw new IOException("Wait for the shared library to download.");
+                    var catalog=create?new JsonObject{["version"]=1,["songs"]=new JsonArray()}:SongStore.Read(path);
                     if((int?)catalog["version"]!=1 || catalog["songs"] is not JsonArray songs) throw new IOException("Invalid library.");
                     if(songs.Any(s=>(string?)s!["id"]==id || string.Equals(((string?)s["title"])?.Normalize(),title,StringComparison.OrdinalIgnoreCase)))
                         throw new IOException("Already in library. No files replaced.");
@@ -152,11 +181,12 @@ public static class FolderImport
                     try {
                         File.WriteAllText(tmp,catalog.ToJsonString());
                         File.Move(stage,target);
-                        try { File.Move(tmp,path,true); }
+                        try { File.Move(tmp,path,!create); }
                         catch { File.Delete(target);throw; }
                     } finally { File.Delete(tmp); }
                 });
             } finally {File.Delete(stage);}
+            return id;
         } finally {temp.Delete(true);}
     }
 }

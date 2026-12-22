@@ -1,0 +1,391 @@
+(()=>{
+ 'use strict';
+ const store=GuitarRoutineSession,key='guitar.saved-routines.v1',main=document.querySelector('main');
+ const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
+ function button(text,action,cls='',label){
+  const b=el('button',text,cls);b.type='button';b.onclick=action;
+  if(label)b.setAttribute('aria-label',label);return b;
+ }
+ const params=new URLSearchParams(window.practiceSearch);
+ const go=path=>parent.practiceGo(path);
+ const catalog={...GuitarRoutinePlan.activities,
+  clean:{title:'Chord Clean Check',url:'/mic-practice.html?mode=chord',note:'Check each string in the chord.'},
+  guess:{title:'Guess the Chord',url:'/guess-chord.html',note:'Listen and identify each chord.'},
+  body:{title:'Without weights',url:'/warmup-fitness.html?group=body',note:'Choose a bodyweight exercise.'},
+  weights:{title:'With weights',url:'/warmup-fitness.html?group=weights',note:'Choose a strength exercise.'}};
+ const recent=()=>JSON.parse(localStorage.getItem('guitar-bar-strumming-patterns-v1')||'{}');
+ const check=ok=>{if(!ok)throw Error('Invalid routine')};
+ const validId=id=>typeof id==='string'&&id.length<=256&&id.trim()&&!/[\/\\\x00-\x1f]/.test(id)&&!Object.hasOwn(Object.prototype,id);
+ function project(s,exporting){
+  const {kind,seconds}=s;
+  check(typeof kind==='string'&&Object.hasOwn(catalog,kind)&&Number.isInteger(seconds)&&seconds>0&&seconds<=3659);
+  const step={kind,seconds};
+  if(kind==='bar'||kind==='changes'){
+   step.pair=s.pair??['C','G'];
+   check(Array.isArray(step.pair)&&step.pair.length===2&&step.pair.every(c=>routineChords.includes(c)));
+  }
+  if(kind==='strum'||kind==='bar'){
+   const bar=kind==='bar';
+   step.meter=s.meter??'4/4';step.bpm=s.bpm??60;
+   check(typeof step.meter==='string'&&(bar||step.meter==='4/4')&&Number.isInteger(step.bpm)&&step.bpm>=(bar?20:40)&&step.bpm<=(bar?180:120));
+   step.pattern=StrumPatterns.validate(s.pattern??(exporting?recent().selected?.[step.meter]:undefined),step.meter);
+  }
+  if(kind==='scales'){
+   step.scaleKey=String(s.scaleKey??9);step.scaleType=s.scaleType??'minorPentatonic';
+   check(/^([0-9]|1[01])$/.test(step.scaleKey)&&typeof step.scaleType==='string'&&Object.hasOwn(GuitarScales.patterns,step.scaleType));
+  }
+  if(kind==='match'||kind==='song'){
+   const ids=s.songs??[];
+   check(Array.isArray(ids)&&ids.length<=500&&ids.every(validId));
+   step.songs=[...new Set(ids)];
+   step.songTitles=Object.fromEntries(step.songs.map(id=>{
+    const title=s.songTitles?.[id]||'Unavailable song';
+    check(typeof title==='string'&&title.length<=512);return [id,title];
+   }));
+   parent.resolveSuggestions(step);
+  }
+  if(exporting)return step;
+  Object.assign(step,catalog[kind]);
+  if(kind==='scales'){
+   step.url+='?'+new URLSearchParams({scaleKey:step.scaleKey,scaleType:step.scaleType});
+   step.title='Scales · '+GuitarScales.names[step.scaleKey]+' '+GuitarScales.patterns[step.scaleType].name;
+  }
+  return step;
+ }
+
+ window.routinePayload=plan=>{
+  check(validId(plan.id)&&plan.steps.length<=200);
+  const json=JSON.stringify({format:'GuitarLabRoutine',version:1,id:plan.id,name:plan.name,steps:plan.steps.map(s=>project(s,true))});
+  check(new TextEncoder().encode(json).length<=524288);
+  return json;
+ };
+ if(!params.has('mine')){
+  const back=main.querySelector('header a');
+  if(params.has('auto')){
+   main.querySelector('header h1').textContent='Auto Generate Routine';
+  }else if(store.read()?.plan.id){
+   back.href='/routines.html?mine=1';
+   back.setAttribute('aria-label','My Routines');
+   main.querySelector('header h1').textContent='My Routines';
+  }
+  return;
+ }
+ let plans=[],draft,selectedStep;
+ try{plans=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(plans))throw Error();}
+ catch{main.textContent='Could not read your saved routines.';return;}
+ main.id='myRoutines';
+ const header=el('header'),content=el('div','','mr-body'),footer=el('div','','mr-foot'),error=el('div','','mr-error');
+ error.setAttribute('role','alert');main.replaceChildren(header,content,error,footer);
+ function screen(title,back){
+  selectedStep=null;error.textContent='';content.replaceChildren();footer.replaceChildren();
+  header.replaceChildren(button('‹',back,'icon','Back'),el('h1',title));content.scrollTop=0;
+ }
+ function write(next){
+  try{for(const p of next)for(const step of p.steps)parent.resolveSuggestions(step);localStorage.setItem(key,JSON.stringify(next));plans=next;return true;}
+  catch{error.textContent='Could not save. Check device storage.';return false;}
+ }
+ function confirmAction(title,action,label){
+  const d=el('dialog'),row=el('div','','mr-actions');
+  row.append(button('Cancel',()=>d.close()),button(label,()=>{d.close();action()},'danger'));
+  d.append(el('h2',title),row);main.append(d);d.onclose=()=>{d.remove();checkInbox()};d.showModal();
+ }
+ const total=steps=>steps.reduce((n,s)=>n+s.seconds,0);
+ const describe=steps=>steps.length+' '+(steps.length===1?'exercise':'exercises')+' · '+store.format(total(steps));
+ function start(plan){
+  plan.steps.forEach(parent.resolveSuggestions);
+  const session={version:1,plan,index:0,left:plan.steps[0].seconds,deadline:null,active:false,complete:false};
+  if(!store.save(session)){error.textContent='Unable to open this routine.';return;}
+  go('/routines.html');
+ }
+ const play='M6 4L19 12L6 20Z';
+ const symbols={
+  Resume:play,Open:play,
+  'Routines tour':'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v6 M12 7v1',
+  Restart:'M3 4v6h6 M3.4 10a9 9 0 1 1 2 8',
+  Edit:'M15 5l4 4 M4 16L17 3a1.4 1.4 0 0 1 2 0l2 2a1.4 1.4 0 0 1 0 2L8 20l-5 1Z',
+  'New routine':'M12 4v16 M4 12h16',
+  Share:'M12 15V2 M7 7l5-5 5 5 M7 10H4v11h16V10h-3',
+  Delete:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7'
+ };
+ function tool(label,action,cls){
+  const b=button('',action,cls,label);
+  b.title=label;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',symbols[label]);
+  if(symbols[label]===play)path.setAttribute('fill','currentColor');
+  svg.append(path);b.append(svg);return b;
+ }
+ window.addEventListener('practice-restored',()=>{
+  plans=JSON.parse(localStorage.getItem(key)||'[]');
+  if(header.querySelector('h1')?.textContent==='My Routines'&&!main.querySelector('dialog[open]'))list();
+ });
+ function list(){
+  screen('My Routines',()=>go('/practice.html'));
+  const current=store.read();
+  if(!plans.length){
+   const intro=el('div','','mr-card');
+   intro.append(el('h2','Create your first routine'),el('p','Choose exercises, set the time for each and suggest songs for chord matching or playback.'));
+   content.append(intro);
+  }
+  for(const plan of plans){
+   const card=el('div','','mr-card'),row=el('div','','mr-actions');
+   const resume=current?.plan.id===plan.id&&!current.complete&&current.plan.updated===plan.updated;
+   card.append(el('h2',plan.name),el('small',describe(plan.steps)),el('p',plan.steps.map(s=>s.title).join('  ›  ')));
+   row.classList.add('mr-tools');
+   if(resume)row.append(tool('Resume',()=>go('/routines.html'),'primary'));
+   row.append(tool(resume?'Restart':'Open',()=>start(plan),resume?'':'primary'),tool('Edit',()=>edit(plan)),tool('Share',()=>share(plan)),tool('Delete',()=>confirmAction('Delete “'+plan.name+'”?',()=>{
+    if(!write(plans.filter(p=>p.id!==plan.id)))return;
+    if(store.read()?.plan.id===plan.id)localStorage.removeItem(store.key);
+    list();
+   },'Delete'),'danger'));
+   parent.PracticeScore.card(card,plan);
+   card.append(row);content.append(card);
+  }
+
+  if(current&&!current.plan.id)content.append(button('Copy current plan',()=>edit({name:'',steps:current.plan.steps})));
+  const tools=el('div','','mr-tools mr-header-tools');
+  tools.append(tool('Routines tour',()=>parent.routinesTour(document,true)),tool('New routine',()=>edit({name:'',steps:[]}),'primary'));
+  header.append(tools);
+ }
+ function edit(plan){
+  draft=JSON.parse(JSON.stringify(plan));draft.steps.forEach(parent.resolveSuggestions);editor();
+ }
+ function editor(){
+  screen(draft.id?'Edit routine':'New routine',()=>confirmAction('Discard changes?',list,'Discard'));
+  const name=el('input'),label=el('label','Routine name'),blocks=el('div','','mr-blocks'),summary=el('strong');
+  name.value=draft.name;name.placeholder='e.g. Morning practice';name.maxLength=70;name.oninput=()=>draft.name=name.value;
+  label.append(name);content.append(label,summary,blocks);
+  const steps=draft.steps;
+  function update(){summary.textContent=describe(steps)}
+  function draw(focus){
+   update();blocks.replaceChildren();
+   steps.forEach((step,i)=>{
+    const card=el('div','','mr-card'),row=el('div','','mr-actions');
+    const move=delta=>{steps.splice(i,1);steps.splice(i+delta,0,step);draw(i+delta)};
+    const up=button('↑',()=>move(-1),'','Move '+step.title+' up'),down=button('↓',()=>move(1),'','Move '+step.title+' down');
+    up.disabled=i===0;down.disabled=i===steps.length-1;
+    row.append(el('strong',(i+1)+'. '+(step.kind==='scales'?'Scales':step.title)),up,down,button('×',()=>{steps.splice(i,1);draw()},'danger','Remove '+step.title));
+    const duration=el('div','','mr-actions');duration.append(el('span','Duration'));
+    for(const minutes of [true,false]){
+     const s=el('select');s.setAttribute('aria-label',minutes?'Minutes':'Seconds');
+     for(let n=0;n<(minutes?61:60);n++)s.add(new Option(n+(minutes?' min':' sec'),n));
+     s.value=minutes?Math.floor(step.seconds/60):step.seconds%60;
+     s.onchange=()=>{step.seconds=minutes?Number(s.value)*60+step.seconds%60:Math.floor(step.seconds/60)*60+Number(s.value);update()};
+     duration.append(s);
+    }
+    card.append(row,duration);settings(step,card);
+    if(step.kind==='scales'){
+     const controls=el('div','','mr-scale');
+     const key=el('select'),type=el('select');
+     GuitarScales.names.forEach((name,index)=>key.add(new Option(name,index)));
+     for(const [id,pattern] of Object.entries(GuitarScales.patterns))type.add(new Option(pattern.name,id));
+     key.value=step.scaleKey??'9';
+     type.value=step.scaleType??'minorPentatonic';
+     const keyLabel=el('label','Key'),typeLabel=el('label','Scale');
+     keyLabel.append(key);typeLabel.append(type);controls.append(keyLabel,typeLabel);card.append(controls);
+     function setScale(){
+      step.scaleKey=key.value;step.scaleType=type.value;
+      const url=new URL(step.url,'https://practice.local');
+      url.searchParams.set('scaleKey',key.value);url.searchParams.set('scaleType',type.value);
+      step.url=url.pathname+url.search;
+      step.title='Scales · '+GuitarScales.names[key.value]+' '+GuitarScales.patterns[type.value].name;
+     }
+     key.onchange=type.onchange=setScale;
+     setScale();
+    }
+    if(step.kind==='changes')card.append(el('small','One minute per round. Repeat rounds to fill the block.'));
+    if(step.kind==='match'||step.kind==='song')card.append(button(step.songs?.length?'Suggested songs · '+step.songs.length+'  ›':'Choose suggested songs  ›',()=>songs(step,i),'mr-songs'));
+    blocks.append(card);
+   });
+   if(focus!=null)blocks.children[focus]?.scrollIntoView({block:'nearest'});
+  }
+  const add=el('select');add.setAttribute('aria-label','Add Exercise');add.add(new Option('＋ Add Exercise',''));
+  for(const [kind,item] of Object.entries(catalog))add.add(new Option(item.title,kind));
+  add.onchange=()=>{
+   const kind=add.value;if(!kind)return;
+   steps.push({...catalog[kind],kind,seconds:kind==='changes'?60:kind==='rest'?30:120});
+   add.value='';draw(steps.length-1);
+  };
+  label.after(add);footer.append(button('Save',()=>{
+   if(!draft.name.trim()){error.textContent='Enter a routine name.';name.focus();return;}
+   if(!steps.length||steps.some(s=>!s.seconds)){error.textContent='Add an exercise and set a positive duration for each step.';return;}
+   const plan={id:draft.id||crypto.randomUUID?.()||String(Date.now()),name:draft.name.trim(),updated:Date.now(),steps,
+    minutes:Number((total(steps)/60).toFixed(2)),why:describe(steps)};
+   if(write([plan,...plans.filter(p=>p.id!==plan.id)])){
+    if(store.read()?.plan.id===plan.id)localStorage.removeItem(store.key);
+    list();
+   }
+  },'primary'));
+  draw();
+ }
+ function songs(step,index){
+  const selected=new Set(step.songs||[]),titles=new Map(Object.entries(step.songTitles||{}));
+  const back=()=>{editor();content.querySelectorAll('.mr-card')[index]?.scrollIntoView({block:'nearest'})};
+  screen('Suggested songs',back);selectedStep=step;
+  const search=el('input'),rows=el('div','','mr-songs-list');
+  search.type='search';search.placeholder='Search songs';search.setAttribute('aria-label','Search songs');
+  content.append(search,rows);
+  const done=button('',()=>{step.songs=[...selected];step.songTitles=Object.fromEntries(step.songs.map(id=>[id,titles.get(id)]));back()},'primary');
+  const count=()=>done.textContent='Done · '+selected.size+' selected';
+  footer.append(button('Clear',()=>{selected.clear();render()}),done);
+  function render(){
+   count();rows.replaceChildren();
+   const refs={songs:[...selected],songTitles:Object.fromEntries(titles)};
+   parent.resolveSuggestions(refs);selected.clear();
+   for(const id of refs.songs)selected.add(id);
+   const library=parent.routineSongs(),ids=new Set(library.map(s=>s.id));
+   for(const s of library)titles.set(s.id,s.title);
+   for(const id of selected)if(!ids.has(id))library.push({id,title:titles.get(id)||'Unavailable song',missing:true});
+   const items=library.filter(s=>s.title.toLowerCase().includes(search.value.trim().toLowerCase())).sort((a,b)=>a.title.localeCompare(b.title));
+   if(!items.length)rows.append(el('p',search.value?'No matching songs.':'No songs available. Add songs in Songs first.'));
+   for(const song of items){
+    const line=el('label'),box=el('input');box.type='checkbox';box.checked=selected.has(song.id);
+    if(song.missing){
+     box.disabled=true;
+     line.append(box,el('bdi',song.title+' · Not in library'),button('Remove',e=>{e.preventDefault();selected.delete(song.id);render()},'danger'));
+     rows.append(line);continue;
+    }
+    box.onchange=()=>{if(box.checked)selected.add(song.id);else selected.delete(song.id);count()};
+    line.append(box,el('bdi',song.title));rows.append(line);
+   }
+  }
+  search.oninput=render;render();parent.refreshRoutineSongs();
+  window.libraryUpdated=()=>{if(selectedStep===step)render()};
+ }
+ const patternKey='guitar.routine.patterns.v1';
+ const readPatterns=()=>JSON.parse(localStorage.getItem(patternKey)||'[]');
+
+ function rhythmChoices(meter){
+  const result=new Set(StrumPatterns.presets(meter).map(p=>p.slots.join('')));
+  for(const p of [...(recent().recent||[]),...readPatterns()])if(p.meter===meter)result.add(p.slots.join(''));
+  return result;
+ }
+ function settings(step,card){
+  function pick(title,values,value,change){
+   const label=el('label',title,'mr-setting'),select=el('select');
+   for(const v of values)select.add(new Option(v,v));
+   select.value=value;select.onchange=()=>change(select.value);
+   label.append(select);card.append(label);return select;
+  }
+  if(['changes','bar'].includes(step.kind)){
+   step.pair??=['C','G'];
+   const pair=el('div','','mr-actions');
+   for(let i=0;i<2;i++){
+    const select=pick(i?'Second chord':'First chord',routineChords,step.pair[i],v=>step.pair[i]=v);
+    pair.append(select.parentElement);
+   }
+   card.append(pair);
+  }
+  if(!['bar','strum'].includes(step.kind))return;
+  const bar=step.kind==='bar';
+  step.bpm??=60;step.meter??='4/4';
+  const tempo=pick('Tempo (BPM)',Array.from({length:bar?161:81},(_,i)=>i+(bar?20:40)),step.bpm,v=>step.bpm=Number(v));
+  if(bar){
+   const meter=pick('Meter',['4/4','3/4','2/4','6/8','9/8','12/8'],step.meter,v=>{step.meter=v;step.pattern=null;fill()});
+   const row=el('div','','mr-actions');row.append(tempo.parentElement,meter.parentElement);card.append(row);
+  }
+  const pattern=pick('Strumming pattern',[],'',v=>step.pattern=v.split(''));
+  function fill(){
+   step.pattern=StrumPatterns.validate(step.pattern||recent().selected?.[step.meter],step.meter);
+   const values=rhythmChoices(step.meter);values.add(step.pattern.join(''));
+   pattern.replaceChildren();
+   for(const v of values)pattern.add(new Option(StrumPatterns.label(v.split(''),step.meter),v));
+   pattern.value=step.pattern.join('');
+  }
+  fill();
+ }
+ window.shareStatus=message=>{error.style.color='#a6daca';error.textContent=message};
+ window.shareDone=()=>{
+  if(error.textContent==='Creating link…')error.textContent='';
+  error.style.color='';
+  for(const b of main.querySelectorAll('.mr-tools [aria-label="Share"]'))b.disabled=false;
+ };
+ window.shareFailed=()=>error.textContent='Could not share this routine. Check its size and settings.';
+ function share(plan){
+  try{
+   const json=window.routinePayload(plan);
+   for(const b of main.querySelectorAll('.mr-tools [aria-label="Share"]'))b.disabled=true;
+   shareStatus('Creating link…');
+   parent.routineNative('routineLink',json);
+  }catch{shareFailed()}
+ }
+ window.checkInbox=()=>{
+  if(!parent.routineInbox.length||main.querySelector('dialog'))return;
+  const raw=parent.routineInbox.shift(),d=el('dialog','','mr-preview'),body=el('div','','mr-body'),actions=el('div','','mr-actions');
+  const cancel=button('Cancel',()=>d.close()),status=el('small','','mr-error');
+  d.append(el('h2','Import routine'),body,status,actions);main.append(d);
+  d.onclose=()=>{d.remove();checkInbox()};
+  actions.append(cancel);
+  try{
+   const data=JSON.parse(raw);
+   check(data.format==='GuitarLabRoutine'&&data.version===1&&validId(data.id)&&typeof data.name==='string'&&data.name.trim()&&data.name.length<=70);
+   check(Array.isArray(data.steps)&&data.steps.length>0&&data.steps.length<=200);
+   const steps=data.steps.map(s=>project(s,false)),patterns=new Map();
+   for(const s of steps)if(s.pattern&&!rhythmChoices(s.meter).has(s.pattern.join('')))
+    patterns.set(s.meter+s.pattern.join(''),{meter:s.meter,slots:s.pattern});
+   const existing=plans.find(p=>p.id===data.id);
+   function render(){
+    body.replaceChildren(el('h2',data.name),el('small',describe(steps)));
+    if(existing)body.append(el('p','Update “'+existing.name+'” or keep both copies.'));
+    if(patterns.size)body.append(el('p','＋ '+patterns.size+' new strumming pattern'+(patterns.size===1?'':'s'),'mr-new'));
+    const ids=new Set(parent.routineSongs().map(s=>s.id));
+    for(const step of steps){
+     const card=el('div','','mr-card');
+     card.append(el('strong',step.title+' · '+store.format(step.seconds)));
+     if(step.pair)card.append(el('span',step.pair.join(' → ')));
+     if(step.pattern)card.append(el('small',step.bpm+' BPM · '+step.meter),el('strong',StrumPatterns.label(step.pattern,step.meter),'mr-gold'));
+     parent.resolveSuggestions(step);
+     for(const id of step.songs||[])card.append(el('bdi',step.songTitles[id]+(ids.has(id)?'':' · Not in library'),ids.has(id)?'':'mr-missing'));
+     body.append(card);
+    }
+    body.append(el('small','Songs are references only. Missing songs stay disabled until available in your library.'));
+   }
+   const previous=window.libraryUpdated;
+   window.libraryUpdated=render;
+   d.addEventListener('close',()=>window.libraryUpdated=previous);
+   render();parent.refreshRoutineSongs();
+   function save(copy){
+    const id=copy?(crypto.randomUUID?.()||String(Date.now())):data.id;
+    const name=copy?data.name.slice(0,63)+' (copy)':data.name.trim();
+    const plan={id,name,steps,updated:Date.now(),minutes:Number((total(steps)/60).toFixed(2)),why:describe(steps)};
+    const old=localStorage.getItem(patternKey);
+    try{
+     const current=JSON.parse(localStorage.getItem(key)||'[]');
+     const added=[...patterns.values()].filter(p=>!rhythmChoices(p.meter).has(p.slots.join('')));
+     if(added.length)localStorage.setItem(patternKey,JSON.stringify([...readPatterns(),...added]));
+     if(!write([plan,...current.filter(p=>p.id!==id)]))throw Error();
+    }catch{
+     status.textContent='Import failed. Check device storage.';
+     if(old===null)localStorage.removeItem(patternKey);else localStorage.setItem(patternKey,old);
+     return;
+    }
+    if(store.read()?.plan.id===id)localStorage.removeItem(store.key);
+    d.close();list();
+   }
+   if(existing)actions.append(button('Save as copy',()=>save(true)));
+   actions.append(button(existing?'Update existing':'Import',()=>save(false),'primary'));
+  }catch{
+   cancel.textContent='Close';
+   if(raw)body.textContent='Cannot read this routine. Choose a valid .glroutine file or update Guitar Lab.';
+   else{
+    body.append(el('p','Could not open the routine. Paste the complete link from the original message or ask for the .glroutine file.'));
+    const field=el('input');field.type='url';field.placeholder='https://bna.co.il/r/…';field.setAttribute('aria-label','Routine link');
+    body.append(field);
+    actions.append(button('Preview',()=>{
+     const link=field.value.trim();
+     try{
+      const url=new URL(link);
+      if(url.origin!=='https://bna.co.il'||!url.pathname.startsWith('/r/')||url.username||url.password||
+         (url.pathname==='/r/v1'&&!url.hash)||(url.pathname==='/r/v2'&&!url.searchParams.get('routine')))throw Error();
+     }catch{status.textContent='Paste the full bna.co.il routine link.';return}
+     d.close();parent.routineNative('routinePaste',link);
+    },'primary'));
+   }
+  }
+  d.showModal();
+ };
+ list();checkInbox();
+ requestAnimationFrame(()=>{if(header.querySelector('.mr-header-tools'))parent.routinesTour(document)});
+})();

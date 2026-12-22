@@ -107,7 +107,7 @@ public sealed class SongStore(string root, string? library=null)
             extract(stage);
             var song = Read(Path.Combine(stage,"song.json"));
             if (Id((string)song["id"]!) != id) throw new InvalidDataException("Song ID mismatch");
-            foreach (var field in new[]{"audioFile","backingFile","pdfFile"})
+            foreach (var field in new[]{"audioFile","backingFile","vocalsFile","pdfFile"})
                 if ((string?)song[field] is {Length:>0} name && !File.Exists(Media(stage,name)))
                     throw new InvalidDataException("Missing media");
             if (File.Exists(Pointer(id)) && File.Exists(Path.Combine(Folder(id),"song.json")))

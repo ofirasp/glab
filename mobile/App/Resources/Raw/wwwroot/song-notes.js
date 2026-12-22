@@ -1,4 +1,4 @@
-function SongNotes({send,save,load,time,loop,edits}) {
+function SongNotes({send,save,load,time,loop,playerRhythm,edits}) {
   const el=id=>document.getElementById(id), dialog=el('songNotes');
   // On landscape iPhones the web view can be narrower than the CSS viewport.
   function fitDialog(){
@@ -13,22 +13,9 @@ function SongNotes({send,save,load,time,loop,edits}) {
   new ResizeObserver(resize).observe(el('songs'));
   window.visualViewport?.addEventListener('resize',resize);
   window.addEventListener('resize',resize);
-  const tabs=['readNotes','seeImages','seeRiffs'];
+  const tabs=['readNotes','seeImages','seeRiffs','seeAdvanced'];
   let song,kind,index,page,pages,zoom,ticket=0,previewing=false,returnTime=0;
   const riff=()=>song.riffs?.[index];
-  function editing(on) {
-    const input=el('localNotes');
-    input.hidden=!on;
-    el('notePreview').hidden=on;
-    songIcon('editNotes',on?'done':'notes',on?'Done':'Edit notes');
-    if(on) input.focus();
-    else {
-      input.blur();
-      el('notePreview').textContent=input.value||'No personal notes yet.';
-    }
-  }
-  el('editNotes').onclick=()=>editing(el('localNotes').hidden);
-  el('localNotes').oninput=e=>save('note.'+song.id,e.target.value);
   const shared=el('sharedText');
   function refreshShared(){
     if(!song)return;
@@ -50,7 +37,8 @@ function SongNotes({send,save,load,time,loop,edits}) {
   const lessonLink=()=>validLessonLink(edits.read(song.id,'lessonUrl')??song.lessonUrl);
   function refreshLesson(){
     const linked=!!lessonLink();
-    watch.textContent=linked?'Watch Lesson':'Add Lesson';
+    watch.classList.toggle('hasLesson',linked);
+    watch.querySelector('span').textContent=linked?'Watch Lesson':'Add Lesson';
     el('removeLessonLink').hidden=!linked;
   }
   function showLessonEditor(on){
@@ -108,7 +96,7 @@ function SongNotes({send,save,load,time,loop,edits}) {
     el('mediaFit').textContent=Math.round(zoom*100)+'%';
   }
   function controls(){
-    const number=kind==='images'?index+1:page;
+    const number=kind==='images'?Math.min(index+1,pages):page;
     el('mediaPrev').disabled=number<=1;
     el('mediaNext').disabled=number>=pages;
     el('mediaCount').textContent=number+' / '+pages;
@@ -153,9 +141,119 @@ function SongNotes({send,save,load,time,loop,edits}) {
     el('riffPlayerStatus').textContent='Bar '+(1+Math.floor(beat/(r.beatsPerBar||4)))+' · '+time(cursor);
   }
   window.addEventListener('resize',()=>requestAnimationFrame(paint));
+  // Migrate earlier device-only additions on first viewing. Old hides stay private.
+  let gallery=[],photoDB;
+  async function photos(operation,write=false){
+    if(!photoDB)photoDB=await new Promise((resolve,reject)=>{
+      const db=indexedDB.open('song-images',1);
+      db.onupgradeneeded=()=>db.result.createObjectStore('photos');
+      db.onsuccess=()=>resolve(db.result);
+      db.onerror=()=>reject(db.error);
+    });
+    return new Promise((resolve,reject)=>{
+      const tx=photoDB.transaction('photos',write?'readwrite':'readonly');
+      const result=operation(tx.objectStore('photos'));
+      tx.oncomplete=()=>resolve(result.result);
+      tx.onabort=()=>reject(tx.error);
+    });
+  }
+  const addPhoto=el('addPhoto'),removePhoto=el('removePhoto'),picker=el('songPhotoFile');
+  const confirmPhoto=el('confirmPhoto');
+  songIcon('addPhoto','up','Add image');
+  songIcon('removePhoto','trash','Remove image');
+  function photoBusy(on){
+    for(const button of [addPhoto,removePhoto,el('mediaPrev'),el('mediaNext')])button.disabled=on;
+  }
+  let hiddenPhotos=new Set(),pendingImage=null;
+  function newKey(){
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  function editImage(edit,legacy=null){
+    pendingImage={ticket:++ticket,legacy};
+    photoBusy(true);
+    send('imageEdit',{id:song.id,ticket,...edit});
+  }
+  function rebuildGallery(){
+    gallery=(song.images||[]).filter(i=>!hiddenPhotos.has(i.file));
+    index=Math.max(0,Math.min(index,gallery.length-1));
+    request();
+  }
+  async function imageList(data){
+    const pending=pendingImage;
+    if(data.ticket!=null && pending?.ticket===data.ticket){
+      pendingImage=null;
+      if(data.saved&&pending.legacy){
+        try{await photos(store=>store.delete(pending.legacy),true);}catch{}
+      }
+    }
+    if(!dialog.open||song.id!==data.id||el('seeImages').getAttribute('aria-selected')!=='true')return;
+    if(data.ticket!=null && ticket!==data.ticket)return;
+    if(data.ticket==null&&(pendingImage||confirmPhoto.open||addPhoto.disabled))return;
+    if(data.error){rebuildGallery();el('photoError').textContent=data.error;return;}
+    if(data.saved&&pending?.legacy)return loadGallery();
+    const selected=data.saved?data.selected:gallery[index]?.imageKey;
+    if(selected)index=Math.max(0,song.images.findIndex(i=>i.imageKey===selected));
+    if(data.saved)setZoom(1);
+    rebuildGallery();
+  }
+  async function loadGallery(){
+    const id=song.id;
+    hiddenPhotos=new Set();gallery=[];request();photoBusy(true);
+    const version=ticket;
+    try{
+      const keys=await photos(store=>store.getAllKeys(IDBKeyRange.bound([id],[id,[]])));
+      if(ticket!==version)return;
+      hiddenPhotos=new Set(keys.filter(k=>k[1]==='hide').map(k=>k[2]));
+      const legacy=keys.find(k=>k[1]==='add');
+      if(legacy){
+        const jpeg=await photos(store=>store.get(legacy));
+        if(ticket!==version)return;
+        const key=legacy.slice(2).map(n=>Math.floor(n<1?n*2**52:n).toString(16).padStart(16,'0')).join('');
+        return editImage({key,jpeg},legacy);
+      }
+    }catch{
+      if(ticket!==version)return;
+      el('photoError').textContent='Device images unavailable.';
+    }
+    rebuildGallery();
+  }
+  addPhoto.onclick=()=>{picker.value='';picker.click();};
+  picker.onchange=async()=>{
+    const file=picker.files[0];if(!file)return;
+    const token=++ticket,url=URL.createObjectURL(file);
+    photoBusy(true);el('photoError').textContent='';
+    try{
+      const img=new Image();img.src=url;await img.decode();
+      if(ticket!==token)return;
+      const canvas=document.createElement('canvas'),scale=Math.min(1,3000/Math.max(img.width,img.height));
+      canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+      const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const jpeg=canvas.toDataURL('image/jpeg',.94).split(',')[1];
+      if(!jpeg||jpeg.length>11184812)throw Error();
+      editImage({key:newKey(),jpeg});
+    }catch{
+      if(ticket===token){request();el('photoError').textContent='Could not save image. Check the file and available storage.';}
+    }finally{URL.revokeObjectURL(url);}
+  };
+  removePhoto.onclick=()=>{
+    el('photoQuestion').textContent='Remove image '+(index+1)+' from this song on all synced devices?';
+    confirmPhoto.showModal();
+  };
+  el('keepPhoto').onclick=()=>confirmPhoto.close();
+  el('deletePhoto').onclick=()=>{
+    confirmPhoto.close();
+    el('photoError').textContent='';
+    editImage({key:gallery[index].imageKey,remove:true});
+  };
   function request(){
     ticket++;
-    const item=song[kind]?.[index];
+    const photosTab=kind==='images';
+    const item=photosTab?gallery[index]:song[kind]?.[index];
+    addPhoto.hidden=removePhoto.hidden=!photosTab;
+    photoBusy(false);
+    removePhoto.disabled=!item;
+    el('mediaFit').hidden=photosTab&&!item;
     const image=el('mediaImage');
     image.hidden=el('riffMark').hidden=true;
     image.removeAttribute('src');
@@ -165,20 +263,24 @@ function SongNotes({send,save,load,time,loop,edits}) {
     el('riffStage').hidden=!alternate;
     el('riffNeck').toggleAttribute('hidden',view.value!=='neck');
     el('riffText').hidden=view.value!=='text';
-    el('mediaTools').hidden=!item||!!alternate;
+    el('mediaTools').hidden=(!photosTab&&!item)||!!alternate;
     el('riffTools').hidden=kind!=='riffs';
-    for(const id of ['riffPlay','editRiff','riffTimes','riffChoice'])el(id).hidden=!item;
+    for(const id of ['riffPlay','editRiff','removeRiff','riffTimes','riffChoice'])el(id).hidden=!item;
     el('mediaMessage').textContent=item?'Loading…':'No '+kind+' saved for this song.';
     el('mediaFrame').scrollTo(0,0);
-    if(!item)return;
-    pages=kind==='images'?song.images.length:item.pages||1;
+    if(!item){
+      pages=0;controls();
+      if(photosTab)el('mediaMessage').textContent='Tap + to add a song image.';
+      return;
+    }
+    pages=photosTab?gallery.length:item.pages||1;
     if(kind==='riffs'){
       el('riffTimes').textContent=time(item.start)+' – '+time(item.end);
       el('riffPlay').disabled=!(item.end>item.start && (song.audioFile||song.backingFile));
     }
     if(alternate){paint();requestAnimationFrame(paint);return;}
     controls();
-    send('attachment',{kind,index,page,ticket});
+    send('attachment',{kind,index,imageKey:photosTab?item.imageKey:undefined,page,ticket});
   }
   function receive(data){
     if(data.ticket<0)return editor.attachment(data);
@@ -193,18 +295,21 @@ function SongNotes({send,save,load,time,loop,edits}) {
     }
   }
   function choose(tab){
-    stopRiff();editing(false);ticket++;
+    stopRiff();ticket++;
     tabs.forEach((id,i)=>el(id).setAttribute('aria-selected',String(i===tab)));
     el('noteReading').hidden=tab!==0;
-    el('noteMedia').hidden=tab===0;
+    el('noteAdvanced').hidden=tab!==3;
+    el('noteMedia').hidden=tab!==1&&tab!==2;
     view.hidden=true;
-    if(!tab)return;
+    if(el('noteMedia').hidden)return;
     kind=tab===1?'images':'riffs';index=0;page=1;setZoom(1);
     if(tab===2){
       el('riffChoice').replaceChildren(...(song.riffs||[]).map((r,i)=>new Option(r.name||'Part '+(i+1),i)));
       songIcon('riffPlay','play','Loop riff');
     }
-    configure();request();
+    el('photoError').textContent='';
+    configure();
+    if(tab===1)loadGallery();else request();
   }
   tabs.forEach((id,i)=>el(id).onclick=()=>choose(i));
   el('riffChoice').onchange=e=>{stopRiff();index=Number(e.target.value);page=1;setZoom(1);configure();request();};
@@ -247,14 +352,19 @@ function SongNotes({send,save,load,time,loop,edits}) {
   el('closeNotes').onclick=()=>dialog.close();
   dialog.onclose=()=>{stopRiff();ticket++;el('mediaImage').removeAttribute('src');};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRiff();});
-  function open(item,t,playing){
-    song=item;returnTime=t;
+  function open(item,t,playing,imported=false){
+    pendingImage=null;song=item;returnTime=t;
     if(playing)send('pause');
-    el('noteTitle').textContent=item.title;
+    el('importSetup').hidden=!imported;
+    el('importSetup').querySelector('strong').textContent=imported==='existing'
+      ?'Already in library · No files replaced':'Song imported';
     sharedEditing(false);
     showLessonEditor(false);
-    el('localNotes').value=load('note.'+item.id)||'';
-    choose(0);fitDialog();dialog.showModal();el('readNotes').focus({preventScroll:true});
+    const previous=load('note.'+item.id)||'';
+    el('legacyNotes').open=false;
+    el('legacyNotes').hidden=!previous.trim();
+    el('notePreview').textContent=previous;
+    choose(0);fitDialog();dialog.showModal();el('noteReading').scrollTop=0;el('readNotes').focus({preventScroll:true});
   }
   const editor=RiffEditor(send,loop,part=>{
     const parts=song.riffs??=[];
@@ -264,11 +374,42 @@ function SongNotes({send,save,load,time,loop,edits}) {
     el('riffChoice').value=parts.findIndex(r=>r.id===part.id);
     el('riffChoice').dispatchEvent(new Event('change'));
   });
+  const confirmRiff=el('confirmRiff');
+  let removal=null,removeTicket=0;
+  songIcon('removeRiff','trash','Remove riff');
+  el('removeRiff').onclick=()=>{
+    if(!riff()||removal)return;
+    stopRiff();
+    removal={song,id:riff().id,index};
+    el('riffQuestion').textContent='Remove “'+(riff().name||'Part '+(index+1))+'” from this song?';
+    confirmRiff.showModal();
+  };
+  confirmRiff.oncancel=()=>{removal=null;};
+  el('keepRiff').onclick=()=>{removal=null;confirmRiff.close();};
+  el('deleteRiff').onclick=()=>{
+    confirmRiff.close();
+    send('riffAction',{op:'remove',ticket:--removeTicket,meter:4,song:removal.song.id,id:removal.id});
+  };
+  function riffResult(data){
+    if(!removal||data.ticket!==removeTicket)return editor.receive(data);
+    const target=removal;
+    removal=null;
+    if(song!==target.song)return;
+    if(data.removed!==target.id){el('photoError').textContent=data.error||'Could not remove riff.';return;}
+    song.riffs=song.riffs.filter(r=>r.id!==target.id);
+    if(dialog.open&&kind==='riffs'&&!el('noteMedia').hidden){
+      choose(2);
+      if(song.riffs.length&&target.index){
+        el('riffChoice').selectedIndex=Math.min(target.index,song.riffs.length-1);
+        el('riffChoice').dispatchEvent(new Event('change'));
+      }
+    }
+  }
   songIcon('addRiff','up','Add riff');
   songIcon('editRiff','notes','Edit riff');
-  el('addRiff').onclick=()=>{stopRiff();editor.open(song,null,returnTime);};
+  el('addRiff').onclick=()=>{stopRiff();editor.open({...song,rhythm:playerRhythm()},null,returnTime);};
   el('editRiff').onclick=()=>{stopRiff();editor.open(song,riff(),returnTime);};
-  return {open,receive,clock,refreshShared,riffResult:editor.receive};
+  return {open,receive,clock,imageList,refreshShared,riffResult};
 }
 
 function RiffEditor(send,loop,saved){

@@ -98,7 +98,7 @@ static void moderate(Filter *w,FFTSetup fft,int length){
     }
 }
 typedef void (*GLProgress)(int,int);
-int GLSeparate(const char *base,const char *input,const char *backing,const char *vocals,GLProgress progress){
+int GLSeparate(const char *base,const char *input,const char *backing,const char *vocals,const char *soloPath,GLProgress progress){
     @autoreleasepool {
         NSError *err=nil;
         MLModel *net=model(@"Spleeter",base,&err);
@@ -111,7 +111,9 @@ int GLSeparate(const char *base,const char *input,const char *backing,const char
             @{AVFormatIDKey:@(kAudioFormatMPEG4AAC),AVSampleRateKey:@44100,AVNumberOfChannelsKey:@2,AVEncoderBitRateKey:@192000} error:&err];
         AVAudioFormat *mono=[[AVAudioFormat alloc] initStandardFormatWithSampleRate:44100 channels:1];
         AVAudioFile *voice=[[AVAudioFile alloc] initForWriting:url(vocals) settings:mono.settings error:&err];
-        if(!voice||!music)return 3;
+        AVAudioFile *solo=[[AVAudioFile alloc] initForWriting:url(soloPath) settings:
+            @{AVFormatIDKey:@(kAudioFormatMPEG4AAC),AVSampleRateKey:@44100,AVNumberOfChannelsKey:@2,AVEncoderBitRateKey:@192000} error:&err];
+        if(!voice||!music||!solo)return 3;
         AVAudioPCMBuffer *m=[[AVAudioPCMBuffer alloc] initWithPCMFormat:music.processingFormat frameCapacity:L+2048];
         AVAudioPCMBuffer *v=[[AVAudioPCMBuffer alloc] initWithPCMFormat:voice.processingFormat frameCapacity:L+2048];
         NSMutableData *storage=[NSMutableData dataWithLength:sizeof(Filter)];
@@ -158,6 +160,12 @@ int GLSeparate(const char *base,const char *input,const char *backing,const char
                     }
                     for(int s=0;s<2;s++)synth(w,fft,s,12,&w->stems[s][c][2048+t*Hop]);
                 }
+                // Save the stereo vocal estimate before backing-only processing.
+                // The mono lossless analysis stream stays independent of AAC.
+                m.frameLength=len;
+                for(int c=0;c<2;c++)
+                    memcpy(m.floatChannelData[c],w->stems[0][c]+2048,len*sizeof(float));
+                if(![solo writeFromBuffer:m error:&err])return 8;
                 v.frameLength=len;
                 for(int i=0;i<len;i++)v.floatChannelData[0][i]=.5f*(w->stems[0][0][2048+i]+w->stems[0][1][2048+i]);
                 if(![voice writeFromBuffer:v error:&err])return 8;

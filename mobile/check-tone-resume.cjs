@@ -2,11 +2,12 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const read=name=>fs.readFileSync(__dirname+'/App/Resources/Raw/wwwroot/'+name+'.js','utf8');
 class FakeAudio {
   state='running';
+  addEventListener(name,fn){this[name]=fn;}
   async resume(){this.state='running';}
   async close(){this.state='closed';}
 }
 const events={},document={hidden:false,addEventListener(name,fn){events[name]=fn;}};
-const host={document,AudioContext:FakeAudio,navigator:{},addEventListener:document.addEventListener};
+const host={document,AudioContext:FakeAudio,navigator:{audioSession:{addEventListener(name,fn){this[name]=fn;}}},addEventListener:document.addEventListener};
 host.window=host;
 vm.runInNewContext(read('mobile').split('// Preserve the shared renderer')[0]+read('tuner').split('function sound(')[0]+';window.play=async()=>{await audio();return ctx}',host);
 (async()=>{
@@ -27,6 +28,22 @@ vm.runInNewContext(read('mobile').split('// Preserve the shared renderer')[0]+re
    const next=await host.play();
    assert.notEqual(next,player);player=next;
  }
+ // WebKit can say running again before the next tap, despite having lost output.
+ const session=host.navigator.audioSession;
+ for(const target of [player,session]){
+   target.state='interrupted';target.statechange();
+   target.state='running';target.statechange();
+   session.type='auto';
+   const next=await host.play();
+   assert.notEqual(next,player);
+   assert.equal(session.type,'playback');
+   player=next;
+ }
+ host.guitarInput=()=>{};
+ session.type='auto';
+ host.invalidateToneAudio();
+ await host.play();
+ assert.equal(session.type,'auto');
  const pack={window:{}};
  vm.runInNewContext(fs.readFileSync(__dirname+'/App/obj/practice-pack.js','utf8').split('\n')[0],pack);
  for(const html of Object.values(pack.window.practicePages)){

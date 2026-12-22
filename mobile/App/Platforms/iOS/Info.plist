@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
+  <key>LSSupportsOpeningDocumentsInPlace</key><true/>
+  <key>CFBundleDocumentTypes</key><array><dict>
+    <key>CFBundleTypeName</key><string>Guitar Lab Routine</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>LSHandlerRank</key><string>Owner</string>
+    <key>LSItemContentTypes</key><array><string>com.ofirasp.guitarlab.routine</string></array>
+  </dict></array>
+  <key>UTExportedTypeDeclarations</key><array><dict>
+    <key>UTTypeIdentifier</key><string>com.ofirasp.guitarlab.routine</string>
+    <key>UTTypeDescription</key><string>Guitar Lab Routine</string>
+    <key>UTTypeConformsTo</key><array><string>public.json</string></array>
+    <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>glroutine</string></array></dict>
+  </dict></array>
   <key>XSAppIconAssets</key><string>Assets.xcassets/appicon.appiconset</string>
-  <key>NSCameraUsageDescription</key><string>Take a picture of guitar tablature to create a riff.</string>
+  <key>NSCameraUsageDescription</key><string>Take a photo of a chord chart or guitar tab to save with a song or create a riff.</string>
   <key>NSMicrophoneUsageDescription</key><string>Listen to your guitar for practice exercises, Chord Match, Guitar Tuner and Find the Note. Audio is processed on this device.</string>
   <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
   <key>UILaunchScreen</key><dict/>

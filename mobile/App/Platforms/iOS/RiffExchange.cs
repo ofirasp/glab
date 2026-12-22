@@ -34,12 +34,15 @@ internal static class RiffExchange
     {
         var dir=Path.Combine(root,"RiffEdits");
         if(new DirectoryInfo(dir).LinkTarget!=null)throw new InvalidDataException();
+        // Keep deletions separate so older readers never expect a PDF for a removal.
+        var removals=new HashSet<string>();
         var remote=new Dictionary<string,Dictionary<string,(long At,string By)>>();
-        if(Directory.Exists(dir))foreach(var file in Directory.EnumerateFiles(dir,"*.json")){
+        if(Directory.Exists(dir))foreach(var file in Directory.EnumerateFiles(dir)){
             var fields=Path.GetFileName(file).Split('.');
-            if(fields.Length!=5||!Guid.TryParseExact(fields[0],"N",out _)||!Guid.TryParseExact(fields[1],"N",out _)||
+            if(fields.Length!=5||fields[4] is not ("json" or "removed")||!Guid.TryParseExact(fields[0],"N",out _)||!Guid.TryParseExact(fields[1],"N",out _)||
                !Guid.TryParseExact(fields[3],"N",out _)||!long.TryParse(fields[2],NumberStyles.None,CultureInfo.InvariantCulture,out long at)
                ||at<=0||at>DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()+300000)continue;
+            if(fields[4]=="removed")removals.Add(file);
             if(!remote.TryGetValue(fields[0],out var group))remote[fields[0]]=group=new();
             if(!group.TryGetValue(fields[1],out var prev)||Later((at,fields[3]),prev))group[fields[1]]=(at,fields[3]);
         }
@@ -75,11 +78,16 @@ internal static class RiffExchange
                             if(Applies(edit,original,audio)){
                                 prior=Clock(edit);
                                 if(Later(prior,cloud)){
+                                    if((bool?)edit["removed"]==true){
+                                        edit.Remove("deviceAudio");
+                                        outgoing=new JsonObject{["audio"]=audio,["part"]=edit};
+                                    }else{
                                     var pdf=edit["devicePdf"]!=null?SongStore.Media(folder,(string)edit["devicePdf"]!):
                                         SongStore.Media(revision,(string)edit["file"]!);
                                     var bytes=File.ReadAllBytes(pdf);CheckPdf(bytes);
                                     edit.Remove("devicePdf");edit.Remove("deviceAudio");edit.Remove("file");
                                     outgoing=new JsonObject{["audio"]=audio,["part"]=edit,["pdf"]=Convert.ToBase64String(bytes)};
+                                    }
                                 }
                             }
                         }
@@ -87,16 +95,31 @@ internal static class RiffExchange
                     string FileName((long At,string By) c)=>Path.Combine(dir,$"{sid}.{rid}.{c.At}.{c.By}.json");
                     if(outgoing!=null){
                         Directory.CreateDirectory(dir);
-                        write(FileName(prior),dest=>Atomic(dest,outgoing.ToJsonString()));
+                        write((bool?)outgoing["part"]?["removed"]==true?Path.ChangeExtension(FileName(prior),"removed"):FileName(prior),dest=>Atomic(dest,outgoing.ToJsonString()));
                     }else if(Later(cloud,prior)){
                         var source=FileName(cloud);
+                        var deletion=Path.ChangeExtension(source,"removed");
+                        bool removed=removals.Contains(deletion);
+                        if(removed)source=deletion;
                         if(new FileInfo(source).LinkTarget!=null)throw new InvalidDataException();
                         read(source,file=>{
                             if(new FileInfo(file).Length>28000000)throw new InvalidDataException();
                             var item=SongStore.Read(file);
                             if((string?)item["audio"]!=audio)return;
                             var part=item["part"]!.AsObject();
-                            if(Id(part)!=rid||Clock(part)!=cloud||part["notes"] is not JsonArray notes||notes.Count>3000)
+                            if(Id(part)!=rid||Clock(part)!=cloud||removed!=((bool?)part["removed"]==true))
+                                throw new InvalidDataException();
+                            if(removed){
+                                lock(Gate){
+                                    if(File.Exists(path)&&!Later(cloud,Clock(SongStore.Read(path))))return;
+                                    Directory.CreateDirectory(folder);
+                                    var marker=new JsonObject{["id"]=rid,["removed"]=true,["deviceAudio"]=audio,
+                                        ["riffClock"]=part["riffClock"]!.DeepClone()};
+                                    Atomic(path,marker.ToJsonString());
+                                }
+                                return;
+                            }
+                            if(part["notes"] is not JsonArray notes||notes.Count>3000)
                                 throw new InvalidDataException();
                             var bytes=Convert.FromBase64String((string)item["pdf"]!);CheckPdf(bytes);
                             lock(Gate){

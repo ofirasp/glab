@@ -31,6 +31,7 @@ sealed partial class SongBridge
                 var part=SongStore.Read(path);
                 var i=parts.Select((p,k)=>(p,k)).FirstOrDefault(x=>RiffKey(x.p!)==RiffKey(part));
                 if(!RiffExchange.Applies(part,i.p,RiffExchange.Audio(song!)))continue;
+                if((bool?)part["removed"]==true){if(i.p!=null)parts.RemoveAt(i.k);continue;}
                 if(i.p==null)parts.Add(part);else parts[i.k]=part;
             }catch(Exception ex){Console.WriteLine(ex.Message);}
         }
@@ -73,6 +74,26 @@ sealed partial class SongBridge
                 File.Delete(tmp);
                 File.Delete(tmp+".pdf.json");
                 tmp=null;
+            }else if(action=="remove"){
+                var id=Guid.Parse((string)request["id"]!).ToString("N");
+                var parts=owner["riffs"]!.AsArray();
+                var existing=parts.FirstOrDefault(p=>RiffKey(p!)==id);
+                if(existing==null || Guid.Parse((string)owner["id"]!)!=Guid.Parse((string)request["song"]!))
+                    throw new ArgumentException("Reopen the song and try again.");
+                var marker=new JsonObject{["id"]=id,["removed"]=true,["deviceAudio"]=RiffExchange.Audio(owner),
+                    ["riffClock"]=existing["riffClock"]?.DeepClone()};
+                lock(RiffExchange.Gate){
+                    Directory.CreateDirectory(RiffRoot);
+                    var path=Path.Combine(RiffRoot,id+".json");
+                    if(File.Exists(path)&&RiffExchange.Clock(SongStore.Read(path)).At>RiffExchange.Clock(existing).At)
+                        throw new ArgumentException("This riff changed. Reopen it and try again.");
+                    RiffExchange.Stamp(marker,RiffWriter(),DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                    RiffExchange.Atomic(path,marker.ToJsonString());
+                }
+                parts.Remove(existing);
+                reply["removed"]=request["id"]!.DeepClone();
+                if(existing["devicePdf"] is JsonValue old)
+                    try{File.Delete(SongStore.Media(RiffRoot,(string)old!));}catch(Exception ex){Console.WriteLine(ex.Message);}
             }else if(action=="save"){
                 var part=request["part"]!.AsObject();
                 var id=RiffKey(part);

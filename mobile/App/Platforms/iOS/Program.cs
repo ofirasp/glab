@@ -1,3 +1,4 @@
+using AVFoundation;
 using WebKit;
 using Foundation;
 using UIKit;
@@ -12,6 +13,22 @@ public static class Program
 [Register("AppDelegate")]
 public class AppDelegate : MauiUIApplicationDelegate
 {
+    public override bool ContinueUserActivity(UIApplication app, NSUserActivity activity, UIApplicationRestorationHandler restorationHandler)
+    {
+        if (activity.ActivityType=="NSUserActivityTypeBrowsingWeb" &&
+            Uri.TryCreate(activity.WebPageUrl?.AbsoluteString,UriKind.Absolute,out var uri) && RoutineLinks.Accepts(uri)){
+            _=RoutineFiles.ReceiveLink(uri);
+            return true;
+        }
+        return base.ContinueUserActivity(app,activity,restorationHandler);
+    }
+
+    public override bool OpenUrl(UIApplication app, NSUrl url, NSDictionary options)
+    {
+        if (!url.IsFileUrl || !string.Equals(Path.GetExtension(url.Path), ".glroutine", StringComparison.OrdinalIgnoreCase)) return false;
+        RoutineFiles.Receive(url);
+        return true;
+    }
     protected override MauiApp CreateMauiApp() =>
         MauiApp.CreateBuilder().UseMauiApp<App>().Build();
 }
@@ -38,16 +55,54 @@ public class App : Microsoft.Maui.Controls.Application
             BackgroundColor = Color.FromArgb("#101827"),
             Content = view
         });
-        window.Stopped += (_, _) => { mic.Stop(); songs.Pause(); };
-        window.Resumed += (_, _) =>
+        int recovery = 0;
+        bool destroyed = false;
+        void Invalidate()
         {
-            GuitarInput.Playback();
-            if (!AVFoundation.AVAudioSession.SharedInstance().SetActive(true, out var error))
-                Console.Error.WriteLine(error?.LocalizedDescription);
-            if (view.Handler?.PlatformView is WKWebView web)
+            if (!destroyed && view.Handler?.PlatformView is WKWebView web)
                 web.EvaluateJavaScript("window.invalidateToneAudio?.()", (_, _) => { });
+        }
+        async void Restore()
+        {
+            if (destroyed || UIApplication.SharedApplication.ApplicationState != UIApplicationState.Active) return;
+            RoutineFiles.Poll();
+            int ticket = ++recovery;
+            Invalidate();
+            // Other apps may still own the output during the first activation callback.
+            foreach (int delay in new[] { 0, 200, 500, 1000 })
+            {
+                if (delay > 0) await Task.Delay(delay);
+                if (ticket != recovery || UIApplication.SharedApplication.ApplicationState != UIApplicationState.Active
+                    || mic.Capturing || songs.Capturing) return;
+                if (GuitarInput.ActivatePlayback()) return;
+            }
+        }
+        void PauseAudio()
+        {
+            if (destroyed) return;
+            recovery++;
+            mic.Stop();
+            songs.Pause();
+            Invalidate();
+        }
+        var interruption = AVAudioSession.Notifications.ObserveInterruption((_, args) =>
+        {
+            bool began = args.InterruptionType == AVAudioSessionInterruptionType.Began;
+            MainThread.BeginInvokeOnMainThread(() => { if (began) PauseAudio(); else Restore(); });
+        });
+        var reset = AVAudioSession.Notifications.ObserveMediaServicesWereReset((_, _) =>
+            MainThread.BeginInvokeOnMainThread(() => { PauseAudio(); Restore(); }));
+        window.Stopped += (_, _) => PauseAudio();
+        window.Activated += (_, _) => Restore();
+        window.Destroying += (_, _) =>
+        {
+            destroyed = true;
+            recovery++;
+            interruption.Dispose();
+            reset.Dispose();
+            mic.Stop();
+            songs.CloseSong();
         };
-        window.Destroying += (_, _) => { mic.Stop(); songs.CloseSong(); };
         return window;
     }
 }

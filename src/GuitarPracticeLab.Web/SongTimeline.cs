@@ -5,8 +5,9 @@ using System.Text.Json;
 
 public static partial class SongLibrary
 {
+    public sealed record EditClock(long At, string By);
     public sealed record TimelineEdit(string AudioVersion, string? Variant,
-        SongChordAnalysis Previous, SongChordAnalysis Analysis);
+        SongChordAnalysis Previous, SongChordAnalysis Analysis, EditClock? Clock = null);
 
     static void MapTimeline(RouteGroupBuilder api)
     {
@@ -19,6 +20,15 @@ public static partial class SongLibrary
             if (current is null || edit.Previous is null || edit.AudioVersion != song.AudioFile ||
                 JsonSerializer.Serialize(current, Json) != JsonSerializer.Serialize(edit.Previous, Json))
                 return Results.Conflict(new { message = "This song or its analysis changed. Reopen the editor before saving." });
+            var prior = variant == "simple" ? song.SimpleClock : song.MainClock;
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var clock = edit.Clock ?? new EditClock(Math.Max(now,(prior?.At ?? 0)+1),"pi");
+            if (edit.Clock != null && (!Guid.TryParseExact(clock.By,"N",out _) ||
+                clock.At <= 0 || clock.At > now + 300000))
+                throw new ArgumentException("Invalid edit time or device.");
+            if (prior != null && (clock.At < prior.At ||
+                (clock.At == prior.At && string.CompareOrdinal(clock.By,prior.By)<=0)))
+                return Results.Conflict(new { message = "A newer timeline has already been saved." });
             var analysis = edit.Analysis;
             if (analysis is null || analysis.Shift != current.Shift || analysis.Changes is null ||
                 analysis.Changes.Count is < 1 or > 10000 || analysis.Changes.Any(change => change is null ||
@@ -41,6 +51,8 @@ public static partial class SongLibrary
                 song.ChordAnalysis=ApplyExtractionRules(song.SourceChordAnalysis,song.ExtractionRules);
                 analysis=song.ChordAnalysis;
             }
+            if (variant == "simple") song.SimpleClock=clock;
+            else song.MainClock=clock;
             await Save(song);
             return Results.Ok(analysis);
         }));

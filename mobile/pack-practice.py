@@ -25,6 +25,34 @@ def read(name):
             raise ValueError('Check mobile exercise references before bundling')
     elif name == 'warmup-fitness.css':
         text = text.replace('#source{font-size:11px}', '')
+    # Instrument mobile copies only. Fail the build if a shared controller changes.
+    hooks = {
+        'routine-session.js': [('function move(s,delta){', 'if(s.complete)return s;parent.PracticeScore.leave(s,left(s));')],
+        'routines.js': [
+            ('function render(){', 'parent.PracticeScore.summary(document,session);'),
+            ("$('previousStep').disabled=session.index===0;", "$('previousStep').disabled=session.complete||session.index===0;$('nextStep').disabled=session.complete;"),
+            ('if(session.complete){', 'delete session.results;delete session.reviewed;')],
+        'guess-chord.js': [('round.answers++;', "window.scorePractice('guess',right?100:0,round.level);")],
+        'bar-changes.js': [('const previous=scores(result);', "window.scorePractice('bar',(result.accuracy+result.strumming.accuracy)/2,[result.first,result.second,result.bpm,result.meter,result.pattern]);")],
+        'mic-practice.js': [
+            ('const target = targets[step];', "if(consecutive===2)window.scorePractice('clean',note===target.midi?100:0,el('chord').value);"),
+            ("const storage='guitar-strumming-timing-progress';", "window.scorePractice('strum',score,key);")],
+        'scale-practice.js': [
+            ('let consecutive=0, lastAccepted=null;', 'let lastPitch=null,stable=0,sinceNote=performance.now();'),
+            ('const played=frequency ? PiMicrophone.midi(frequency) : null;', """
+   const pitch=played===null?null:Math.round(played);
+   stable=pitch===lastPitch?stable+1:1;lastPitch=pitch;
+   if(stable===2&&pitch!==null&&pitch!==lastAccepted){
+    const now=performance.now();
+    const points=pitch===target?Math.max(70,100-Math.max(0,now-sinceNote-2000)/100):0;
+    window.scorePractice('scales',points,[el('scaleKey').value,el('scaleType').value,el('scalePosition').value,el('direction').value]);
+    if(pitch===target)sinceNote=now;
+   }""")]
+    }
+    for anchor, addition in hooks.get(name, []):
+        if text.count(anchor)!=1:
+            raise ValueError(f'Check practice score integration in {name}: {anchor}')
+        text=text.replace(anchor,anchor+addition)
     return text
 
 def changes():
@@ -47,6 +75,20 @@ for name in ['warmup-fitness','routines','guess-chord','scale-practice','bar-cha
         if path.startswith(skip):
             return ''
         code = read(path)
+        if path == 'routines.js':
+            # Preview a fresh plan without replacing the running session on entry.
+            code = code.replace('let session=store.read();', '''
+const autoEntry=new URLSearchParams(window.practiceSearch).has('auto');
+let session=autoEntry?null:store.read();''')
+            code = code.replace('function generate(){','function generate(commit=true){')
+            code = code.replace('session.left=session.plan.steps[0].seconds;persist();render();}', 'session.left=session.plan.steps[0].seconds;if(commit)persist();render();}')
+            code = code.replace('else generate();setInterval','else generate(!autoEntry);setInterval')
+            code = code.replace("plan.minutes+' min · '", "(plan.id?store.format(plan.steps.reduce((sum,s)=>sum+s.seconds,0)):plan.minutes+' min')+' · '")
+            code = code.replace('planner.goals[plan.goal]?.label', 'plan.name||planner.goals[plan.goal]?.label')
+            code = code.replace("function render(){", "function render(){document.body.classList.toggle('saved-plan',!!session.plan.id);")
+            code = "if(!new URLSearchParams(window.practiceSearch).has('mine')){"+code+"\n}"
+        if path == 'routine-plan.js':
+            code = code.replace('Choose a familiar song and tap Chord match.', 'Choose a familiar song. Chord match turns on automatically.')
         if path.endswith('.css'):
             return '<style>'+code.replace('/guitar-art/', 'guitar-art/')+'</style>'
         code = (code.replace('location.search','window.practiceSearch')
@@ -67,30 +109,177 @@ window.mobilePracticePause=async paused=>{
 };
 """
             code = code.rsplit('})();',1)[0] + hook + '})();'
+        if path in ('bar-changes.js','mic-practice.js'):
+            shared = read('bar-changes.js')
+            bridge = 'window.mobilePatterns={state:patternState,save:rememberPattern};'
+            if path == 'bar-changes.js':
+                code = code.replace('function renderPatternEditor()',bridge+'function renderPatternEditor()')
+            else:
+                storage = shared[shared.index('const patternKey='):shared.index('function currentPattern()')]
+                storage += shared[shared.index('function rememberPattern('):shared.index('function renderPatternEditor()')]
+                code = code.replace('  function showStrings()',storage+bridge+'\n  function showStrings()')
         if path == 'bar-changes.js':
             code = code.replace("if(r.phase==='connecting'){","if(r.phase==='connecting'){r.correction=parent.mobileTiming.seconds();")
             # WKWebView can stop advancing Web Audio while native capture is active.
             # Keep scoring, animation and count-in on the same monotonic timeline.
+            code = code.replace("const busy=Boolean(run),", "window.followRoutineTimer(Boolean(run));const busy=Boolean(run),")
             code = code.replace('context.currentTime', 'performance.now()/1000')
             code = code.replace('await context.resume();', 'context.resume().catch(()=>{});')
             code = code.replace("const o=context.createOscillator()", """
  if(context.state!=='running')return;
  when=context.currentTime+Math.max(.005,when-performance.now()/1000);
  const o=context.createOscillator()""")
+        if path == 'guitar-strum-timing.js':
+            code = code.replace('Math.max(.008,', 'Math.max(.008*(parent.practiceAudio?.threshold??.003)/.003,')
         if path == 'mic-practice.js':
-            code = code.replace('let context, clicks = [], clock;', 'let context, clicks = [], clock, mobilePaused=false;')
-            code = code.replace('function stop() {', "function stop() {\n    mobilePaused=false;if(context?.state==='suspended')context.resume();")
+            scripts.append(read('strumming-patterns.js'))
+            a = code.index("    const frets = shapes[shapeIndex]?.frets")
+            b = code.index('  function showShape()', a)
+            code = code[:a] + '''
+    const target=targets[step];
+    el('cleanStrings').textContent=target
+      ? stringName(target.index)+' · '+PiMicrophone.noteName(target.midi)+' · '+(step+1)+' of '+targets.length
+      : targets.length?'All strings checked ✓':'';
+  }
+''' + code[b:]
+            # The clock counts quarter notes. Score only occupied eighth-note slots.
+            a = code.index('  const beats = Array.from')
+            b = code.index('  document.body.classList.toggle', a)
+            code = code[:a] + '''
+  let beats=[],slots=[];
+  function preparePattern(){
+    const pattern=window.strumSlots;
+    slots=Array.from({length:64},(_,i)=>i).filter(i=>pattern[i%8]!=='-');
+    el('beatGrid').replaceChildren();
+    beats=slots.map(slot=>{
+      const grid=el('beatGrid'),cell=document.createElement('span');
+      if(slot%8===slots[0]){
+        const row=document.createElement('div'),label=document.createElement('small');
+        row.className='strum-review-bar';label.textContent=String(slot/8+1);
+        row.append(label);grid.append(row);
+      }
+      grid.lastElementChild.append(cell);
+      return cell;
+    });
+    const labels=StrumPatterns.label(pattern,'4/4').split(' ');
+    [...el('strumBeatDots').children].forEach((d,i)=>d.textContent=labels[i]);
+  }
+''' + code[b:]
+            code = (code.replace('const hits = Array(32)', 'preparePattern();const hits = Array(slots.length)')
+                    .replace("key=bpm+':'+mode;", "key=bpm+':'+mode+(window.strumSlots.join('')==='D-D-D-D-'?'':':'+window.strumSlots.join(''));")
+                    .replace("32 beats", "'+slots.length+' strums")
+                    .replace('i*624/31','i*624/(hits.length-1)')
+                    .replace('Beat ${i+1}', 'Stroke ${i+1}')
+                    .replace('Math.floor(index/4)+1}, beat ${index%4+1}', "Math.floor(slots[index]/8)+1}, beat ${1+(slots[index]%8)/2}")
+                    .replace('index>=1&&hits[index-1]===null','index>=1&&slots.some((slot,i)=>Math.floor(slot/2)===index-1&&hits[i]===null)')
+                    .replace('const beat = Math.round((time - firstBeat) / period);', '''
+          const slot=Math.round((time-firstBeat)/period*2);
+          const beat=slots.indexOf(slot);
+          if(beat<0&&slot>=0&&slot<64)extra++;''')
+                    .replace('time - firstBeat - beat * period','time - firstBeat - slot * period / 2')
+                    .replace('One strum per beat','Follow the arrows')
+                    .replace('strum once per beat','follow the arrows').replace('Strum once per beat','Follow the arrows'))
+
+            code = code.replace("function controls() {", "function controls() {window.followRoutineTimer(Boolean(capture)&&!mobilePaused);")
+            # Native capture may suspend Web Audio indefinitely. Keep the detector
+            # and visual pulse on the same pause-aware monotonic timeline.
+            code = code.replace('let context, clicks = [], clock;', '''
+  let context, clicks=[], clock, mobilePaused=false, pausedAt=0, pausedTime=0, micTimeout;
+  const pulseTime=()=>((mobilePaused?pausedAt:performance.now())-pausedTime)/1000;
+  function waitForInput(controller){
+    clearTimeout(micTimeout);
+    micTimeout=setTimeout(()=>{
+      if(capture!==controller)return;
+      stop();say('No microphone input. Check microphone access and try again.');
+    },8000);
+  }''')
+            code = code.replace('function stop() {', '''function stop() {
+    clearTimeout(micTimeout);mobilePaused=false;pausedTime=0;''')
+            code = code.replace('await context.resume();', 'context.resume().catch(()=>{});')
+            code = code.replace("say('Connecting to the microphone…');", "waitForInput(controller);say('Connecting to the microphone…');")
             code = code.replace("if (done) throw Error('Microphone audio stopped before the exercise finished.');",
-                                "if (done) throw Error('Microphone audio stopped before the exercise finished.');\n        if(mobilePaused)continue;")
+                                "if (done) throw Error('Microphone audio stopped before the exercise finished.');waitForInput(controller);if(mobilePaused)continue;")
+            code = code.replace('anchor = context.currentTime', 'anchor = pulseTime()')
+            code = code.replace('const countIn = context.currentTime', 'const countIn = pulseTime()')
+            code = code.replace('if (audible) for (let index = 0; index < 36; index++) clickAt(countIn + index * period, index % 4 === 0);', 'let nextClick=0;')
             code = code.replace('if (capture !== controller) return;', 'if (capture !== controller||mobilePaused) return;')
+            code = code.replace('const index = Math.floor((context.currentTime - firstBeat) / period);', '''
+            const now=pulseTime();
+            if(audible)while(nextClick<36&&countIn+nextClick*period<=now+.10){
+              const delay=countIn+nextClick*period-now;
+              if(delay>-.04&&context.state==='running')clickAt(context.currentTime+Math.max(.005,delay),nextClick%4===0);
+              nextClick++;
+            }
+            const index=Math.floor((now-firstBeat)/period);''')
             hook = """
-window.mobilePracticePause=async paused=>{
- if(!timing||!capture)return false;mobilePaused=paused;
- if(paused)await context.suspend();else await context.resume();return mobilePaused;
+window.mobilePracticePause=paused=>{
+ if(!timing||!capture)return false;
+ if(paused&&!mobilePaused)pausedAt=performance.now();
+ if(!paused&&mobilePaused)pausedTime+=performance.now()-pausedAt;
+ mobilePaused=paused;controls();return mobilePaused;
 };
 """
             code = code.rsplit('})();',1)[0] + hook + '})();'
+        if name == 'scale-practice' and path == 'media-controls.js':
+            code = code.replace("const contextual=new Set([", "const contextual=new Set(['play',")
         if path == 'scale-practice.js':
+            start = code.index('async function loadTracks()')
+            end = code.index("document.addEventListener('visibilitychange'", start)
+            backing = Path(__file__).with_name('backing')
+            player = (backing/'stretch.js').read_text() + (backing/'player.js').read_text()
+            code = code[:start] + player + code[end:]
+            def hook(old, new):
+                nonlocal code
+                if code.count(old) != 1:
+                    raise ValueError('Scale controller changed: ' + old)
+                code = code.replace(old, new)
+            hook('updateScale();setMode(mode);loadTracks();', '''
+const routineOptions=new URLSearchParams(window.practiceSearch);
+if(routineOptions.get('from')==='routine'){
+ for(const id of ['scaleKey','scaleType']){
+  const value=routineOptions.get(id);
+  if([...el(id).options].some(option=>option.value===value))el(id).value=value;
+ }
+}
+updateScale();setMode(mode);''')
+            hook("'backing','chooseAudio'", "'backing','chooseAudio','audioFile'")
+            hook("if(value==='file'&&!fileUrl)el('audioFile').click();", "message(el('trackInfo').textContent);")
+            hook("el('chooseAudio').hidden=false;", "el('chooseAudio').hidden=true;")
+            hook("fileName=file.name;", "fileName=file.name;message('Ready · '+fileName);")
+            hook('function schedule(){', '''
+function finishFollow(){
+ stop('Scale complete. Tap Start to play again.');
+ index=0;draw();
+}
+function schedule(){''')
+            # Finish on the next beat so the final note gets its full duration.
+            hook('else{const i=(step+startIndex)%sequence.length,note=sequence[i];', '''
+   else if(step>0&&(step+startIndex)%sequence.length===0&&!el('followLoop').checked){
+    clearInterval(clock);later(t,finishFollow);return;
+   }
+   else{const i=(step+startIndex)%sequence.length,note=sequence[i];''')
+            hook("if(index===sequence.length-1){stop('Scale complete. Tap Reset to practise again.');return;}", '''
+   if(index===sequence.length-1){
+    if(!el('followLoop').checked){finishFollow();return;}
+    index=0;draw();message('Correct. Start the next pass.');return;
+   }''')
+            hook('function lock(){','function lock(){window.followRoutineTimer(running);')
+            hook('function stop(text){', 'function stop(text){stopBand();')
+            hook('stop();index=0;media.currentTime', 'stop();bandOffset=0;index=0;media.currentTime')
+            hook('function trackChanged(){stop();', 'function trackChanged(){stop();bandOffset=0;')
+            hook('function updateGrooveInfo(){', "function updateGrooveInfo(){if(el('backing').value==='band')el('trackInfo').textContent=bandInfo();")
+            hook("'Choose the matching key and scale for this backing track.'", 'bandInfo()')
+            hook("if(mode==='along'&&el('backing').value!=='groove'){",
+                 "if(mode==='along'&&el('backing').value==='band'){await playBand(token);return;}else if(mode==='along'&&el('backing').value!=='groove'){")
+            hook("el('loopTrack').onchange=()=>{", "el('loopTrack').onchange=()=>{if(bandNode)bandNode.loop=el('loopTrack').checked;")
+            hook("setGeneratedPlayback(running&&mode==='along'&&el('backing').value==='groove')",
+                 "setGeneratedPlayback(running&&mode==='along'&&el('backing').value!=='file')")
+            hook("const external=micMode||mode==='along'&&el('backing').value!=='groove'", "const external=micMode||preparing||mode==='along'&&el('backing').value==='file'")
+            hook("el('bpmValue').textContent=el('bpm').value;", "el('bpmValue').textContent=el('bpm').value;changeBandTempo();")
+            hook("Use short phrases and pauses. Choose the matching key for imported tracks.", "Play over the backing track. Tap any note to hear it.")
+            hook("function setMode(value){stop();mode=value;", """el('bpm').step=1;const speeds={follow:60,along:96};
+function setMode(value){stop();mode=value;tempo(speeds[value]);""")
+            hook("changeBandTempo();", "speeds[mode]=Number(el('bpm').value);changeBandTempo();")
             scripts.append(read('guitar-neck-surface.js').replace('/guitar-art/', 'guitar-art/'))
             # Retain the scale controller's note handlers and replace its grid artwork.
             start = code.index(' const min=Math.max(1,scale.minFret)')
@@ -130,6 +319,22 @@ window.mobilePracticePause=async paused=>{
     list.append(listRow(item,index));
    });
    list.setAttribute('aria-label','Exercises');
+   let nav=$('exerciseBrowseNav');
+   if(!nav){
+    nav=document.createElement('div');nav.id='exerciseBrowseNav';
+    nav.append(document.createElement('strong'),document.createElement('button'));
+    list.before(nav);
+    const more=nav.lastChild;
+    more.type='button';
+    function update(){
+     more.hidden=list.scrollHeight<=list.clientHeight+1;
+     more.textContent=list.scrollTop+list.clientHeight>=list.scrollHeight-2?'Top ↑':'More ↓';
+    }
+    more.onclick=()=>list.scrollTo({top:more.textContent.startsWith('Top')?0:list.scrollTop+list.clientHeight*.85,behavior:'smooth'});
+    list.addEventListener('scroll',update);
+    new ResizeObserver(update).observe(list);
+   }
+   nav.firstChild.textContent=list.querySelectorAll('[data-exercise]').length+' exercises';
   }
   for(const row of list.querySelectorAll('[data-exercise]')){
    const current=row.dataset.exercise===selected.id;
@@ -161,9 +366,19 @@ window.mobilePracticePause=async paused=>{
         return ''
     html = re.sub(r'<(?:link|script)\b[^>]*?(?:href|src)="/([\w.-]+\.(?:css|js))[^"]*"[^>]*>(?:</script>)?',embed,html)
     if name=='scale-practice':
+        html = html.replace('<option value="groove">', '<option value="band" selected>Band · 96 BPM</option><option value="groove">')
         scripts.append((mobile_web/'scale-mobile.js').read_text())
     if name=='changes':
         scripts.append("document.getElementById('oneMinuteChanges').click()")
+    if name == 'routines':
+        scripts.append(read('scales.js'))
+        scripts.append(read('strumming-patterns.js'))
+        chords = read('one-minute-changes.js')
+        scripts.append('(()=>{'+chords[chords.index('const qualities='):chords.index("for(const id of ['changesFirst'")]+'window.routineChords=roots.flatMap(([r])=>qualities.map(([q])=>r+q));})();')
+        scripts.append((mobile_web/'my-routines.js').read_text())
+    if name == 'guess-chord':
+        for dependency in ['routine-session.js','routine-badge.js']:
+            scripts.append(read(dependency).replace('location.search','window.practiceSearch').replace('location.origin',"'https://practice.local'").replace('location.assign(', 'parent.practiceGo('))
     if name == 'warmup-fitness':
         html = re.sub(r'<div [^>]*aria-label="Browse exercises"[^>]*>.*?</div>', '', html, flags=re.S)
     responsive = name in ('changes','bar-changes','mic-practice')
@@ -199,6 +414,20 @@ art = {p.stem:'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode(
 bundle = 'window.practicePages='+json.dumps(pages)+';\nwindow.practiceArt='+json.dumps(art)+';\n'
 icons = dict(re.findall(r'<button id="(\w+)"[^>]*class="practice-exercise[^"]*"[^>]*>(<svg.*?</svg>)', read('practice.html')))
 bundle += 'window.practiceIcons='+json.dumps(icons)+';\n'
+# Songs run in the host document. Use the same session and navigation as the drills.
+session = read('routine-session.js').replace('location.origin', "'https://practice.local'")
+session = session.replace("new URLSearchParams(location.search).get('from')==='routine'", "document.body.classList.contains('routine-songs')")
+badge = read('routine-badge.js').replace('location.assign(', 'window.leaveRoutineSongs(')
+badge = badge.replace('document.body.append(bar);', '''document.body.append(bar);
+ bar.querySelector('#routineBarPlan').onclick=e=>{e.preventDefault();window.leaveRoutineSongs('/routines.html');};''')
+badge = badge.replace('function update(){', '''function update(){
+ if(!bar&&!document.body.classList.contains('routine-songs'))return;''')
+badge = badge.replace('updateBack(show);','')
+badge = badge[:badge.index('// Dialog and editor Back')] + badge[badge.index('update();setInterval(update,250)'):]
+logo = base64.b64encode((mobile_web.parents[1]/'AppIcon/appicon.svg').read_bytes()).decode()
+bundle += "window.scoreLogo='data:image/svg+xml;base64," + logo + "';\n"
+bundle += (mobile_web/'practice-score.js').read_text() + '\n'
+bundle += session + '\n' + badge + '\n'
 # Reuse the Pi dialogs and shape controls, replacing its single-page HTTP
 # loader with the offline sheet index already sent by SongBridge.
 html=read('song-library.html')

@@ -13,7 +13,7 @@ partial class AnalysisJson : JsonSerializerContext {}
 static class LocalAnalysis
 {
     [DllImport("__Internal")] static extern int GLPCM(string source,string path,int rate);
-    [DllImport("__Internal")] static extern int GLSeparate(IntPtr root,string input,string backing,string vocals,IntPtr callback);
+    [DllImport("__Internal")] static extern int GLSeparate(IntPtr root,string input,string backing,string vocals,string soloPath,IntPtr callback);
     [DllImport("__Internal")] static extern int GLSpeech(IntPtr root,string input,string output,IntPtr callback,[MarshalAs(UnmanagedType.LPUTF8Str)] string? alphabet);
     [DllImport("__Internal")] static extern int GLHebrewLines(string path,string output);
     [DllImport("__Internal")] static extern int GLSheetMap(string path,string output);
@@ -63,9 +63,16 @@ static class LocalAnalysis
 #else
             report("Separating vocals on this device…");
             Decode(audio,"stereo",44100);
-            if(GLSeparate(IntPtr.Zero,Work("stereo"),Work("music.m4a"),Work("voice.caf"),IntPtr.Zero)!=0)
+            if(GLSeparate(IntPtr.Zero,Work("stereo"),Work("music.m4a"),Work("voice.caf"),Work("solo.m4a"),IntPtr.Zero)!=0)
                 throw new IOException("Vocal separation failed. Original kept.");
             File.Delete(Work("stereo"));
+            const string soloName="vocals.m4a";
+            if(string.Equals((string?)song["audioFile"],soloName,StringComparison.OrdinalIgnoreCase) ||
+               string.Equals((string?)song["backingFile"],soloName,StringComparison.OrdinalIgnoreCase) ||
+               (File.Exists(Media(soloName)) && (string?)song["vocalsFile"]!=soloName))
+                throw new IOException("Conflicting vocal file. Original kept.");
+            File.Copy(Work("solo.m4a"),Media(soloName),true);
+            song["vocalsFile"]=soloName;
             if(song["backingFile"]==null || (string?)song["backingMethod"] is "spectral-reduction" or "htdemucs" or "spleeter-moderate"){
                 if(audio==Media("backing.m4a"))throw new IOException("Conflicting backing file.");
                 if((string?)song["backingFile"]=="backing.mp3" && audio!=Media("backing.mp3")) File.Delete(Media("backing.mp3"));

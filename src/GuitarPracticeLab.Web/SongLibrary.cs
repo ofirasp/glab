@@ -305,6 +305,16 @@ public static partial class SongLibrary
                 SongRhythm.BeatsPerBar(point.Meter) == 0) ||
                 points.Zip(points.Skip(1)).Any(pair => pair.First.Time >= pair.Second.Time)))
                 throw new ArgumentException("Rhythm points must have unique increasing times inside the song, a valid meter and tempo between 30 and 300.");
+            var prior = song.RhythmClock;
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var clock = edit.Clock ?? new EditClock(Math.Max(now,(prior?.At ?? 0)+1),"pi");
+            if (edit.Clock != null && (!Guid.TryParseExact(clock.By,"N",out _) ||
+                clock.At <= 0 || clock.At > now + 300000))
+                throw new ArgumentException("Invalid edit time or device.");
+            if (prior != null && (clock.At < prior.At ||
+                (clock.At == prior.At && string.CompareOrdinal(clock.By,prior.By)<=0)))
+                return Results.Conflict(new { message = "A newer rhythm has already been saved." });
+            song.RhythmClock = clock;
             song.Rhythm = rhythm with { Confirmed = true, Points = points };
             await Save(song);
             return Results.Ok(View(song));
@@ -723,7 +733,7 @@ public static partial class SongLibrary
         { Console.Error.WriteLine(e); return Results.Problem("Library operation failed. Check disk space and install poppler-utils and ffmpeg."); }
         finally { Gate.Release(); }
     }
-    public sealed record RhythmEdit(string AudioVersion, SongRhythm Rhythm);
+    public sealed record RhythmEdit(string AudioVersion, SongRhythm Rhythm, EditClock? Clock = null);
     public sealed class Song
     {
         public Guid Id { get; set; }
@@ -741,6 +751,12 @@ public static partial class SongLibrary
         [System.Text.Json.Serialization.JsonIgnore]
         public string BackingImportMessage { get; set; } = "";
         public double Duration { get; set; }
+        public EditClock? RhythmClock { get; set; }
+        public EditClock? MainClock { get; set; }
+        public EditClock? SimpleClock { get; set; }
+        // Retain the phone's sheet positions and timed lyrics across a Pi save.
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public Dictionary<string,JsonElement>? Extra { get; set; }
         public SongRhythm? Rhythm { get; set; }
         public Dictionary<string,string> ExtractionRules { get; set; } = new();
         public Dictionary<string,string> SimpleExtractionRules { get; set; } = new();

@@ -303,3 +303,55 @@ updating the Pi. An existing empty draft with the same name is repaired in
 place, retaining its identity, segment and tempo, with its previous reference
 backed up. Riffs with notes are never replaced by a different incoming file.
 The recognition cache is versioned so earlier failed results are not reused.
+
+IMPORT FROM ICLOUD
+Use iCloud Songs → Import from iCloud on the connection screen or Upload tab. Choose a
+song folder directly inside iCloud Drive/Guitar Lab/Import. Use an existing
+Guitar Lab library. The folder name is the title. Include one MP3 and
+optionally chords.pdf, simple.pdf, backing.mp3 and UTF-8 lyrics.txt.
+The shared library receives the supplied files, with lyrics in Notes.
+Originals are kept. Sync on your phone after iCloud finishes uploading.
+Import from one device at a time. The YouTube-to-Pi workflow is unchanged.
+
+Keep the app open through import or reprocessing. Both use local HTDemucs
+vocal separation and the Pi chord and rhythm algorithms. Supplied backing
+tracks are kept. Use selectable PDF text and UTF-8 lyrics.txt in performance
+order, including repeats. Scanned pages cannot supply chord positions.
+Mobile uses shorter audio segments and English vocal alignment. Where word
+timing is unavailable, the player can follow printed rows using chord times.
+The Mac uses Song Studio's lyric tools and can generate a missing sheet.
+It needs .NET 10, Node, Python and the Song Studio audio tools.
+The finished package must fit within 512 MiB. Existing songs are left alone.
+
+Managing shared songs
+On mobile, open Songs and tap ••• beside a shared song. On Mac, open
+iCloud Songs and choose a song from the list. Reprocess reads the saved
+package and replaces the same library entry. It requires original audio.
+Supplied backing tracks are kept. Reprocessing uses the packaged files,
+so changes made later in Import are not picked up.
+
+Remove song requires confirmation. Devices running these versions drop
+the entry on the next sync. Mac 2.4.46 and mobile build 34 queue removal
+of the matching Pi song when Song Studio connects. A newer Pi edit blocks
+automatic deletion. Review it in Edit. Earlier cloud-only removals remain
+cloud-only. The Import folder is unchanged.
+Previous packages are kept under Guitar Lab/Recovery as ID-based ZIPs.
+Wait for sync to finish before changing a song on another device.
+
+2.4.48 — Connect Song Studio to the Pi. iCloud Songs → Sync requests an
+immediate check. The connected relay also checks automatically. New mobile
+and Mac imports are copied as processed packages. No analysis or audio
+conversion runs. Matching IDs are skipped. A conflicting title or audio
+hash is reported for review instead of creating a second song. Existing
+Pi songs are not replaced by this import. Refresh the Pi Library to view.
+
+2.4.49 — Chord and start-time corrections
+Install the matching Pi update and mobile build 36 or later. In the player
+open Song Notes → Edit chords & timing. Select a change, edit its name or
+start in seconds, and save. Main and simple sheets have separate timelines.
+The most recent saved timeline for each sheet wins, even after working
+offline. Keep device clocks automatic. Sync before starting another edit.
+Audio processing and device-specific playback latency settings are unchanged.
+
+2.4.50 — Bar corrections
+Install the matching Pi update before syncing. Bar timing uses a separate timestamp from chord changes. The last rhythm edit wins for the recording.

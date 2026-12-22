@@ -9,16 +9,37 @@ try {
 // Rebuild on the next user gesture, without starting playback on foreground.
 let toneGeneration = 0;
 const toneContexts = new WeakMap();
-window.invalidateToneAudio = () => { toneGeneration++; };
+let reclaimOutput = false;
+window.invalidateToneAudio = () => { toneGeneration++; reclaimOutput = true; };
+navigator.audioSession?.addEventListener?.('statechange', () => {
+    if (navigator.audioSession.state === 'interrupted') window.invalidateToneAudio();
+});
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) window.invalidateToneAudio();
+    window.invalidateToneAudio();
 });
 window.addEventListener('pagehide', window.invalidateToneAudio);
 window.toneContext = (previous, Context = AudioContext) => {
     if (previous && toneContexts.get(previous) === toneGeneration &&
         previous.state !== 'closed' && previous.state !== 'interrupted') return previous;
     if (previous && previous.state !== 'closed') previous.close().catch(() => {});
+    // Re-request WebKit output inside the user gesture, preserving microphone mode.
+    if (reclaimOutput && navigator.audioSession) {
+        reclaimOutput = false;
+        try {
+            const session = navigator.audioSession;
+            if (!window.guitarInput && session.type !== 'play-and-record') {
+                session.type = 'auto';
+                session.type = 'playback';
+            }
+        } catch (error) { console.warn('Cannot restore WebKit audio', error); }
+    }
     const next = new Context();
+    next.addEventListener?.('statechange', () => {
+        if (next.state === 'interrupted') {
+            toneContexts.delete(next);
+            reclaimOutput = true;
+        }
+    });
     toneContexts.set(next, toneGeneration);
     return next;
 };

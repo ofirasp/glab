@@ -1,0 +1,938 @@
+{
+  "id": "0bcbc8d95c4553a2a0e7b71c547ef7f9",
+  "title": "Take It Slow (Demo)",
+  "duration": 143.96,
+  "audioFile": "song.mp3",
+  "backingFile": "backing.mp3",
+  "vocalsFile": "vocals.mp3",
+  "pdfFile": "chords.pdf",
+  "audioHash": "593f67de67b86de2fc8359294873a02f7c3de94f1dd4deb8421c53ca6fcf3d0a",
+  "rhythm": {
+    "bpm": 74.8,
+    "meter": "4/4",
+    "firstDownbeat": 0.18,
+    "points": [
+      {
+        "time": 53.121,
+        "meter": "4/4",
+        "bpm": 74.8
+      }
+    ]
+  },
+  "cues": [
+    {
+      "page": 1,
+      "time": 0
+    },
+    {
+      "page": 2,
+      "time": 53.121
+    }
+  ],
+  "chordAnalysis": {
+    "changes": [
+      {
+        "time": 0.18,
+        "name": "D",
+        "pdfChordIndex": 0
+      },
+      {
+        "time": 1.784,
+        "name": "A",
+        "pdfChordIndex": 1
+      },
+      {
+        "time": 3.389,
+        "name": "Bm",
+        "pdfChordIndex": 2
+      },
+      {
+        "time": 6.597,
+        "name": "G",
+        "pdfChordIndex": 3
+      },
+      {
+        "time": 8.201,
+        "name": "D",
+        "pdfChordIndex": 4
+      },
+      {
+        "time": 9.806,
+        "name": "A",
+        "pdfChordIndex": 5
+      },
+      {
+        "time": 13.014,
+        "name": "D",
+        "pdfChordIndex": 6
+      },
+      {
+        "time": 14.619,
+        "name": "A",
+        "pdfChordIndex": 7
+      },
+      {
+        "time": 16.223,
+        "name": "Bm",
+        "pdfChordIndex": 8
+      },
+      {
+        "time": 19.431,
+        "name": "G",
+        "pdfChordIndex": 9
+      },
+      {
+        "time": 21.036,
+        "name": "D",
+        "pdfChordIndex": 10
+      },
+      {
+        "time": 22.64,
+        "name": "A",
+        "pdfChordIndex": 11
+      },
+      {
+        "time": 25.848,
+        "name": "D",
+        "pdfChordIndex": 12
+      },
+      {
+        "time": 27.453,
+        "name": "A",
+        "pdfChordIndex": 13
+      },
+      {
+        "time": 29.057,
+        "name": "Bm",
+        "pdfChordIndex": 14
+      },
+      {
+        "time": 32.266,
+        "name": "G",
+        "pdfChordIndex": 15
+      },
+      {
+        "time": 35.474,
+        "name": "A",
+        "pdfChordIndex": 16
+      },
+      {
+        "time": 38.683,
+        "name": "D",
+        "pdfChordIndex": 17
+      },
+      {
+        "time": 40.287,
+        "name": "F#m",
+        "pdfChordIndex": 18
+      },
+      {
+        "time": 41.891,
+        "name": "G",
+        "pdfChordIndex": 19
+      },
+      {
+        "time": 43.496,
+        "name": "D",
+        "pdfChordIndex": 20
+      },
+      {
+        "time": 45.1,
+        "name": "G",
+        "pdfChordIndex": 21
+      },
+      {
+        "time": 46.704,
+        "name": "D",
+        "pdfChordIndex": 22
+      },
+      {
+        "time": 48.308,
+        "name": "Em",
+        "pdfChordIndex": 23
+      },
+      {
+        "time": 49.913,
+        "name": "A",
+        "pdfChordIndex": 24
+      },
+      {
+        "time": 53.121,
+        "name": "D",
+        "pdfChordIndex": 25
+      },
+      {
+        "time": 54.725,
+        "name": "A",
+        "pdfChordIndex": 26
+      },
+      {
+        "time": 56.33,
+        "name": "Bm",
+        "pdfChordIndex": 27
+      },
+      {
+        "time": 59.538,
+        "name": "G",
+        "pdfChordIndex": 28
+      },
+      {
+        "time": 61.143,
+        "name": "D",
+        "pdfChordIndex": 29
+      },
+      {
+        "time": 62.747,
+        "name": "A",
+        "pdfChordIndex": 30
+      },
+      {
+        "time": 65.955,
+        "name": "D",
+        "pdfChordIndex": 31
+      },
+      {
+        "time": 67.56,
+        "name": "A",
+        "pdfChordIndex": 32
+      },
+      {
+        "time": 69.164,
+        "name": "Bm",
+        "pdfChordIndex": 33
+      },
+      {
+        "time": 72.373,
+        "name": "G",
+        "pdfChordIndex": 34
+      },
+      {
+        "time": 75.581,
+        "name": "A",
+        "pdfChordIndex": 35
+      },
+      {
+        "time": 78.79,
+        "name": "D",
+        "pdfChordIndex": 36
+      },
+      {
+        "time": 81.998,
+        "name": "F#m",
+        "pdfChordIndex": 37
+      },
+      {
+        "time": 85.207,
+        "name": "G",
+        "pdfChordIndex": 38
+      },
+      {
+        "time": 88.415,
+        "name": "A",
+        "pdfChordIndex": 39
+      },
+      {
+        "time": 91.624,
+        "name": "G",
+        "pdfChordIndex": 40
+      },
+      {
+        "time": 93.228,
+        "name": "A",
+        "pdfChordIndex": 41
+      },
+      {
+        "time": 94.832,
+        "name": "F#m",
+        "pdfChordIndex": 42
+      },
+      {
+        "time": 96.437,
+        "name": "Bm",
+        "pdfChordIndex": 43
+      },
+      {
+        "time": 98.041,
+        "name": "G",
+        "pdfChordIndex": 44
+      },
+      {
+        "time": 101.25,
+        "name": "A",
+        "pdfChordIndex": 45
+      },
+      {
+        "time": 104.458,
+        "name": "D",
+        "pdfChordIndex": 46
+      },
+      {
+        "time": 106.062,
+        "name": "F#m",
+        "pdfChordIndex": 47
+      },
+      {
+        "time": 107.667,
+        "name": "G",
+        "pdfChordIndex": 48
+      },
+      {
+        "time": 109.271,
+        "name": "D",
+        "pdfChordIndex": 49
+      },
+      {
+        "time": 110.875,
+        "name": "G",
+        "pdfChordIndex": 50
+      },
+      {
+        "time": 112.479,
+        "name": "D",
+        "pdfChordIndex": 51
+      },
+      {
+        "time": 114.084,
+        "name": "Em",
+        "pdfChordIndex": 52
+      },
+      {
+        "time": 115.688,
+        "name": "A",
+        "pdfChordIndex": 53
+      },
+      {
+        "time": 117.292,
+        "name": "D",
+        "pdfChordIndex": 54
+      },
+      {
+        "time": 118.897,
+        "name": "F#m",
+        "pdfChordIndex": 55
+      },
+      {
+        "time": 120.501,
+        "name": "G",
+        "pdfChordIndex": 56
+      },
+      {
+        "time": 122.105,
+        "name": "D",
+        "pdfChordIndex": 57
+      },
+      {
+        "time": 123.709,
+        "name": "Em",
+        "pdfChordIndex": 58
+      },
+      {
+        "time": 125.314,
+        "name": "A",
+        "pdfChordIndex": 59
+      },
+      {
+        "time": 126.918,
+        "name": "D",
+        "pdfChordIndex": 60
+      },
+      {
+        "time": 128.522,
+        "name": "A",
+        "pdfChordIndex": 61
+      },
+      {
+        "time": 130.127,
+        "name": "Bm",
+        "pdfChordIndex": 62
+      },
+      {
+        "time": 133.335,
+        "name": "G",
+        "pdfChordIndex": 63
+      },
+      {
+        "time": 134.939,
+        "name": "A",
+        "pdfChordIndex": 64
+      },
+      {
+        "time": 136.544,
+        "name": "D",
+        "pdfChordIndex": 65
+      }
+    ]
+  },
+  "timedLyrics": [
+    {
+      "time": 0.18,
+      "text": "[Intro]"
+    },
+    {
+      "time": 13.625,
+      "text": "The kitchen clock is running fast,"
+    },
+    {
+      "time": 20.025,
+      "text": "The toast is burnt, the coffee's black."
+    },
+    {
+      "time": 26.425,
+      "text": "You take the clock down off the wall,"
+    },
+    {
+      "time": 30.985,
+      "text": "Pull out the battery and let it fall."
+    },
+    {
+      "time": 37.845,
+      "text": "Take it slow, take it slow,"
+    },
+    {
+      "time": 41.345,
+      "text": "Let the kettle sing the high notes."
+    },
+    {
+      "time": 44.405,
+      "text": "Heel to toe, round we go,"
+    },
+    {
+      "time": 47.005,
+      "text": "On the kitchen tiles, take it slow."
+    },
+    {
+      "time": 53.745,
+      "text": "Your left foot lands on my right shoe,"
+    },
+    {
+      "time": 60.225,
+      "text": "I miss a step and lean on you."
+    },
+    {
+      "time": 66.585,
+      "text": "The neighbors tap the floor upstairs,"
+    },
+    {
+      "time": 72.945,
+      "text": "You laugh and pull me past the chairs."
+    },
+    {
+      "time": 78.79,
+      "text": "[Guitar break]"
+    },
+    {
+      "time": 91.425,
+      "text": "The bus pulls up, the bus pulls out,"
+    },
+    {
+      "time": 98.405,
+      "text": "We let it go without a sound."
+    },
+    {
+      "time": 103.645,
+      "text": "Take it slow, take it slow,"
+    },
+    {
+      "time": 107.205,
+      "text": "Let the kettle sing the high notes."
+    },
+    {
+      "time": 110.165,
+      "text": "Heel to toe, round we go,"
+    },
+    {
+      "time": 113.145,
+      "text": "On the kitchen tiles, take it slow."
+    },
+    {
+      "time": 116.725,
+      "text": "One more turn before we go,"
+    },
+    {
+      "time": 122.805,
+      "text": "On the kitchen tiles, take it slow."
+    },
+    {
+      "time": 128.522,
+      "text": "[Ending]"
+    }
+  ],
+  "images": [],
+  "riffs": [],
+  "sheetPositions": [
+    {
+      "number": 1,
+      "chords": [
+        {
+          "name": "D",
+          "x": 0.042593,
+          "y": 0.07594,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.194444,
+          "y": 0.07594,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Bm",
+          "x": 0.346296,
+          "y": 0.07594,
+          "width": 0.057404,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.498148,
+          "y": 0.07594,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.65,
+          "y": 0.07594,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.801852,
+          "y": 0.07594,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.042593,
+          "y": 0.120202,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.224159,
+          "y": 0.120202,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Bm",
+          "x": 0.463126,
+          "y": 0.120202,
+          "width": 0.057404,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.042593,
+          "y": 0.157107,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.224159,
+          "y": 0.157107,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.497359,
+          "y": 0.157107,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.042593,
+          "y": 0.194012,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.324226,
+          "y": 0.194012,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Bm",
+          "x": 0.515093,
+          "y": 0.194012,
+          "width": 0.057404,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.218626,
+          "y": 0.230917,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.465059,
+          "y": 0.230917,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.151893,
+          "y": 0.283298,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "F#m",
+          "x": 0.335293,
+          "y": 0.283298,
+          "width": 0.072237,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.153793,
+          "y": 0.320202,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.368726,
+          "y": 0.320202,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.157459,
+          "y": 0.357107,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.368693,
+          "y": 0.357107,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Em",
+          "x": 0.266793,
+          "y": 0.394012,
+          "width": 0.05557,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.442793,
+          "y": 0.394012,
+          "width": 0.02777,
+          "height": 0.01131
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "chords": [
+        {
+          "name": "D",
+          "x": 0.042593,
+          "y": 0.563841,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.240859,
+          "y": 0.563841,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Bm",
+          "x": 0.503926,
+          "y": 0.563841,
+          "width": 0.057404,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.042593,
+          "y": 0.589989,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.166693,
+          "y": 0.589989,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.376093,
+          "y": 0.589989,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.042593,
+          "y": 0.616137,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.264926,
+          "y": 0.616137,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Bm",
+          "x": 0.450226,
+          "y": 0.616137,
+          "width": 0.057404,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.042593,
+          "y": 0.642285,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.511393,
+          "y": 0.642285,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.042593,
+          "y": 0.689662,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "F#m",
+          "x": 0.27037,
+          "y": 0.689662,
+          "width": 0.072237,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.498148,
+          "y": 0.689662,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.725926,
+          "y": 0.689662,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.042593,
+          "y": 0.725534,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.250093,
+          "y": 0.725534,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "F#m",
+          "x": 0.361293,
+          "y": 0.725534,
+          "width": 0.072237,
+          "height": 0.01131
+        },
+        {
+          "name": "Bm",
+          "x": 0.502093,
+          "y": 0.725534,
+          "width": 0.057404,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.042593,
+          "y": 0.751682,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.361259,
+          "y": 0.751682,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.151893,
+          "y": 0.793306,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "F#m",
+          "x": 0.335293,
+          "y": 0.793306,
+          "width": 0.072237,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.153793,
+          "y": 0.819454,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.368726,
+          "y": 0.819454,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.157459,
+          "y": 0.845602,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.368693,
+          "y": 0.845602,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Em",
+          "x": 0.266793,
+          "y": 0.87175,
+          "width": 0.05557,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.442793,
+          "y": 0.87175,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.200059,
+          "y": 0.913374,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "F#m",
+          "x": 0.422393,
+          "y": 0.913374,
+          "width": 0.072237,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.511281,
+          "y": 0.913374,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.60017,
+          "y": 0.913374,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Em",
+          "x": 0.266793,
+          "y": 0.939522,
+          "width": 0.05557,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.355681,
+          "y": 0.939522,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.44457,
+          "y": 0.939522,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.042593,
+          "y": 0.971422,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "Bm",
+          "x": 0.224815,
+          "y": 0.971422,
+          "width": 0.057404,
+          "height": 0.01131
+        },
+        {
+          "name": "G",
+          "x": 0.407037,
+          "y": 0.971422,
+          "width": 0.029637,
+          "height": 0.01131
+        },
+        {
+          "name": "A",
+          "x": 0.589259,
+          "y": 0.971422,
+          "width": 0.02777,
+          "height": 0.01131
+        },
+        {
+          "name": "D",
+          "x": 0.771481,
+          "y": 0.971422,
+          "width": 0.02777,
+          "height": 0.01131
+        }
+      ]
+    }
+  ],
+  "blueChords": true,
+  "mobileSheet": "v1"
+}

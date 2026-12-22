@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.ofirasp.guitarlab.RoutineShare</string>
+<key>CFBundleDisplayName</key><string>Guitar Lab</string>
+<key>CFBundleName</key><string>RoutineShare</string>
+<key>CFBundleExecutable</key><string>RoutineShare</string>
+<key>CFBundlePackageType</key><string>XPC!</string>
+<key>MinimumOSVersion</key><string>16.0</string>
+<key>CFBundleVersion</key><string>46</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+<key>NSExtension</key><dict>
+<key>NSExtensionPointIdentifier</key><string>com.apple.share-services</string>
+<key>NSExtensionPrincipalClass</key><string>RoutineShareController</string>
+<key>NSExtensionAttributes</key><dict><key>NSExtensionActivationRule</key>
+<string>SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.ofirasp.guitarlab.routine").@count == 1).@count == 1</string>
+</dict></dict></dict></plist>

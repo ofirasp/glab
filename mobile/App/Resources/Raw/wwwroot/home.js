@@ -1,8 +1,9 @@
 let menuGroup='main';
 function menu(group) {
     menuGroup=group;
+    $('practiceGuide').hidden=group!=='practice';
     for (const name of ['main','tool','practice']) $(name+'Tiles').hidden=group!==name;
-    $('menuTitle').textContent={main:'Guitar Practice Lab',tool:'Tools',practice:'Practice'}[group];
+    $('menuTitle').textContent={main:'Guitar Lab',tool:'Tools',practice:'Practice'}[group];
     $('menuBack').hidden=group==='main';
 }
 $('toolsTab').onclick=()=>menu('tool');
@@ -115,3 +116,9 @@ $('start').onclick = async () => {
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopMetro(); });
 window.addEventListener('pagehide', stopMetro);
+
+$('openLicences').onclick=()=>{
+    const licences=$('licencesDialog');
+    licences.showModal();
+    licences.scrollTop=0;
+};

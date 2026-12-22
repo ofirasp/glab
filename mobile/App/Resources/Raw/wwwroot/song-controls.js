@@ -1,5 +1,6 @@
 (() => {
   const paths={
+    trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
     importSong:'M12 3v12M7 10l5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4',
     info:'M12 2a10 10 0 1 1-.01 0M12 11v6M12 7v.5',
     bar:'M4 3v18M8 6v12M14 9v6M20 9v6',
@@ -16,6 +17,7 @@
     notes:'M14 3H5v18h14v-9M9 8h3M9 12h2M9 16h4M14 9l6-6 2 2-6 6-3 1z',
     play:'M6 3l14 9-14 9z', pause:'M7 4v16M17 4v16',
     follow:'M12 2v4m0 12v4M2 12h4m12 0h4M12 5a7 7 0 1 1-.01 0M12 11v2',
+    soloVoice:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8',
     mic:'M11 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M2 21v-3a6 6 0 0 1 12 0v3M18 7a2 2 0 0 1 4 0v4a2 2 0 0 1-4 0zM16 10v2a4 4 0 0 0 8 0v-2M20 16v5M17 21h6',
     match:'M4 3h12v17H4zM8 3v17M12 3v10M4 8h12M4 13h9M15 17l3 3 5-6M8 9v2',
     start:'M4 5v14M20 5L8 12l12 7z',
@@ -37,7 +39,7 @@
       (badge?'<text x="12" y="16" text-anchor="middle">'+badge+'</text>':'')+'</svg>';
   };
   for(const args of [
-    ['songBack','back','Back'],['songImport','importSong','Import song'],['songFolder','folder','Choose iCloud folder'],['songSync','sync','Sync library'],
+    ['songBack','back','Back'],['songImport','importSong','Import song'],['importInfo','info','How to organize song files'],
     ['notesButton','notes','Notes'],['follow','follow','Follow sheet'],['restart','start','Restart'],['chordMatch','match','Chord match'],
     ['countCancel','close','Cancel countdown'],['rewind','fast','Back five seconds'],
     ['forwardSong','fast','Forward five seconds']
@@ -49,8 +51,7 @@
     ['songGuide','info','Song controls'],['guideClose','close','Close guide'],
     ['chordListButton','chords','Song chords'],['paperColor','palette','Toggle PDF colors'],
 
-    ['closeNotes','close','Close notes'],
-    ['editTimeline','edit','Edit chords and timing']
+    ['closeNotes','close','Close notes']
   ]) songIcon(...args);
   const guide=byId('iconGuide'), rows=byId('guideRows');
   function group(title,items){
@@ -68,7 +69,7 @@
     ['back','Return to the library.'],['notes','Open notes, images and riffs. In Riffs, tap the view button to cycle views, the pencil to edit, or + to add a tab or image.'],
     ['done','Finish editing or confirm a saved bar.'],['edit','Edit chords and timing.'],
     ['neck','Show Chord Focus.'],['sheet','Return to the PDF. Use the title dropdown to switch available versions.'],
-    ['expand','Show timing and sheet tools.'],['collapse','Hide the tools.'],['close','Close the panel or cancel the countdown.']
+    ['expand','Tap the handle at the top of the PDF or lyrics to show timing and sheet tools.'],['collapse','Hide the tools.'],['close','Close the panel or cancel the countdown.']
   ]);
   group('Timing & PDF',[
     ['bar','Allow timing changes, then tap on beat 1. After a minute without tapping, confirm again. Hold to restore original bar timing.'],['chords','See the chords in this song.'],
@@ -77,10 +78,11 @@
     ['sheet','Pinch to zoom. Drag to scroll.'],['follow','Follow playback on a timed sheet.']
   ]);
   group('Playback',[
-    ['mic','Switch between original and backing audio. A slash means backing.'],
-    ['match','Check played chords using the microphone.'],['start','Restart the song.'],
+    ['match','Check played chords using the microphone. During playback, tap to pause and return to the start, then press Play.'],['start','Restart the song.'],
     ['reverse','Go back five seconds.'],['play','Play the song or riff.'],
-    ['pause','Pause playback.'],['fast','Go forward five seconds.'],['sound','Mute or unmute. Adjust volume with the slider.']
+    ['pause','Pause playback.'],['fast','Go forward five seconds.'],
+    ['mic','Cycle through Original, Backing Track and Vocals Only. Reprocess older songs to add vocals.'],
+    ['sound','Mute or unmute. Adjust volume with the slider.']
   ]);
   rows.append('Drag the time slider to seek. Use 1× to change speed.');
   byId('songGuide').onclick=()=>{guide.showModal();rows.scrollTop=0;};

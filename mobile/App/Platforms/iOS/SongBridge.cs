@@ -43,10 +43,32 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         Send("timingRoute",new JsonObject {["key"]=key,["label"]=string.Join(" → ",ports.Select(port=>port.PortName))});
     }
     void Error(string reason) => Send("error",reason);
+    // Bundled songs have stable IDs and no cloud revision or library membership.
+    static readonly string DemoRoot=Path.Combine(NSBundle.MainBundle.BundlePath,"DemoSongs");
+    string SongFolder(string id)
+    {
+        var demo=Path.Combine(DemoRoot,Guid.Parse(id).ToString("N"),"v1");
+        return File.Exists(Path.Combine(demo,"song.json")) ? demo : store.Folder(id);
+    }
+    JsonArray PlayableSongs()
+    {
+        var rows=store.List();
+        if(!Directory.Exists(DemoRoot))return rows;
+        foreach(var dir in Directory.EnumerateDirectories(DemoRoot).Order())
+        {
+            var id=Path.GetFileName(dir);
+            if(!Guid.TryParseExact(id,"N",out _) || !File.Exists(Path.Combine(dir,"v1","song.json")))continue;
+            var demo=SongStore.Read(Path.Combine(dir,"v1","song.json"));
+            var row=new JsonObject {["audio"]=true,["backing"]=true,["pages"]=demo["sheetPositions"]?.AsArray().Count ?? 1};
+            foreach(var key in new[]{"id","title","duration","audioHash"})row[key]=demo[key]?.DeepClone();
+            rows.Add(row);
+        }
+        return rows;
+    }
     void ListSongs() => Send("list",new JsonObject {
         ["linked"]=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark)!=null,
         ["library"]=store.Library,
-        ["songs"]=store.List()
+        ["songs"]=PlayableSongs()
     });
     public void DidReceiveScriptMessage(WKUserContentController controller, WKScriptMessage message)
     {
@@ -58,6 +80,16 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             var value = cmd["value"];
             switch ((string?)cmd["action"])
             {
+                case "routineReady": RoutineFiles.Ready(view); break;
+                case "routinePick": RoutineFiles.Pick(); break;
+                case "routinePaste":
+                    if(Uri.TryCreate((string?)value,UriKind.Absolute,out var pasted)&&RoutineLinks.Accepts(pasted))
+                        _=RoutineFiles.ReceiveLink(pasted);
+                    else view.EvaluateJavaScript("window.receiveRoutine('')",(_,_)=>{});
+                    break;
+                case "scoreShare": RoutineFiles.ShareScore(value as JsonObject); break;
+                case "routineLink": RoutineFiles.Share((string?)value,true); break;
+                case "routineShare": RoutineFiles.Share((string?)value); break;
                 case "list": ListSongs(); break;
                 case "reprocess":
                 case "removeSong":
@@ -67,18 +99,20 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     break;
                 case "imports": if(!syncing) _=ImportFolder(null); break;
                 case "import": if(!syncing && value is JsonValue) _=ImportFolder((string)value!); else Send("error","Sync in progress. Try again."); break;
-                case "choose": if (!syncing) Choose(value); break;
+                case "cloudState": CloudState(); break;
+                case "cloudPractice": if(value is JsonObject packet) _=CloudPractice(packet); break;
+                case "choose": if (!syncing) Choose(value); else Error("Sync in progress. Try again shortly."); break;
                 case "sync": if (!syncing) ResumeSync(value); break;
                 case "lesson":
                     if (Uri.TryCreate((string?)value,UriKind.Absolute,out var link) && link.Scheme=="https")
                         UIApplication.SharedApplication.OpenUrl(new NSUrl(link.AbsoluteUri),new UIApplicationOpenUrlOptions(),null);
                     break;
                 case "open": Open((string)value!); break;
-                case "track": Track((string)value!); break;
+                case "track": Track((string)value!,true); break;
                 case "sheet": Sheet((string)value!); break;
                 case "refreshRiffs":
                     if(song!=null&&Guid.TryParse((string?)song["id"],out var openId)){
-                        var revision=store.Folder(openId.ToString("N"));
+                        var revision=SongFolder(openId.ToString("N"));
                         var latest=SongStore.Read(Path.Combine(revision,"song.json"));
                         if(RiffExchange.Audio(latest)==RiffExchange.Audio(song)){
                             riffRevision=revision;
@@ -89,6 +123,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     }
                     break;
                 case "riffAction": _=RiffAction(value!.AsObject()); break;
+                case "imageEdit": ImageUpdate(value!.AsObject()); break;
                 case "attachment": Attachment(value!.AsObject()); break;
                 case "pause": Pause(); break;
                 case "page": Page((int)value!); break;
@@ -125,7 +160,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     if (audio==null) break;
                     if (audio.Playing) audio.Pause();
                     else {
-                        if(!matcher.Matching) GuitarInput.Playback();
+                        if(!matcher.Capturing && !GuitarInput.ActivatePlayback()) { Error("Audio unavailable. Tap Play to retry."); break; }
                         if (audio.CurrentTime >= audio.Duration-.05) audio.CurrentTime=0;
                         if (!audio.Play()) Error("Could not start playback.");
                     }
@@ -148,13 +183,23 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
     void Choose(JsonNode? edits)
     {
         var host = Platform.GetCurrentUIViewController();
-        if (host==null || picker!=null) return;
+        if (host==null || picker!=null) {Send("cancel");return;}
         picker=new UIDocumentPickerViewController([UTTypes.Folder],false);
+        // Start at the library when upgrading a user who previously picked Import.
+        // This is a navigation hint only. Files must grant access to the selected URL.
+        var saved=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark);
+        using var previous=saved==null?null:NSUrl.FromBookmarkData(saved,0,null,out _,out _);
+        if(previous?.Path is string last){
+            var directory=new DirectoryInfo(last);
+            if(directory.Name.Equals("Import",StringComparison.OrdinalIgnoreCase) && directory.Parent!=null)
+                picker.DirectoryUrl=NSUrl.FromFilename(directory.Parent.FullName);
+            else picker.DirectoryUrl=previous;
+        }
         picker.WasCancelled += (_,_)=>{ picker=null; Send("cancel"); };
         picker.DidPickDocumentAtUrls += (_,args)=>{
             picker=null;
-            if (args.Urls.FirstOrDefault() is NSUrl url) _=Sync(url,edits);
-            else Send("cancel");
+            if (args.Urls.FirstOrDefault() is NSUrl url) _=Sync(url,edits,choosing:true);
+            else Error("Files couldn’t open this folder. Check access or choose another folder.");
         };
         host.PresentViewController(picker,true,null);
     }
@@ -174,16 +219,18 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
     async Task ImportFolder(string? name,JsonObject? change=null,bool remove=false)
     {
         syncing=true;
+        string? importedId=null;
         processing=!remove && (change!=null || name!=null);
         if(processing)KeepAwake(true);
         try {
             var data=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark);
             using var url=data==null?null:NSUrl.FromBookmarkData(data,0,null,out _,out _);
-            if(url?.Path is not string root || SongStore.LibraryKey(root)!=store.Library || !url.StartAccessingSecurityScopedResource())
-                throw new IOException("Tap the folder icon and choose iCloud Drive → Guitar Lab first.");
+            if(url?.Path is not string parent || !url.StartAccessingSecurityScopedResource())
+                throw new IOException("Open Import and choose your library folder again.");
             try {
+                var root=ConnectedRoot(parent);
                 if(change!=null){
-                    Send("progress",remove?"Removing from iCloud…":"Reprocessing… Keep the app open.");
+                    Send("progress",remove?"Removing from cloud storage…":"Reprocessing… Keep the app open.");
                     var sid=(string)change["id"]!;
                     var hash=(string)change["revision"]!;
                     if(!store.Current(sid,hash))throw new IOException("Sync and try again.");
@@ -191,12 +238,14 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     if(remove){store.Forget(sid);ListSongs();}
                 } else if(name==null){
                     var choices=await Task.Run(()=>FolderImport.Folders(root));
-                    Send("imports",new JsonArray(choices.Select(x=>(JsonNode?)JsonValue.Create(x)).ToArray()));
+                    Send("imports",new JsonObject{
+                        ["folder"]=Path.GetFileName(root.TrimEnd('/')),
+                        ["songs"]=new JsonArray(choices.Select(x=>(JsonNode?)JsonValue.Create(x)).ToArray())});
                     return;
                 }
                 else {
                 Send("progress","Importing "+name+"…");
-                await Task.Run(()=>FolderImport.Create(root,name,ReadFile,file=>{
+                importedId=await Task.Run(()=>FolderImport.Create(root,name,ReadFile,file=>{
                     using var player=AVAudioPlayer.FromUrl(NSUrl.FromFilename(file));
                     return player?.Duration>0 ? player.Duration : throw new IOException("Invalid MP3.");
                 },file=>{
@@ -205,16 +254,16 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                 },WriteCatalog,ProcessSong));
                 }
             } finally {url.StopAccessingSecurityScopedResource();}
-            await Sync(url,null);
+            await Sync(url,null,importedId);
         } catch(Exception ex){Error((change==null?"Import: ":"Song: ")+ex.Message);}
         finally {syncing=false;processing=false;KeepAwake(audio?.Playing==true);}
     }
     void ResumeSync(JsonNode? edits)
     {
         var data=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark);
-        if (data==null) { Choose(edits); return; }
+        if (data==null) { Send("cancel"); return; }
         var url=NSUrl.FromBookmarkData(data,0,null,out _,out _);
-        if (url==null) { Choose(edits); return; }
+        if (url==null) { Error("Open Import and choose your library folder again."); return; }
         _=Sync(url,edits);
     }
     static void ReadFile(string path, Action<string> callback)
@@ -277,34 +326,37 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             });
         }
     }
-    async Task Sync(NSUrl url,JsonNode? edits)
+    async Task Sync(NSUrl url,JsonNode? edits,string? importedId=null,bool choosing=false)
     {
         syncing=true;
         bool access=url.StartAccessingSecurityScopedResource();
         try
         {
             if (!access || url.Path==null) throw new IOException("Folder unavailable");
-            Send("progress","Checking iCloud Drive…");
+            Send("progress","Checking cloud folder…");
             var bookmark=url.CreateBookmarkData(NSUrlBookmarkCreationOptions.MinimalBookmark,null,null,out _);
             if(bookmark==null)throw new IOException("Unable to remember this folder.");
-            var root=url.Path;
+            var child=choosing?await Task.Run(()=>CloudLibrary.NeedsChild(url.Path)):UseChild;
+            var root=CloudLibrary.Root(url.Path,child);
             var libraryKey=SongStore.LibraryKey(root);
             var target=new SongStore(Cache,libraryKey);
             if(libraryKey!=store.Library)edits=null;
             var visible=new HashSet<string>();
-            int updated=0, skipped=0, unchanged=0;
+            int updated=0, skipped=0;
             var incoming=new JsonArray();
             var openIds=new HashSet<string>();
             if(Guid.TryParse((string?)song?["id"],out var activeId))openIds.Add(activeId.ToString("N"));
             if(Guid.TryParse(sheetKey,out var alternate))openIds.Add(alternate.ToString("N"));
+            bool importedReady=false;
             bool retryEdits=false;
             var riffWriter=RiffWriter();
             await Task.Run(()=>{
+                if(choosing)CloudLibrary.Prepare(root,WriteCatalog);
                 JsonArray? songs=null;
                 try { ReadFile(Path.Combine(root,"library.json"),path=>{
                     songs=SongStore.Catalog(path);
                 }); }
-                catch when (!File.Exists(Path.Combine(root,"library.json"))) { }
+                catch when (!child && !File.Exists(Path.Combine(root,"library.json")) && !File.Exists(Path.Combine(root,".library.json.icloud"))) { }
                 if (songs!=null)
                 {
                     try { Exchange(root,songs,edits,incoming); }
@@ -317,10 +369,11 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                             var id=Guid.Parse((string)entry!["id"]!).ToString("N");
                             var hash=(string)entry["sha256"]!;
                             visible.Add(id);
-                            if (target.Reuse(id,hash)) { unchanged++; continue; }
+                            if (target.Reuse(id,hash)) { importedReady |= id==importedId; continue; }
                             Progress($"Downloading {index} of {songs.Count}");
                             ReadFile(Path.Combine(root,"Songs",id+".zip"), file=>target.Import(file,id,hash));
                             updated++;
+                            importedReady |= id==importedId;
                             // An open player still holds its old immutable package. Forward
                             // newly committed timeline clocks without restarting playback.
                             if(openIds.Contains(id)){
@@ -359,7 +412,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     if (!groups.TryGetValue(title,out var group)) groups[title]=group=new();
                     if (!group.TryAdd(field,file)) throw new InvalidDataException("Duplicate track");
                 }
-                if (songs==null && groups.Count==0 && Directory.EnumerateFileSystemEntries(root).Any())
+                if (songs==null && groups.Count==0 && !FolderImport.NewLibrary(root))
                     throw new IOException("No songs");
                 foreach (var (title,files) in groups)
                 {
@@ -382,26 +435,36 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     RiffExchange.Sync(root,Path.Combine(Cache,"RiffEdits",libraryKey),target,
                         songs.Select(e=>Guid.Parse((string)e!["id"]!).ToString("N")),riffWriter,ReadFile,WriteCatalog);
                 }catch(Exception ex){Console.WriteLine(ex.Message);retryEdits=true;}
+                if(songs!=null)try{
+                    ImageExchange.Sync(root,Cache,target,songs.Select(e=>Guid.Parse((string)e!["id"]!).ToString("N")),ReadFile,WriteCatalog);
+                }catch(Exception ex){Console.WriteLine(ex.Message);retryEdits=true;}
             });
             NSUserDefaults.StandardUserDefaults.SetValueForKey(bookmark,new NSString(Bookmark));
             NSUserDefaults.StandardUserDefaults.SetString(libraryKey,ActiveLibrary);
+            NSUserDefaults.StandardUserDefaults.SetBool(child,ChildKey);
+            NSUserDefaults.StandardUserDefaults.SetString(child?Path.Combine(new DirectoryInfo(url.Path).Name,"GuitarLab"):new DirectoryInfo(root).Name,FolderLabel);
+            bool sameLibrary=store.Library==target.Library;
             store=target;
+            CloudState();
+            if(sameLibrary && song!=null && updated>0)ImageUpdate();
             ListSongs();
             Send("edits",incoming);
-            Send("done", (retryEdits?"Shared edits incomplete · retry Sync · ":"")+$"{updated} imported · {unchanged} current" + (skipped>0 ? $" · {skipped} skipped, check for conflicts or sync again" : ""));
+            Send("done",new JsonObject {["imported"]=updated,["skipped"]=skipped,["retryEdits"]=retryEdits});
+            if(importedReady) Send("imported",importedId);
         }
-        catch (Exception ex) { Console.WriteLine(ex.Message); Error("Select iCloud Drive → Guitar Lab. Wait for files to sync, then retry."); }
+        catch (Exception ex) { Console.WriteLine(ex.Message); Error("Check folder access and wait for your files to sync, then try again."); }
         finally { if (access) url.StopAccessingSecurityScopedResource(); syncing=false; }
     }
 
     void Open(string id)
     {
         CloseSong();
-        riffRevision=folder=store.Folder(id);
+        riffRevision=folder=SongFolder(id);
         song=SongStore.Read(Path.Combine(folder,"song.json"));
         LoadLocalRiffs();
+        LoadImages(id);
         var detail=new JsonObject {["id"]=id,["simple"]=File.Exists(Path.Combine(folder,"simple.pdf"))};
-        foreach (var key in new[]{"title","duration","audioHash","mainClock","simpleClock","rhythmClock","audioFile","backingFile","pdfFile","cues","timedLyrics","notes","chordAnalysis","simpleChordAnalysis","updated","rhythm","lessonUrl","images","riffs"})
+        foreach (var key in new[]{"title","duration","audioHash","mainClock","simpleClock","rhythmClock","audioFile","backingFile","vocalsFile","pdfFile","cues","timedLyrics","notes","chordAnalysis","simpleChordAnalysis","updated","rhythm","lessonUrl","images","riffs"})
             detail[key]=song[key]?.DeepClone();
         Send("song",detail);
         if (!string.IsNullOrEmpty((string?)song["audioFile"])) Track("original");
@@ -415,8 +478,10 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         {
             var kind=(string?)request["kind"];
             if (kind is not ("images" or "riffs")) throw new InvalidDataException();
-            var item=song![kind]![(int)request["index"]!]!;
-            var file=kind=="riffs" && item["devicePdf"] is JsonValue local ? SongStore.Media(RiffRoot,(string)local!) : SongStore.Media(kind=="riffs"?riffRevision:folder,(string)item["file"]!);
+            var item=kind=="images" && request["imageKey"]!=null
+                ? song![kind]!.AsArray().First(i=>(string?)i?["imageKey"]==(string?)request["imageKey"])!
+                : song![kind]![(int)request["index"]!]!;
+            var file=kind=="riffs" && item["devicePdf"] is JsonValue local ? SongStore.Media(RiffRoot,(string)local!) : SongStore.Media(kind=="riffs"?riffRevision:(bool?)item["pending"]==true?imageDir:imageRevision,(string)item["file"]!);
             if (kind=="images")
             {
                 using var image=UIImage.FromFile(file) ?? throw new InvalidDataException();
@@ -441,10 +506,10 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         Send("attachment",result);
     }
 
-    void Track(string track)
+    void Track(string track,bool announce=false)
     {
         if (song==null) return;
-        var file=(string?)song[track=="backing" ? "backingFile" : "audioFile"];
+        var file=(string?)song[track switch { "backing"=>"backingFile", "vocals"=>"vocalsFile", _=>"audioFile" }];
         if (string.IsNullOrEmpty(file)) return;
         var next=AVAudioPlayer.FromUrl(NSUrl.FromFilename(SongStore.Media(folder,file)));
         if (next==null) { Error("Track unavailable."); return; }
@@ -463,7 +528,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         next.PrepareToPlay();
         audio?.Stop(); audio?.Dispose(); audio=next;
         if (resume) audio.Play();
-        Send("track",new JsonObject {["name"]=track,["duration"]=audio.Duration});
+        Send("track",new JsonObject {["name"]=track,["announce"]=announce,["duration"]=audio.Duration});
         clock??=NSTimer.CreateRepeatingScheduledTimer(.08,_=>Tick());
         Tick();
     }
@@ -487,7 +552,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
     void Sheet(string variant)
     {
         if (song==null) return;
-        var dir=variant is "main" or "simple" ? folder : store.Folder(variant);
+        var dir=variant is "main" or "simple" ? folder : SongFolder(variant);
         var source=dir==folder?song:SongStore.Read(Path.Combine(dir,"song.json"));
         if (dir!=folder && (string?)source["audioHash"]!=(string?)song["audioHash"])
             throw new InvalidDataException("Different audio for this sheet");
@@ -567,6 +632,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             ["key"]=sheetKey,["lines"]=lines,["id"]=song?["id"]?.DeepClone(),["number"]=number,["total"]=(int)pdf.PageCount,["image"]=Convert.ToBase64String(data.ToArray())
         });
     }
+    public bool Capturing => matcher.Capturing;
     public void Pause() { audio?.Pause(); matcher.Stop(); Tick(); }
     public void CloseSong()
     {

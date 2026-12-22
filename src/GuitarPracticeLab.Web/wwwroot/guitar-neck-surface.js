@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const ns='http://www.w3.org/2000/svg',views=new WeakMap();let serial=0;
 function el(tag,attrs,text){const node=document.createElementNS(ns,tag);for(const [key,value]of Object.entries(attrs))node.setAttribute(key,value);if(text!==undefined)node.textContent=text;return node;}
-function draw(svg,{width,top,gap,head,nut,count,first,bentStrings=[],host=svg,animate=true}){
+function draw(svg,{width,top,gap,head,nut,count,first,capo=0,bentStrings=[],host=svg,animate=true}){
  const previous=views.get(host),now=performance.now();if(previous?.frame)cancelAnimationFrame(previous.frame);let pan=animate?previous?.pan:null;if(pan&&(now-pan.start>=pan.duration||matchMedia('(prefers-reduced-motion: reduce)').matches))pan=null;
  if(animate&&previous&&previous.first!==first&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const old=previous.surface.cloneNode(true);old.removeAttribute('transform');old.removeAttribute('opacity');pan={start:now,duration:320,direction:first>previous.first?-1:1,distance:Math.min(width*.72,Math.max(width*.26,Math.abs(first-previous.first)*(width-nut-12)/count)),old,defs:previous.defs.cloneNode(true)};}
  const shifted=first>1,boardLeft=shifted?8:nut-1;
@@ -18,11 +18,11 @@ function draw(svg,{width,top,gap,head,nut,count,first,bentStrings=[],host=svg,an
  surface.append(el('rect',{x:boardLeft-4,y:boardTop-2,width:width-boardLeft+1,height:boardHeight+4,rx:4,fill:'#69472e',stroke:'#1a100b','stroke-width':2}),el('image',{href:'/guitar-art/rosewood.webp',x:boardLeft,y:boardTop,width:width-boardLeft-8,height:boardHeight,preserveAspectRatio:'none','clip-path':'url(#'+id+'-board)'}),el('rect',{x:boardLeft,y:boardTop,width:width-boardLeft-8,height:boardHeight,rx:3,fill:shade}));
  for(let fret=0;fret<count;fret++){
   const x=nut+(fret+1)*step,number=first+fret;
-  surface.append(el('rect',{x:x-1,y:boardTop+1,width:4,height:boardHeight,rx:1.5,fill:'#00000066'}),el('rect',{x:x-2,y:boardTop-1,width:3.5,height:boardHeight+1,rx:1.5,fill:metal}),el('text',{x:x-step/2,y:top-23,fill:'#eee4d5','font-size':13,'text-anchor':'middle'},number));
+  surface.append(el('rect',{x:x-1,y:boardTop+1,width:4,height:boardHeight,rx:1.5,fill:'#00000066'}),el('rect',{x:x-2,y:boardTop-1,width:3.5,height:boardHeight+1,rx:1.5,fill:metal}),el('text',{x:x-step/2,y:top-23,fill:'#eee4d5','font-size':13,'text-anchor':'middle'},capo && number<=capo?'':number-capo));
   if([3,5,7,9,12,15,17,19,21,24].includes(number))for(const dy of number%12===0?[-gap*.6,gap*.6]:[0])surface.append(el('circle',{cx:x-step/2,cy:(top+tail)/2+dy,r:Math.min(4,gap*.22),fill:'#e7d3a5',stroke:'#6d5234','stroke-width':.6}));
  }
  surface.append(el('rect',{x:nut-(shifted?1.75:3),y:boardTop-1,width:shifted?3.5:6,height:boardHeight+2,rx:1,fill:shifted?metal:ivory,stroke:'#6a5a40','stroke-width':.7}));
- if(shifted)surface.append(el('text',{'data-neck-range':'',x:10,y:top-23,fill:'#d5e8e4','font-size':11,'font-weight':600},`Frets ${first}–${first+count-1}`));
+ if(shifted&&!capo)surface.append(el('text',{'data-neck-range':'',x:10,y:top-23,fill:'#d5e8e4','font-size':11,'font-weight':600},`Frets ${first}–${first+count-1}`));
  const postX=shifted?10:head*.35,labelX=shifted?25:nut-25,postRadius=Math.min(12,gap*.45),labelRadius=Math.min(8,gap*.35);
  for(let string=1;string<=6;string++){
   const y=top+(string-1)*gap,thickness=[.9,1.15,1.4,2,2.6,3.3][string-1]*Math.min(1,gap/26),hidden=bentStrings.includes(string),wire=gradient('string-'+string,[['0%','#696a66'],['28%','#d4d7d1'],['50%','#ffffed'],['75%','#a3a5a0'],['100%','#474a48']],{gradientUnits:'userSpaceOnUse',x1:0,y1:y-thickness/2,x2:0,y2:y+thickness/2});

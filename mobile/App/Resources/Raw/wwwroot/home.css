@@ -4,7 +4,7 @@
   background:linear-gradient(110deg,#081120c9,#08112048),url("guitar-backgrounds/acoustic-amber.jpg") center/cover;
   gap:clamp(12px,3vh,32px);
 }
-#homeMenu h1, #metro h1 { font-size:clamp(22px,4.3vh,36px); letter-spacing:-.025em }
+#homeMenu h1, #metro h1, #songs:has(#songImport:not([hidden])) #songTitle { font-size:clamp(22px,4.3vh,36px); letter-spacing:-.025em }
 .menu-grid {
   display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
   gap:clamp(10px,2vh,20px); width:100%; max-width:1100px; justify-self:center;
@@ -53,8 +53,8 @@
   #metro header button { padding-inline:14px }
 }
 
-#timingSettings { margin-left:auto; flex:none; width:44px; height:44px; padding:9px; display:grid; place-items:center }
-#timingSettings svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round }
+#timingSettings, #metro #metroSettings { margin-left:auto; flex:none; width:44px; height:44px; padding:9px; display:grid; place-items:center }
+#timingSettings svg, #metroSettings svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round }
 #menuBack:not([hidden])~#timingSettings { display:none }
 #micTiming { background:#101b2c; color:#eff5ff; width:min(760px,96%); max-width:96%; max-height:94dvh; padding:14px; border-radius:18px; border:1px solid #56728f; margin:auto }
 #micTiming::backdrop { background:#040c18ce }
@@ -88,15 +88,37 @@
   #timingPulse { min-height:38px }
 }
 
-#privacyDialog { box-sizing:border-box; margin:auto; width:min(94vw,640px); max-height:88dvh; overflow-y:auto; touch-action:pan-y; padding:0 20px 18px; border:1px solid #56728f; border-radius:18px; background:#101b2c; color:#eff5ff; text-align:left; font-size:16px; line-height:1.5 }
-#privacyDialog::backdrop { background:#040c18dd }
-#privacyDialog form { position:sticky; top:0; background:#101b2c; padding:10px 0; text-align:right }
-#privacyDialog button { min-height:44px; padding:8px 18px; font-size:16px }
-#privacyDialog h2,#privacyDialog h3 { color:#ffe3a2; margin:12px 0 6px }
-#privacyDialog p { margin:0 0 12px }
+:is(#privacyDialog,#licencesDialog) { box-sizing:border-box; margin:auto; width:min(94vw,640px); max-height:88dvh; overflow-y:auto; touch-action:pan-y; padding:0 20px 18px; border:1px solid #56728f; border-radius:18px; background:#101b2c; color:#eff5ff; text-align:left; font-size:16px; line-height:1.5 }
+:is(#privacyDialog,#licencesDialog)::backdrop { background:#040c18dd }
+:is(#privacyDialog,#licencesDialog) form { position:sticky; top:0; background:#101b2c; padding:10px 0; text-align:right }
+:is(#privacyDialog,#licencesDialog) button { min-height:44px; padding:8px 18px; font-size:16px }
+:is(#privacyDialog,#licencesDialog) h2,:is(#privacyDialog,#licencesDialog) h3 { color:#ffe3a2; margin:12px 0 6px }
+:is(#privacyDialog,#licencesDialog) p { margin:0 0 12px }
 #micTiming #openPrivacy { margin-left:auto; color:#ffe3a2; white-space:nowrap }
 
 #mainTiles {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr}
 @media (orientation:portrait) {
   #mainTiles {grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
 }
+dialog.practicePrefs{margin:auto;width:min(410px,92vw);max-height:90dvh;overflow:auto;background:#132338;color:#eef5ff;border:1px solid #55708e;border-radius:19px;padding:16px}
+.practicePrefs::backdrop{background:#050d19d9}
+.practicePrefs .timingHead{padding-bottom:8px}
+.practicePrefs .timingHead button{width:44px;height:44px;min-height:44px;padding:0;font-size:19px;line-height:1;background:transparent;border:none;position:relative}
+.practicePrefs .timingHead button::before{content:"";position:absolute;inset:5px;border:1px solid #506886;border-radius:9px;background:#94bbef12;pointer-events:none}
+.practicePrefs>button,.practicePrefs>label{display:flex;justify-content:space-between;align-items:center;min-height:64px;width:100%;text-align:left;font-size:17px;font-weight:600;background:transparent;border:0;border-radius:0;border-top:1px solid #364c65;padding:8px 2px}
+.practicePrefs>button:after{content:'›';font-size:25px;color:#95bcdf}
+.practicePrefs p{font-size:15px;color:#bed0e2;line-height:1.45}
+.practicePrefs select{width:auto;max-width:55%;min-height:44px;font-size:16px;color:inherit;background:#253b54;border:1px solid #506886;border-radius:10px;padding:6px}
+#cloudSetup strong,#cloudSetup #cloudCurrent{color:#92e6cd;overflow-wrap:anywhere}
+#cloudSetup #cloudStatus{color:#ffe19a}
+#cloudSetup p:empty{display:none}
+.cloudActions{position:sticky;bottom:-16px;background:#132338;padding:8px 0 16px;display:grid;gap:8px}
+.cloudActions button{min-height:44px;border-radius:11px;background:#2866aa;border:1px solid #76b5f7;color:#fff;font-size:16px;font-weight:600}
+.cloudActions button[hidden]{display:none}
+.cloudActions #cloudLater{background:#20354a;border-color:#49627c}
+
+#licencesDialog details {border-top:1px solid #3b5169}
+#licencesDialog summary {cursor:pointer;padding:14px 0;color:#98e4d4}
+#licencesDialog summary span {display:block;margin-left:20px;font-size:14px;color:#bad0e4}
+#licencesDialog pre {white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+#licencesDialog form {z-index:1}

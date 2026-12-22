@@ -60,11 +60,15 @@ VS Code Source Control uses that repository's existing `origin` connection.
 
 ## Shared song data
 
-The agreed Apple library location is **iCloud Drive → Guitar Lab**.
-On the Mac this is `~/Library/Mobile Documents/com~apple~CloudDocs/Guitar Lab/`.
-Open Songs → Choose folder → iCloud Drive → Guitar Lab → Open.
-The app remembers the folder and refreshes when you enter the library or return to it from the background. Tap Sync to retry.
-If access expires, select the folder again. Allow time for iCloud to download audio.
+Choose the same writable cloud folder on each device at first launch or in **Settings → Cloud folder**.
+The app creates `GuitarLab/library.json` there. Selecting GuitarLab itself or a legacy library with a catalog reuses it.
+Place one subfolder per song inside the library folder. **Songs → Import** uses that location automatically.
+Song sync runs on connection, entering Songs and returning to it from the background. Allow the provider time to download files.
+
+Each installation writes a separate `Practice/<writer>.json` snapshot. Scores merge by session,
+routines by ID (including deletion markers), and preferences by their latest change. The app checks on launch,
+foreground and opening Practice. Folder changes leave the old library intact and share local practice data with the
+new folder. Folder permissions, live sessions and microphone calibration remain local. Existing installations automatically use their saved song folder for practice sync.
 
 The version 1 library uses library.json and Songs/<id>.zip packages made by
 pack-library.py from verified Pi snapshots. Imports check SHA-256 before

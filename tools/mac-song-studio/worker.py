@@ -453,20 +453,48 @@ def run(config):
   if config.get('action')=='update-app':
    from pi_update import install
    install(connection,update_data,event,terminal_auth);return
+  def delete_pi(sid,updated):
+   return connection.remote({'action':'delete-song','songId':sid,'expectedUpdated':updated})
   if config.get('action')=='delete-song':
-   stage('send','Removing the selected song and its related files from the Pi…')
-   result=connection.remote({'action':'delete-song','songId':config['songId'],'expectedUpdated':config['expectedUpdated']})
+   import cloud_sync
+   stage('send','Backing up and removing the song from iCloud and the Pi…')
+   cloud_sync.remove_everywhere(cloud_sync.ROOT,cloud_sync.remote(connection),delete_pi,config['songId'],expected=config['expectedUpdated'])
    library=connection.remote({'action':'list'});event('library',songs=library['songs'])
-   message='Song and its related data removed from the Pi.'
-   if result.get('sharedFilesKept'):message+=' Files used by another song were kept.'
+   message='Removed from the Pi and iCloud. Other devices update on sync.'
    event('complete',message=message);return
   if config.get('action')=='tunnel':
    forward='127.0.0.1:5081:127.0.0.1:5080'
    result=subprocess.run(['/usr/bin/ssh','-S',connection.socket,'-O','forward','-o','ExitOnForwardFailure=yes','-L',forward,connection.target],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
    if result.returncode:raise ValueError('Could not open the browser tunnel on port 5081. Close an existing tunnel using that port and reconnect. '+result.stderr.strip())
    event('tunnel-ready',message='Browser ready · http://127.0.0.1:5081/')
+   import cloud_sync
+   relay=cloud_sync.remote(connection)
+   control=Path(tempfile.gettempdir())/('songstudio-sync-'+str(os.getppid()))
+   request=control.with_suffix('.request')
+   reply=control.with_suffix('.reply')
+   def report(message,done=False):
+    cloud_sync.atomic(reply,dict(token=token,message=message,done=done))
+    if not done:event('cloud',message=message)
+   token=''
+   next_sync=0
+   previous=None
    while True:
-    time.sleep(5)
+    requested=request.read_text() if request.exists() else ''
+    if requested!=token or time.monotonic()>=next_sync:
+     token=requested
+     report('Checking Pi…')
+     try:
+      count=cloud_sync.sync(cloud_sync.ROOT,relay,delete_pi,report)
+      result='iCloud synced'+(' · '+str(count)+' updated' if count else '')
+     except Exception as exc:
+      result='iCloud retry · '+(str(exc) if isinstance(exc,ValueError) else type(exc).__name__)
+     report(result,True)
+     event('cloud',message=result)
+     previous=result
+     next_sync=time.monotonic()+20
+    for _ in range(10):
+     time.sleep(0.5)
+     if request.exists() and request.read_text()!=token:break
     if subprocess.run(['/usr/bin/ssh','-S',connection.socket,'-O','check',connection.target],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:raise ValueError('Browser tunnel disconnected. Reconnect Song Studio.')
   if config.get('action') in ('backup','restore'):
    code=(HERE/'pi_backup.py').read_text();base=['/usr/bin/ssh','-S',connection.socket,connection.target]

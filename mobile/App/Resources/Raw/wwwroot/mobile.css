@@ -1,3 +1,5 @@
+/* Keep WebKit from inflating text on rotation. Leave page zoom available. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100% }
 html, body { height:auto; overflow:auto }
 main { height:auto; min-height:100dvh; grid-template-rows:auto auto auto 1fr auto auto; gap:10px; padding:12px }
 button, select { min-height:44px; padding:5px; font-size:15px }
