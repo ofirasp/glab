@@ -19,6 +19,8 @@ const { pathToFileURL } = require('node:url');
     browser = await chromium.launch({channel:'chrome'});
     await require('./tests/capo-match.cjs')(browser,pathToFileURL(path.join(dir,'index.html')).href);
     await require("./tests/import-notes.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
+    await require("./tests/blank-sheet.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
+    await require("./tests/add-song.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require("./tests/cloud-folder.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     for(const [width,height] of [[430,839],[814,410],[667,320],[814,430],[390,844],[1024,768]]){
       const page=await browser.newPage({viewport:{width,height},offline:true});

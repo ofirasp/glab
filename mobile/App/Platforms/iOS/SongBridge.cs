@@ -16,7 +16,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
 
     static readonly string Cache=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"SongCache");
     const string ActiveLibrary="activeSongLibrary35";
-    SongStore store=new(Cache,NSUserDefaults.StandardUserDefaults.StringForKey(ActiveLibrary) ?? SongStore.LibraryKey("/unlinked"));
+    SongStore store=new(Cache,NSUserDefaults.StandardUserDefaults.StringForKey(ActiveLibrary) ?? PhoneKey);
     const string Bookmark = "songFolderV1";
     WKWebView? web;
     UIDocumentPickerViewController? picker;
@@ -60,13 +60,14 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             if(!Guid.TryParseExact(id,"N",out _) || !File.Exists(Path.Combine(dir,"v1","song.json")))continue;
             var demo=SongStore.Read(Path.Combine(dir,"v1","song.json"));
             var row=new JsonObject {["audio"]=true,["backing"]=true,["pages"]=demo["sheetPositions"]?.AsArray().Count ?? 1};
+            row["demo"]=true;
             foreach(var key in new[]{"id","title","duration","audioHash"})row[key]=demo[key]?.DeepClone();
             rows.Add(row);
         }
         return rows;
     }
     void ListSongs() => Send("list",new JsonObject {
-        ["linked"]=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark)!=null,
+        ["linked"]=Linked,
         ["library"]=store.Library,
         ["songs"]=PlayableSongs()
     });
@@ -98,7 +99,16 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     else Send("error","Wait for sync to finish.");
                     break;
                 case "imports": if(!syncing) _=ImportFolder(null); break;
-                case "import": if(!syncing && value is JsonValue) _=ImportFolder((string)value!); else Send("error","Sync in progress. Try again."); break;
+                case "addPick": AddPick((string?)value??""); break;
+                case "addPaste": AddReply("paste",new JsonObject{["text"]=UIPasteboard.General.String??""}); break;
+                case "addReset": if(!syncing)AddReset(); break;
+                case "addSong":
+                    if(!syncing && value is JsonObject staged)_=ImportFolder(null,staged:staged);
+                    else Error("Sync in progress. Try again.");
+                    break;
+                case "import":
+                    if(!syncing && value is JsonObject worded)_=ImportFolder((string)worded["name"]!,words:(string?)worded["lyrics"]);
+                    else if(!syncing && value is JsonValue) _=ImportFolder((string)value!); else Send("error","Sync in progress. Try again."); break;
                 case "cloudState": CloudState(); break;
                 case "cloudPractice": if(value is JsonObject packet) _=CloudPractice(packet); break;
                 case "choose": if (!syncing) Choose(value); else Error("Sync in progress. Try again shortly."); break;
@@ -202,6 +212,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             else Error("Files couldn’t open this folder. Check access or choose another folder.");
         };
         host.PresentViewController(picker,true,null);
+        WatchPicker(picker,()=>Send("cancel"));
     }
     static void WriteCatalog(string path,Action<string> action)
     {
@@ -216,46 +227,48 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         if(!done) throw failed ?? new IOException(error?.LocalizedDescription ?? "Catalog unavailable.");
     }
     void ProcessSong(string path) => LocalAnalysis.Run(path,Progress).GetAwaiter().GetResult();
-    async Task ImportFolder(string? name,JsonObject? change=null,bool remove=false)
+    async Task ImportFolder(string? name,JsonObject? change=null,bool remove=false,JsonObject? staged=null,string? words=null)
     {
         syncing=true;
         string? importedId=null;
-        processing=!remove && (change!=null || name!=null);
+        processing=!remove && (change!=null || name!=null || staged!=null);
         if(processing)KeepAwake(true);
         try {
             var data=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark);
             using var url=data==null?null:NSUrl.FromBookmarkData(data,0,null,out _,out _);
-            if(url?.Path is not string parent || !url.StartAccessingSecurityScopedResource())
-                throw new IOException("Open Import and choose your library folder again.");
+            var local=data==null && (staged!=null || change!=null);
+            if(!local && (url?.Path==null || !url.StartAccessingSecurityScopedResource()))
+                throw new IOException("Open Settings → Sync between devices and choose your folder again.");
             try {
-                var root=ConnectedRoot(parent);
+                var root=local?PhoneRoot:ConnectedRoot(url!.Path!);
+                if(local)CloudLibrary.Prepare(root,WriteCatalog);
                 if(change!=null){
-                    Send("progress",remove?"Removing from cloud storage…":"Reprocessing… Keep the app open.");
+                    Send("progress",remove?"Removing song…":"Reprocessing… Keep the app open.");
                     var sid=(string)change["id"]!;
                     var hash=(string)change["revision"]!;
                     if(!store.Current(sid,hash))throw new IOException("Sync and try again.");
                     await Task.Run(()=>FolderImport.Manage(root,sid,hash,remove,ReadFile,WriteCatalog,ProcessSong));
                     if(remove){store.Forget(sid);ListSongs();}
+                } else if(staged!=null){
+                    Send("progress","Adding song…");
+                    importedId=await Task.Run(()=>CreateStaged(root,staged));
+                    AddReset();
                 } else if(name==null){
                     var choices=await Task.Run(()=>FolderImport.Folders(root));
                     Send("imports",new JsonObject{
-                        ["folder"]=Path.GetFileName(root.TrimEnd('/')),
+                        ["details"]=await Task.Run(()=>FolderImport.Details(root,choices)),
+                        ["folder"]=FolderName(root),
                         ["songs"]=new JsonArray(choices.Select(x=>(JsonNode?)JsonValue.Create(x)).ToArray())});
                     return;
                 }
                 else {
-                Send("progress","Importing "+name+"…");
-                importedId=await Task.Run(()=>FolderImport.Create(root,name,ReadFile,file=>{
-                    using var player=AVAudioPlayer.FromUrl(NSUrl.FromFilename(file));
-                    return player?.Duration>0 ? player.Duration : throw new IOException("Invalid MP3.");
-                },file=>{
-                    using var doc=new PdfDocument(NSUrl.FromFilename(file));
-                    return doc.PageCount>0 ? (int)doc.PageCount : throw new IOException("Invalid PDF.");
-                },WriteCatalog,ProcessSong));
+                    Send("progress","Importing "+Path.GetFileName(name)+"…");
+                    importedId=await Task.Run(()=>FolderImport.Create(root,name,ReadFile,Mp3Seconds,PdfPages,WriteCatalog,ProcessSong,words));
                 }
-            } finally {url.StopAccessingSecurityScopedResource();}
-            await Sync(url,null,importedId);
-        } catch(Exception ex){Error((change==null?"Import: ":"Song: ")+ex.Message);}
+            } finally {if(!local)url!.StopAccessingSecurityScopedResource();}
+            if(local)await SyncPhone(importedId);
+            else await Sync(url!,null,importedId);
+        } catch(Exception ex){Error((staged!=null?"":change==null?"Import: ":"Song: ")+ex.Message);}
         finally {syncing=false;processing=false;KeepAwake(audio?.Playing==true);}
     }
     void ResumeSync(JsonNode? edits)
@@ -263,7 +276,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         var data=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark);
         if (data==null) { Send("cancel"); return; }
         var url=NSUrl.FromBookmarkData(data,0,null,out _,out _);
-        if (url==null) { Error("Open Import and choose your library folder again."); return; }
+        if (url==null) { Error("Open Settings → Sync between devices and choose your folder again."); return; }
         _=Sync(url,edits);
     }
     static void ReadFile(string path, Action<string> callback)
@@ -350,6 +363,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             bool importedReady=false;
             bool retryEdits=false;
             var riffWriter=RiffWriter();
+            string[] adopted=[];
             await Task.Run(()=>{
                 if(choosing)CloudLibrary.Prepare(root,WriteCatalog);
                 JsonArray? songs=null;
@@ -357,6 +371,16 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     songs=SongStore.Catalog(path);
                 }); }
                 catch when (!child && !File.Exists(Path.Combine(root,"library.json")) && !File.Exists(Path.Combine(root,".library.json.icloud"))) { }
+                var waiting=CloudLibrary.PhoneSongs(PhoneRoot);
+                if(waiting.Length>0){
+                    // Keep the private library in use rather than hide its songs.
+                    if(songs==null)throw new IOException("Shared library is not ready.");
+                    Progress("Copying songs from this device…");
+                    adopted=CloudLibrary.Adopt(PhoneRoot,root,ReadFile,WriteCatalog);
+                    skipped+=waiting.Length-adopted.Length;
+                    ReadFile(Path.Combine(root,"library.json"),path=>songs=SongStore.Catalog(path));
+                    foreach(var id in adopted)CloudLibrary.MoveEdits(Cache,PhoneKey,libraryKey,id);
+                }
                 if (songs!=null)
                 {
                     try { Exchange(root,songs,edits,incoming); }
@@ -410,8 +434,14 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     { field="backingFile"; title=title[..^8]; }
                     else if (title.EndsWith("-original",StringComparison.OrdinalIgnoreCase)) title=title[..^9];
                     if (!groups.TryGetValue(title,out var group)) groups[title]=group=new();
-                    if (!group.TryAdd(field,file)) throw new InvalidDataException("Duplicate track");
+                    if (!group.TryAdd(field,file) && songs==null) throw new InvalidDataException("Duplicate track");
                 }
+                // A managed library offers loose recordings on the Add song screen. Keep
+                // showing one that was already listed until its processed song replaces it.
+                if(songs!=null)foreach(var (title,files) in groups.ToArray())
+                    if(songs.Any(e=>string.Equals(((string?)e!["title"])?.Normalize(),title.Normalize(),StringComparison.OrdinalIgnoreCase)) ||
+                       files.Values.Any(f=>f.EndsWith(".mp3",StringComparison.OrdinalIgnoreCase)) && !target.ShowsLoose(title))
+                        groups.Remove(title);
                 if (songs==null && groups.Count==0 && !FolderImport.NewLibrary(root))
                     throw new IOException("No songs");
                 foreach (var (title,files) in groups)
@@ -442,7 +472,8 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             NSUserDefaults.StandardUserDefaults.SetValueForKey(bookmark,new NSString(Bookmark));
             NSUserDefaults.StandardUserDefaults.SetString(libraryKey,ActiveLibrary);
             NSUserDefaults.StandardUserDefaults.SetBool(child,ChildKey);
-            NSUserDefaults.StandardUserDefaults.SetString(child?Path.Combine(new DirectoryInfo(url.Path).Name,"GuitarLab"):new DirectoryInfo(root).Name,FolderLabel);
+            NSUserDefaults.StandardUserDefaults.SetString(FolderName(root),FolderLabel);
+            CloudLibrary.Release(PhoneRoot,adopted.Where(target.Has));
             bool sameLibrary=store.Library==target.Library;
             store=target;
             CloudState();

@@ -31,7 +31,67 @@ public static class FolderImport
                  f.Name.EndsWith(".mp3.icloud",StringComparison.OrdinalIgnoreCase))))
                 names.Add("./"+d.Name);
         }
+        names.AddRange(Loose(root).Select(x=>LoosePrefix+x.Title));
         return names.OrderBy(n=>Path.GetFileName(n),StringComparer.CurrentCultureIgnoreCase).ToArray();
+    }
+    // Files placed directly in the library folder. "Title.mp3" pairs with "Title.txt",
+    // "Title.pdf" and "Title-backing.mp3". The prefix cannot be a real directory name.
+    const string LoosePrefix="*/";
+    static List<(string Title,List<(string Key,string Path)> Files)> Loose(string root)
+    {
+        var groups=new Dictionary<string,(string Title,List<(string Key,string Path)> Files)>(StringComparer.OrdinalIgnoreCase);
+        foreach(var file in new DirectoryInfo(root).EnumerateFiles()){
+            if(file.LinkTarget!=null)continue;
+            var leaf=file.Name;
+            // A coordinated read of the logical name downloads an iCloud placeholder.
+            if(leaf.StartsWith('.')&&leaf.EndsWith(".icloud",StringComparison.OrdinalIgnoreCase))leaf=leaf[1..^7];
+            if(leaf.StartsWith('.'))continue;
+            var stem=Path.GetFileNameWithoutExtension(leaf);
+            var key=Path.GetExtension(leaf).ToLowerInvariant() switch {".mp3"=>"song.mp3",".pdf"=>"chords.pdf",".txt"=>"lyrics.txt",_=>""};
+            if(key=="")continue;
+            if(key=="song.mp3"&&stem.EndsWith("-backing",StringComparison.OrdinalIgnoreCase)){key="backing.mp3";stem=stem[..^8];}
+            else if(key=="song.mp3"&&stem.EndsWith("-original",StringComparison.OrdinalIgnoreCase))stem=stem[..^9];
+            stem=stem.Trim().Normalize();
+            if(stem.Length==0)continue;
+            if(!groups.TryGetValue(stem,out var group))groups[stem]=group=(stem,[]);
+            group.Files.Add((key,Path.Combine(root,leaf)));
+            if(key=="song.mp3")groups[stem]=(stem,group.Files); // The recording names the song.
+        }
+        return groups.Values.Where(g=>g.Files.Any(f=>f.Key=="song.mp3")).ToList();
+    }
+    static (string Title,List<(string Key,string Path)> Files) Source(string root,string name)
+    {
+        if(name.StartsWith(LoosePrefix,StringComparison.Ordinal))
+            return Loose(root).Single(x=>x.Title==name[LoosePrefix.Length..]);
+        var direct=name.StartsWith("./",StringComparison.Ordinal);
+        var leafName=direct?name[2..]:name;
+        var files=new List<(string,string)>();
+        foreach(var file in new DirectoryInfo(direct?Path.Combine(root,leafName):Path.Combine(root,"Import",leafName)).EnumerateFiles()){
+            var leaf=file.Name.ToLowerInvariant();
+            if(leaf.EndsWith(".icloud")) throw new IOException("Download the folder in Files first.");
+            if(leaf.StartsWith('.')) continue;
+            var key=leaf switch {
+                "simple.pdf"=>"simple.pdf","backing.mp3"=>"backing.mp3",
+                _=>Path.GetExtension(leaf) switch {".mp3"=>"song.mp3",".pdf"=>"chords.pdf",".txt"=>"lyrics.txt",_=>""}
+            };
+            if(key!="")files.Add((key,file.FullName));
+        }
+        return (leafName,files);
+    }
+    // Tell the import screen what accompanies each song without reading its media.
+    public static JsonArray Details(string root,IEnumerable<string> names)
+    {
+        var rows=new JsonArray();
+        foreach(var name in names){
+            var row=new JsonObject{["name"]=name};
+            try {
+                var files=Source(root,name).Files;
+                row["lyrics"]=files.Any(f=>f.Key=="lyrics.txt");
+                row["pdf"]=files.Any(f=>f.Key=="chords.pdf");
+            } catch(IOException){} // The import itself reports why these files are unavailable.
+            rows.Add(row);
+        }
+        return rows;
     }
     public static bool NewLibrary(string root)
     {
@@ -39,8 +99,8 @@ public static class FolderImport
         if(File.Exists(manifest)||new FileInfo(manifest).LinkTarget!=null ||
            File.Exists(Path.Combine(root,".library.json.icloud")))return false;
         var songs=new DirectoryInfo(Path.Combine(root,"Songs"));
-        if(songs.LinkTarget!=null || songs.Exists && songs.EnumerateFileSystemInfos().Any())return false;
-        return !Directory.EnumerateFiles(root).Any(f=>Path.GetExtension(f).ToLowerInvariant() is ".mp3" or ".m4a" or ".wav" or ".pdf");
+        // Loose song files may already be waiting in a folder prepared on a computer.
+        return songs.LinkTarget==null && !(songs.Exists && songs.EnumerateFileSystemInfos().Any());
     }
     // Hash both before processing and again under the catalog write coordinator.
     // Never replace a revision published while analysis was running.
@@ -113,34 +173,35 @@ public static class FolderImport
     }
 
     public static string Create(string root,string name,Action<string,Action<string>> read,
-        Func<string,double> duration,Func<string,int> pages,Action<string,Action<string>> write,Action<string>? process=null)
+        Func<string,double> duration,Func<string,int> pages,Action<string,Action<string>> write,Action<string>? process=null,string? words=null)
     {
         if(!Folders(root).Contains(name)) throw new IOException("Choose an available song folder.");
-        var direct=name.StartsWith("./",StringComparison.Ordinal);
-        var leafName=direct?name[2..]:name;
-        var source=direct?Path.Combine(root,leafName):Path.Combine(root,"Import",leafName);
-        var title=leafName.Trim().Normalize();
+        var (label,sources)=Source(root,name);
+        return Add(root,label,sources,read,duration,pages,write,process,words);
+    }
+    // Words typed or pasted in the app replace a lyrics file.
+    public static string Add(string root,string label,IEnumerable<(string Key,string Path)> sources,Action<string,Action<string>> read,
+        Func<string,double> duration,Func<string,int> pages,Action<string,Action<string>> write,Action<string>? process=null,string? words=null)
+    {
+        var title=label.Trim().Normalize();
         if(title.Length is 0 or > 240 || title.Any(char.IsControl)) throw new IOException("Invalid song title.");
         var temp=Directory.CreateTempSubdirectory();
         try {
             var files=new Dictionary<string,string>();
             long left=500L*1024*1024;
-            foreach(var file in new DirectoryInfo(source).EnumerateFiles()){
-                var leaf=file.Name.ToLowerInvariant();
-                if(leaf.EndsWith(".icloud")) throw new IOException("Download the folder in Files first.");
-                if(leaf.StartsWith('.')) continue;
-                var key=leaf switch {
-                    "simple.pdf"=>"simple.pdf","backing.mp3"=>"backing.mp3",
-                    _=>Path.GetExtension(leaf) switch {".mp3"=>"song.mp3",".pdf"=>"chords.pdf",".txt"=>"lyrics.txt",_=>""}
-                };
-                if(key=="") continue;
+            foreach(var (key,path) in sources){
+                if(key=="lyrics.txt" && words!=null)continue;
                 var dest=Path.Combine(temp.FullName,key);
-                if(file.LinkTarget!=null || !files.TryAdd(key,dest)) throw new IOException("Duplicate or linked file: "+key);
-                read(file.FullName,p=>{
+                if(new FileInfo(path).LinkTarget!=null || !files.TryAdd(key,dest)) throw new IOException("Duplicate or linked file: "+key);
+                read(path,p=>{
                     long size=new FileInfo(p).Length;
                     if(size==0 || (left-=size)<0 || (key=="lyrics.txt" && size>256000)) throw new IOException("Empty or oversized file.");
                     File.Copy(p,dest);
                 });
+            }
+            if(!string.IsNullOrWhiteSpace(words)){
+                if(Encoding.UTF8.GetByteCount(words)>256000)throw new IOException("Lyrics are too long.");
+                File.WriteAllText(files["lyrics.txt"]=Path.Combine(temp.FullName,"lyrics.txt"),words);
             }
             if(!files.TryGetValue("song.mp3",out var audio)) throw new IOException("An MP3 is required.");
             if(files.ContainsKey("simple.pdf")&&!files.ContainsKey("chords.pdf")) throw new IOException("Add a main PDF before simple.pdf.");

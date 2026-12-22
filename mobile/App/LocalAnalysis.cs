@@ -154,7 +154,7 @@ static class LocalAnalysis
                 report("Creating chord sheet PDF…");
                 AutoSheet.Create(song,folder,temp.FullName,wordTimes);
             }
-            report("Saving song to iCloud…");
+            report("Saving song…");
             song["processingEngine"]=engine;
             File.WriteAllText(meta,song.ToJsonString());
         } finally {temp.Delete(true);}

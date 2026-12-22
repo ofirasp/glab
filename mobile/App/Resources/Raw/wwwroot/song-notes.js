@@ -352,12 +352,9 @@ function SongNotes({send,save,load,time,loop,playerRhythm,edits}) {
   el('closeNotes').onclick=()=>dialog.close();
   dialog.onclose=()=>{stopRiff();ticket++;el('mediaImage').removeAttribute('src');};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRiff();});
-  function open(item,t,playing,imported=false){
+  function open(item,t,playing){
     pendingImage=null;song=item;returnTime=t;
     if(playing)send('pause');
-    el('importSetup').hidden=!imported;
-    el('importSetup').querySelector('strong').textContent=imported==='existing'
-      ?'Already in library · No files replaced':'Song imported';
     sharedEditing(false);
     showLessonEditor(false);
     const previous=load('note.'+item.id)||'';

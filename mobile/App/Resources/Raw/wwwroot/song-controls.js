@@ -1,7 +1,7 @@
 (() => {
   const paths={
     trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
-    importSong:'M12 3v12M7 10l5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4',
+    importSong:'M12 5v14M5 12h14',
     info:'M12 2a10 10 0 1 1-.01 0M12 11v6M12 7v.5',
     bar:'M4 3v18M8 6v12M14 9v6M20 9v6',
     done:'M3 12l6 6L21 5', palette:'M12 3a9 9 0 1 0 0 18c5 0-3-7 4-7s5-11-4-11ZM7 11v.5M11 7v.5M16 9v.5',
@@ -39,7 +39,7 @@
       (badge?'<text x="12" y="16" text-anchor="middle">'+badge+'</text>':'')+'</svg>';
   };
   for(const args of [
-    ['songBack','back','Back'],['songImport','importSong','Import song'],['importInfo','info','How to organize song files'],
+    ['songBack','back','Back'],['songImport','importSong','Add song'],['importInfo','info','How to add files'],
     ['notesButton','notes','Notes'],['follow','follow','Follow sheet'],['restart','start','Restart'],['chordMatch','match','Chord match'],
     ['countCancel','close','Cancel countdown'],['rewind','fast','Back five seconds'],
     ['forwardSong','fast','Forward five seconds']

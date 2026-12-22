@@ -29,7 +29,12 @@ module.exports=async function checkCloud(browser,url){
  }
  try{
   const phone=await device(390,844),tablet=await device(1024,768);
-  await send(phone,'cloudState',{linked:false,library:'unlinked'});
+  await send(phone,'cloudState',{linked:false,library:'unlinked',phone:'unlinked'});
+  // First launch goes straight to the home screen.
+  assert(!await phone.isVisible('#cloudSetup'));
+  await phone.click('#timingSettings');
+  await phone.click('#openCloud');
+  assert(await phone.isVisible('#cloudKeep'));
   await phone.click('#cloudChoose');
   await send(phone,'cancel');
   assert(await phone.isVisible('#cloudSetup'));
@@ -46,9 +51,6 @@ module.exports=async function checkCloud(browser,url){
   assert(!await phone.isVisible('#cloudSetup'));
   await exchange(phone);
   assert(!JSON.stringify([...files.values()]).includes('private'));
-  await send(tablet,'cloudState',{linked:false,library:'unlinked'});
-  await tablet.click('#cloudLater');
-  await tablet.reload();
   await send(tablet,'cloudState',{linked:false,library:'unlinked'});
   assert(!await tablet.isVisible('#cloudSetup'));
   await tablet.click('#timingSettings');
@@ -78,6 +80,7 @@ module.exports=async function checkCloud(browser,url){
   await exchange(phone);
   await phone.click('#timingSettings');
   await phone.click('#openCloud');
+  assert(!await phone.isVisible('#cloudKeep'));
   assert.match(await phone.textContent('#cloudCurrent'),/Cloud\/GuitarLab/);
   await exchange(phone);
   await phone.click('#cloudChoose');
@@ -91,6 +94,7 @@ module.exports=async function checkCloud(browser,url){
   await phone.click('#settingsExit');
   await phone.click('#songsTab');
   await phone.click('#songImport');
+  await phone.click('#addComputer');
   assert(await phone.evaluate(()=>commands.some(c=>c.action==='imports')));
   await send(phone,'imports',{folder:'GuitarLab',songs:['./First song']});
   assert.equal(await phone.textContent('#folderName'),'GuitarLab');

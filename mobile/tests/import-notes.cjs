@@ -9,6 +9,8 @@ module.exports=async function checkImportNotes(browser,url){
     });
     await page.goto(url);
     page.setDefaultTimeout(3500);
+    // The song tour can appear whenever the notes close.
+    await page.addLocatorHandler(page.locator('#tourNext'),()=>page.click('#tourNext'));
     await page.click('#songsTab');
     const send=(type,data)=>page.evaluate(packet=>songEvent(packet),{type,data});
     await send('progress','Checking cloud folder…');
@@ -24,7 +26,9 @@ module.exports=async function checkImportNotes(browser,url){
     assert.equal(await page.textContent('#songStatus'),'Folder unavailable');
     await send('done',{imported:0});
     assert.equal(await page.evaluate(()=>commands.some(c=>c.action==='open')),false);
+    await send('list',{songs:[],linked:true});
     await page.click('#songImport');
+    await page.click('#addComputer');
     await send('imports',{folder:'Music',songs:['New song']});
     await page.click('#importConfirm');
     await page.waitForFunction(()=>commands.some(c=>c.action==='import'));
@@ -34,17 +38,31 @@ module.exports=async function checkImportNotes(browser,url){
     await send('imported',song.id);
     assert.deepEqual(await page.evaluate(()=>commands.filter(c=>c.action==='open').map(c=>c.value)),[song.id]);
     await send('song',song);
+    // A short message first. The notes open only when asked for.
+    assert(await page.isVisible('#importDone'));
+    assert(!await page.isVisible('#songNotes'));
+    assert.match(await page.innerText('#importDone'),/Import done\s+New song\s+Play\s+Add more details\s+Capo, rhythm/);
+    for(const [width,height] of [[320,568],[667,320],[1024,768],[390,844]]){
+      await page.setViewportSize({width,height});
+      assert(await page.evaluate(()=>{const b=importDone.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight&&importDone.scrollWidth<=importDone.clientWidth&&b.height<320;}),`${width}x${height}`);
+    }
+    // The icon and the word sit together in the middle of the button.
+    assert(await page.evaluate(()=>{
+      const b=importPlay.getBoundingClientRect(),i=importPlay.querySelector('svg').getBoundingClientRect(),r=document.createRange();
+      r.selectNodeContents(importPlay.lastChild);
+      const w=r.getBoundingClientRect();
+      return i.width===22&&w.left-i.right<12&&Math.abs((i.left+w.right)/2-(b.left+b.right)/2)<2;
+    }));
+    await page.click('#importDetails');
+    assert(!await page.isVisible('#importDone'));
     assert(await page.isVisible('#songNotes'));
     assert.equal(await page.textContent('#readNotes'),'General');
     assert.deepEqual(await page.locator('#noteReading .capoChoice, #songLessonLabel, #noteReading .noteTools small').evaluateAll(nodes=>nodes.map(n=>n.firstChild.textContent.trim())),['Capo','Lesson','Notes']);
-    assert(await page.isVisible('#importSetup'));
     assert.equal(await page.locator('#noteTitle').count(),0);
     assert.equal(await page.inputValue('#songCapo'),'0');
     assert.equal(await page.textContent('#songCapo option:checked'),'Fret 0');
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('songs.prefs')).abc123.capo),0);
     await page.selectOption('#songCapo','3');
-    assert.deepEqual(await page.locator('#importSetup b').allTextContents(),['Capo','Notes','Images','Riffs']);
-    assert.doesNotMatch(await page.innerText('#importSetup'),/lesson|timing|Adv/i);
     await page.click('#seeAdvanced');
     assert(await page.isVisible('#timingUnavailable'));
     assert(await page.isHidden('#songBpm'));
@@ -67,13 +85,14 @@ module.exports=async function checkImportNotes(browser,url){
       }else assert(meter.y>=title.y+title.height);
     }
     await page.click('#notesButton');
-    assert(!await page.isVisible('#importSetup'));
+    assert(!await page.isVisible('#importDone'));
     await page.click('#closeNotes');
     await page.click('#songBack');
     await send('done',{imported:0});
     await page.click('#songImport');
+    await page.click('#addComputer');
     await send('imports',{folder:'Music',songs:['Another song','./NEW SONG','New song']});
-    assert.equal(await page.innerText('#importConfirm'),'Import song');
+    assert.equal(await page.innerText('#importConfirm'),'Add song');
     await page.selectOption('#importChoice','New song');
     assert.equal(await page.innerText('#importConfirm'),'Open song');
     await page.selectOption('#importChoice','./NEW SONG');
@@ -82,8 +101,15 @@ module.exports=async function checkImportNotes(browser,url){
     assert.equal(await page.evaluate(()=>commands.filter(c=>c.action==='import').length),1);
     assert.equal(await page.evaluate(()=>commands.filter(c=>c.action==='open').at(-1).value),song.id);
     await send('song',song);
-    assert(await page.isVisible('#importSetup'));
-    assert.match(await page.innerText('#importSetup'),/Already in library/);
+    assert.match(await page.innerText('#importDone'),/Already in your library/);
+    // Play starts the song without opening the notes.
+    await page.evaluate(()=>{commands.length=0;});
+    await page.click('#importPlay');
+    assert(!await page.isVisible('#importDone'));
+    assert(!await page.isVisible('#songNotes'));
+    await page.waitForFunction(()=>countDialog.open||commands.some(c=>c.action==='play'));
+    if(await page.isVisible('#countCancel'))await page.click('#countCancel');
+    await page.click('#notesButton');
     assert.equal(await page.inputValue('#songCapo'),'3');
     await page.click('#closeNotes');
     await send('song',{...song,chordAnalysis:{changes:[{time:0,name:'Em'},{time:5,name:'G'}]},

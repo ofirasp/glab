@@ -54,4 +54,82 @@ try {
     sample.SetVisible([]);
     if(sample.List().Count!=0||legacy.List().Count!=50||!Directory.Exists(sample.Folder(ids[0])))throw new Exception("Data loss");
     Console.WriteLine("Passed legacy reuse, 50 to 1, same ID with different content, offline reopen, empty catalog and retention.");
+
+    // Loose files, private songs and connecting a folder later.
+    void Fail(bool bad,string text){if(bad)throw new Exception(text);}
+    string Bytes(string path)=>Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
+    var pc=Directory.CreateDirectory(Path.Combine(temp.FullName,"PC","GuitarLab")).FullName;
+    foreach(var (name,text) in new[]{("My Song.mp3","mp3"),("my song.TXT","from file"),("My Song-backing.mp3","backing"),
+        ("שיר.mp3","hebrew"),("שיר.pdf","pdf"),("No Words.mp3","plain"),("Orphan.txt","unused"),("Sheet only.pdf","pdf"),(".hidden.mp3","no")})
+        File.WriteAllText(Path.Combine(pc,name),text);
+    CloudLibrary.Prepare(pc,Direct);
+    Fail(!File.Exists(Path.Combine(pc,"library.json")),"A prepared folder must become a library");
+    var found=FolderImport.Folders(pc);
+    Fail(!found.ToHashSet().SetEquals(["*/My Song","*/שיר","*/No Words"]),"Wrong loose songs: "+string.Join(",",found));
+    var details=FolderImport.Details(pc,found).ToDictionary(x=>(string)x!["name"]!,x=>((bool)x!["lyrics"]!,(bool)x["pdf"]!));
+    Fail(details["*/My Song"]!=(true,false)||details["*/שיר"]!=(false,true)||details["*/No Words"]!=(false,false),"Wrong details");
+    string Import(string at,string name,string? words=null)=>FolderImport.Create(at,name,Direct,_=>60,_=>1,Direct,null,words);
+    JsonObject Song(string at,string id){
+        using var zip=ZipFile.OpenRead(Path.Combine(at,"Songs",id+".zip"));
+        using var reader=new StreamReader(zip.GetEntry("song.json")!.Open());
+        return JsonNode.Parse(reader.ReadToEnd())!.AsObject();
+    }
+    var paired=Song(pc,Import(pc,"*/My Song"));
+    Fail((string?)paired["notes"]!="from file"||(string?)paired["backingFile"]!="backing.mp3"||(string?)paired["title"]!="My Song","Files not paired");
+    Fail((string?)Song(pc,Import(pc,"*/No Words","typed"))["notes"]!="typed","Typed words missing");
+    foreach(var bad in new[]{"*/My Song","*/../PC","*/Orphan","../x"}){
+        try{Import(pc,bad);}catch(IOException){continue;}
+        throw new Exception("Accepted "+bad);
+    }
+    Console.WriteLine("Passed loose pairing, Hebrew names, typed lyrics and refused duplicates.");
+
+    var phone=Path.Combine(temp.FullName,"Phone");
+    CloudLibrary.Prepare(phone,Direct);
+    Fail(CloudLibrary.PhoneSongs(phone).Length!=0||CloudLibrary.PhoneSongs(Path.Combine(temp.FullName,"none")).Length!=0,"Unexpected private songs");
+    string Record(string name){var f=Path.Combine(temp.FullName,name+".bin");File.WriteAllText(f,name);return f;}
+    string AddTo(string at,string title,string audio,string words)=>FolderImport.Add(at,title,[("song.mp3",Record(audio))],Direct,_=>60,_=>1,Direct,null,words);
+    var one=AddTo(phone,"One","audio-one","first");
+    var two=AddTo(phone,"Two","audio-two","second");
+    var both=AddTo(phone,"Both","audio-both","phone words");
+    var same=AddTo(phone,"My Song","another recording","other");
+    var cloud=Path.Combine(temp.FullName,"Shared","GuitarLab");
+    CloudLibrary.Prepare(cloud,Direct);
+    Fail(AddTo(cloud,"Both","audio-both","cloud words")!=both,"IDs must match across devices");
+    AddTo(cloud,"My Song","original recording","original");
+    var sharedHash=Bytes(Path.Combine(cloud,"Songs",both+".zip"));
+    var doc=SongStore.Read(Path.Combine(cloud,"library.json"));
+    doc["removed"]=new JsonObject{[one]="2020-01-01T00:00:00Z"};
+    File.WriteAllText(Path.Combine(cloud,"library.json"),doc.ToJsonString());
+    // A failed catalog write must leave both libraries intact.
+    var before=File.ReadAllText(Path.Combine(cloud,"library.json"));
+    Fail(CloudLibrary.Adopt(phone,cloud,Direct,(_,_)=>throw new IOException("offline")).Length!=0,"Claimed a failed copy");
+    Fail(File.ReadAllText(Path.Combine(cloud,"library.json"))!=before||CloudLibrary.PhoneSongs(phone).Length!=4||
+        Directory.GetFiles(Path.Combine(cloud,"Songs")).Length!=2,"Failed copy changed files");
+    // One damaged private package must not block or replace the others.
+    var broken=Path.Combine(phone,"Songs",two+".zip");
+    var good=File.ReadAllBytes(broken);
+    File.WriteAllText(broken,"damaged");
+    var moved=CloudLibrary.Adopt(phone,cloud,Direct,Direct);
+    Fail(!moved.ToHashSet().SetEquals([one,both,same]),"Wrong copied songs");
+    File.WriteAllBytes(broken,good);
+    moved=CloudLibrary.Adopt(phone,cloud,Direct,Direct); // Retry before release, as after a crash.
+    Fail(!moved.ToHashSet().SetEquals([one,two,both,same]),"Retry missed a song");
+    var final=SongStore.Catalog(Path.Combine(cloud,"library.json"));
+    Fail(final.Count!=5||final.Select(x=>(string)x!["id"]!).Distinct().Count()!=5,"Lost or duplicated songs");
+    foreach(var row in final)Fail(Bytes(Path.Combine(cloud,"Songs",(string)row!["id"]!+".zip"))!=(string)row["sha256"]!,"Catalog hash mismatch");
+    Fail(Bytes(Path.Combine(cloud,"Songs",both+".zip"))!=sharedHash,"Shared revision replaced");
+    Fail(!Directory.GetFiles(Path.Combine(cloud,"Recovery")).Any(f=>Path.GetFileName(f).StartsWith(both)),"Differing version not kept");
+    Fail(SongStore.Read(Path.Combine(cloud,"library.json"))["removed"]![one]!=null,"Old removal would delete the song");
+    Fail(Directory.GetFiles(Path.Combine(cloud,"Songs"),".import-*").Length!=0,"Leftover copy");
+    CloudLibrary.Release(phone,moved);
+    Fail(CloudLibrary.PhoneSongs(phone).Length!=0||Directory.GetFiles(Path.Combine(phone,"Songs")).Length!=0||
+        CloudLibrary.Adopt(phone,cloud,Direct,Direct).Length!=0,"Private copies not released");
+    AddTo(phone,"One","audio-three","again");
+    Fail(CloudLibrary.PhoneSongs(phone).Length!=1,"Private library unusable after release");
+    var edits=Path.Combine(temp.FullName,"edits");
+    var from=Directory.CreateDirectory(Path.Combine(edits,"RiffEdits","a",one)).FullName;
+    File.WriteAllText(Path.Combine(from,"riff.json"),"riff");
+    CloudLibrary.MoveEdits(edits,"a","b",one);
+    Fail(File.ReadAllText(Path.Combine(edits,"RiffEdits","b",one,"riff.json"))!="riff"||Directory.Exists(from),"Riff edit lost");
+    Console.WriteLine("Passed private songs, failed and repeated copies, conflicts, removals and unsent edits.");
 } finally {temp.Delete(true);}

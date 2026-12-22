@@ -39,6 +39,17 @@ public sealed class SongStore(string root, string? library=null)
         File.WriteAllText(Pointer(id),revision);
         return true;
     }
+    public bool Has(string id) => File.Exists(Pointer(Id(id)));
+    static string LooseId(string title) => new Guid(SHA256.HashData(
+        System.Text.Encoding.UTF8.GetBytes(title.Normalize().ToUpperInvariant()))[..16]).ToString("N");
+    // Whether this library already showed an unprocessed root recording under this title.
+    public bool ShowsLoose(string title)
+    {
+        var id=LooseId(title);
+        return library!=null && File.Exists(Index) && Has(id) &&
+            JsonNode.Parse(File.ReadAllText(Index))!.AsArray().Any(x=>(string?)x==id) &&
+            !string.IsNullOrEmpty((string?)Read(Path.Combine(Folder(id),"song.json"))["audioFile"]);
+    }
     public string Folder(string id) => Path.Combine(root, Id(id), Hash(File.ReadAllText(Pointer(id))));
     public static string Media(string directory, string name) => Path.Combine(directory,Leaf(name));
     public JsonArray List()
@@ -137,7 +148,7 @@ public sealed class SongStore(string root, string? library=null)
 
     public string ImportLoose(string title, Dictionary<string,string> files)
     {
-        var id = new Guid(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(title.Normalize().ToUpperInvariant()))[..16]).ToString("N");
+        var id = LooseId(title);
         using var combined = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var song = new JsonObject { ["id"]=id, ["title"]=title };
         DateTime updated = DateTime.MinValue;

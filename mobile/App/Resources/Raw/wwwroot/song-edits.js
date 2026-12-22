@@ -35,6 +35,17 @@ function SongEdits(load,save,changed){
       if(clock&&(clock.at>row.at||(clock.at===row.at&&clock.by>=row.by)))return;
       return key==='rhythm'?row.value.rhythm:row.value.changes;
     },
+    // Edits made in another library on this device keep their own times.
+    adopt(rows){
+      const next={...own};
+      for(const [id,row] of Object.entries(rows)){
+        next[id]={...next[id]};
+        for(const [key,edit] of Object.entries(row))
+          if(!next[id][key]||next[id][key].at<edit.at)next[id][key]=edit;
+      }
+      if(save('outgoing',next)===false)return false;
+      Object.assign(own,next);merge(rows);
+    },
     receive(files){
       for(const rows of files)merge(rows);
       save('shared',latest);

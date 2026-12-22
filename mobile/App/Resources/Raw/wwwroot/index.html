@@ -35,6 +35,7 @@
 <script defer src="cloud-practice.js"></script>
 <link rel="stylesheet" href="feature-tour.css">
 <script defer src="feature-tour.js"></script>
+<script defer src="add-song.js"></script>
 <script defer src="songs.js"></script>
 <link rel="stylesheet" href="practice-mobile.css">
 <script defer src="practice-mobile.js"></script>
@@ -367,7 +368,7 @@ SOFTWARE.</pre>
 </dialog>
 <dialog class="practicePrefs" id="globalSettings" aria-labelledby="settingsTitle">
  <div class="timingHead"><h2 id="settingsTitle">Settings</h2><button id="settingsExit" aria-label="Close settings">×</button></div>
- <button id="openCloud">Cloud folder</button>
+ <button id="openCloud">Sync between devices</button>
  <button id="openCalibration">Mic timing calibration</button>
  <button id="openAudio">Audio settings</button>
  <button id="openPrivacy">Privacy policy</button>
@@ -377,7 +378,7 @@ SOFTWARE.</pre>
  <div class="timingHead"><h2 id="cloudTitle">Sync across devices</h2></div>
  <p id="cloudCurrent" dir="auto"></p>
  <p>Choose the same private cloud folder on each device. Guitar Lab creates a <strong>GuitarLab</strong> folder inside it or opens your existing library.</p>
- <p>For imports, put each song in its own folder inside <strong>GuitarLab</strong>.</p>
+ <p id="cloudKeep">Songs you already added on this device are copied into it.</p>
  <p>Anyone with folder access can see your songs, notes, images, riffs, favorites, routines, scores and preferences. Microphone calibration stays on this device.</p>
  <p id="cloudChange">Changing folders switches the song library and import location. Your routines, results and preferences merge with the new folder. Files in the old folder stay there.</p>
  <p id="cloudStatus" role="status"></p>
@@ -419,7 +420,7 @@ SOFTWARE.</pre>
   <div class="song-top">
     <button id="songBack">‹ Back</button><button id="notesButton" hidden>Notes</button><h1 id="songTitle" dir="auto">Songs</h1>
     <div id="songMeter"></div>
-    <button id="songImport" aria-label="Import song"></button>
+    <button id="songImport" aria-label="Add song"></button>
     <select id="sheetMode" aria-label="PDF version" hidden></select><button id="focus" hidden>Chord Focus</button><button id="songGuide" hidden></button>
   </div>
   <dialog id="barWarning" aria-labelledby="barWarningTitle" aria-describedby="barWarningText">
@@ -454,15 +455,67 @@ SOFTWARE.</pre>
       <button value="cancel" autofocus>Cancel</button>
     </form>
   </dialog>
+  <dialog id="addSong" aria-labelledby="addTitleText">
+    <section id="addStart">
+      <h2 id="addTitleText">Add song</h2>
+      <button type="button" id="addPhone"><strong id="addPhoneName">On this iPhone</strong><small>Choose an MP3, then add a chord sheet and lyrics.</small></button>
+      <button type="button" id="addComputer"><strong>From my computer</strong><small>Put the files in a cloud folder that both can open.</small></button>
+      <button type="button" id="addClose">Cancel</button>
+    </section>
+    <section id="addForm" hidden>
+      <header><button type="button" id="addBack" aria-label="Back">‹</button><h2 id="addHeading"></h2></header>
+      <p id="addAdvice" role="status"></p>
+      <div class="addStep" id="addSongStep">
+        <h3>Song <small>Required</small></h3>
+        <button type="button" id="addAudio"><span id="addAudioName" dir="auto">Choose MP3</span></button>
+        <input id="addTitle" aria-label="Song name" placeholder="Artist - Song name" maxlength="200" dir="auto" autocomplete="off">
+        <p id="addTitleNote" hidden></p>
+      </div>
+      <div class="addStep" id="addChordsStep">
+        <h3>Chord sheet <small>Recommended</small></h3>
+        <p>Helps the app find the right chords. <button class="fileExample" type="button" aria-expanded="false" aria-controls="addPdfExample">Example</button></p>
+        <div id="addPdfExample" hidden>
+          <p>Place each chord above the word where it changes. Save the sheet as a PDF.</p>
+          <pre><b>Am         G</b>
+Morning is breaking
+<b>C           F</b>
+Light on the water</pre>
+        </div>
+        <div class="addFileRow"><button type="button" id="addPdf"><span id="addPdfName" dir="auto">Choose PDF</span></button><button type="button" class="addRemove" id="addPdfRemove" aria-label="Remove PDF" hidden>×</button></div>
+        <p id="addPdfNote" hidden></p>
+      </div>
+      <div class="addStep" id="addLyricsStep">
+        <h3>Lyrics <small>Optional</small></h3>
+        <p>Makes the words follow the music. <button class="fileExample" type="button" aria-expanded="false" aria-controls="addTxtExample">Example</button></p>
+        <div id="addTxtExample" hidden>
+          <p>Use plain text, one line per sung phrase. Include every repeated chorus.</p>
+          <pre>Morning is breaking
+Light on the water
+
+Here comes the sunrise
+Over the bay</pre>
+        </div>
+        <div class="addRow"><button type="button" id="addPaste">Paste lyrics</button><button type="button" id="addText">Choose TXT</button></div>
+        <textarea id="addWords" rows="5" dir="auto" spellcheck="false" maxlength="60000" aria-label="Lyrics" hidden></textarea>
+        <p id="addCleaned" hidden></p>
+        <div class="addFileRow"><p id="addWordsNote" hidden></p><button type="button" class="addRemove" id="addWordsRemove" aria-label="Remove lyrics" hidden>×</button></div>
+      </div>
+      <p id="addError" role="alert" hidden></p>
+      <button type="button" id="addCreate" disabled>Create song</button>
+    </section>
+  </dialog>
   <dialog id="importDialog" aria-labelledby="importTitle">
     <form method="dialog">
-      <header><h2 id="importTitle">Import song</h2>
+      <header><h2 id="importTitle">From my computer</h2>
         <button type="button" id="importInfo" aria-controls="importHelp" aria-expanded="false"></button>
       </header>
       <aside id="importGuide" hidden>
-        <section id="importHelp" tabindex="0" aria-label="Song folder instructions"><div id="importCopy">
-        <p>Place one folder per song in your library folder (normally GuitarLab). Name each folder after the song.</p>
-        <p>With cloud storage, you can also set up the folders and files on your PC.</p>
+        <section id="importHelp" tabindex="0" aria-label="How to add files"><div id="importCopy">
+        <p id="importWhere">Where should Guitar Lab look for your songs? Choose a cloud folder you can also open on your computer, such as <strong>iCloud Drive</strong>. Songs already on this device are copied there too.</p>
+        <p id="importSwitch" hidden><strong>Changing the folder</strong> switches the song library and import location. Your routines, results and preferences merge with the new folder. Files in the old folder stay there.</p>
+        <div id="importRules">
+        <p>Place one folder per song in your library folder (normally <strong>GuitarLab</strong>). Name each folder after the song.</p>
+        <p>With cloud storage, you can also set up the folders and files on your PC. Cloud files can take a few minutes to arrive.</p>
         <p>Each song needs <strong>one MP3</strong>. You can also add one PDF and one TXT file. <strong>Any filenames work</strong> except the two reserved names below.</p>
         <p class="importTip">For better chord and lyric tracking, include a <button class="fileExample" type="button" aria-expanded="false" aria-controls="pdfExample">chord sheet (PDF)</button> or at least the <button class="fileExample" type="button" aria-expanded="false" aria-controls="txtExample">lyrics (TXT)</button>. Tap either for an example.</p>
         <div id="pdfExample" hidden>
@@ -473,7 +526,7 @@ Morning is breaking
 Light on the water</pre>
         </div>
         <div id="txtExample" hidden>
-          <p>Use plain text, one line per sung phrase. Leave a blank line between verses.</p>
+          <p>Use plain text, one line per sung phrase. Include every repeated chorus. Leave a blank line between verses.</p>
           <pre>Morning is breaking
 Light on the water
 
@@ -482,17 +535,22 @@ Over the bay</pre>
         </div>
         <p>Reserve <b>backing.mp3</b> for an optional backing track and <b>simple.pdf</b> for a simplified sheet alongside the main PDF.</p>
         <p>Extra files of the same type stop the import. Move duplicates out of the song folder and try again.</p>
+        <p><strong>No folders?</strong> You can also put the files straight into the library folder, with the same name:</p>
+        <pre>My Song.mp3
+My Song.pdf
+My Song.txt</pre></div>
         </div></section>
         <span id="guideTrack" aria-hidden="true"><i></i></span>
         <button type="button" id="guideMore" aria-label="Scroll down for more instructions">⌄</button>
       </aside>
       <section id="importFields">
-      <label for="songFolder">Root folder</label>
+      <label for="songFolder">Cloud folder</label>
       <button type="button" id="songFolder"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7V5h8l2 2h10v13H2V7ZM2 10h20"/></svg><span id="folderName" dir="auto">Choose folder</span><span id="changeFolder" hidden>Change</span></button>
       <label id="choiceLabel" for="importChoice">Song</label>
       <select id="importChoice" dir="auto"></select>
+      <p id="importFiles" hidden></p>
       <p id="importEmpty" role="status"></p>
-      <div><button value="cancel">Cancel</button><button value="import" id="importConfirm" disabled>Import song</button></div>
+      <div><button value="cancel">Cancel</button><button value="import" id="importConfirm" disabled>Add song</button></div>
       </section>
     </form>
   </dialog>
@@ -528,6 +586,15 @@ Over the bay</pre>
       </div>
     </div>
   </div>
+  <dialog id="importDone" tabindex="-1" aria-labelledby="importDoneTitle" aria-describedby="importDoneSong">
+    <section>
+      <svg class="doneMark" aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="m15 24.5 6.5 6.5L34 18.5"/></svg>
+      <h2 id="importDoneTitle">Import done</h2>
+      <p id="importDoneSong" dir="auto"></p>
+      <button type="button" id="importPlay"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Play</button>
+      <button type="button" id="importDetails"><strong>Add more details</strong><small>Capo, rhythm, notes, photos, riffs</small></button>
+    </section>
+  </dialog>
   <dialog id="countDialog" aria-label="Song starts in five seconds">
     <button id="countCancel"></button><span>Get ready</span>
     <strong id="countNumber" role="timer">5</strong><button id="countSkip">Start now</button>
@@ -565,13 +632,6 @@ Over the bay</pre>
       <button id="closeNotes" aria-label="Close song notes">✕</button>
     </div>
     <section id="noteReading">
-      <aside id="importSetup" hidden>
-        <strong>Song imported</strong>
-        <div><b>Capo</b> — Choose a fret or use Fret 0 for no capo.</div>
-        <div><b>Notes</b> — Write practice reminders.</div>
-        <div><b>Images</b> — Add photos of chord charts or tabs.</div>
-        <div><b>Riffs</b> — Save short passages and loop them for practice.</div>
-      </aside>
       <label class="capoChoice" for="songCapo">Capo <select id="songCapo"><option value="0">Fret 0</option></select></label>
       <div class="lessonActions" role="group" aria-labelledby="songLessonLabel"><b id="songLessonLabel">Lesson</b><button id="watchLesson" type="button">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">

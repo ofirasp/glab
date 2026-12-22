@@ -40,18 +40,23 @@
     const prefix=key ? 'library.'+key+'.' : '';
     return SongEdits(k=>load(prefix+k),(k,v)=>save(prefix+k,v),()=>scheduleSync(900));
   }
-  let edits=libraryEdits(libraryKey);
+  let edits=libraryEdits(libraryKey),phoneKey='';
   function selectLibrary(key){
     if(!key||key===libraryKey)return;
     libraryKey=key;
     edits=libraryEdits(key);
+    // Notes and corrections made before connecting a folder follow the copied songs.
+    if(phoneKey&&key!==phoneKey){
+      const rows=load('library.'+phoneKey+'.outgoing');
+      if(rows&&Object.keys(rows).length&&edits.adopt(rows)!==false)save('library.'+phoneKey+'.outgoing',{});
+    }
     el('songSearch').value='';
   }
   function scheduleSync(delay=0){
     clearTimeout(syncTimer);
     if(!linked||!host)return;
     syncTimer=setTimeout(()=>{
-      if(syncing||importBox.open){pendingSync=true;return;}
+      if(syncing||importBox.open||adding.open){pendingSync=true;return;}
       busy(true);send('sync',edits.packet());
     },delay);
   }
@@ -446,7 +451,7 @@
     if (!rows.length) {
       const hint=document.createElement('p');
       hint.style.padding='12px';
-      hint.textContent=items.length ? 'No matching songs.' : 'Tap Import at the top to choose a folder and add songs.';
+      hint.textContent=items.length ? 'No matching songs.' : 'Tap Add at the top to add a song.';
       list.append(hint);
     }
     for (const song of rows) {
@@ -469,7 +474,7 @@
       row.append(favourite,title);
       info.textContent=[song.backing?'Backing':'',song.pages?song.pages+' pp':'',song.duration?time(song.duration):''].filter(Boolean).join(' · ');
       row.append(info);
-      if(linked && song.revision){
+      if(song.revision && (linked||libraryKey===phoneKey)){
         const more=document.createElement('button');
         more.className='manage-song';more.textContent='•••';
         more.setAttribute('aria-label','Manage '+song.title);
@@ -477,6 +482,14 @@
         row.append(more);
       }
       list.append(row);
+    }
+    if(!query&&!suggested.size&&items.length&&items.every(s=>s.demo)){
+      const card=document.createElement('button');
+      card.id='firstSong';
+      card.innerHTML='<strong>Add your first song</strong><small></small>';
+      card.querySelector('small').textContent='From this '+AddSong.device+' or your computer';
+      card.onclick=()=>el('songImport').click();
+      list.append(card);
     }
   }
   function manage(song){
@@ -489,8 +502,9 @@
     el('removeSong').hidden=false;
     el('confirmRemove').hidden=true;
     el('removeSong').onclick=()=>{
-      el('manageHint').textContent='Remove this song from the shared library on all synced devices? A copy stays in Guitar Lab → Recovery. Your source files stay unchanged.';
+      el('manageHint').textContent=!linked?'Remove this song from this '+AddSong.device+'? This can’t be undone. Your original files stay unchanged.':'Remove this song from the shared library on all synced devices? A copy stays in Guitar Lab → Recovery. Your source files stay unchanged.';
       el('reprocessSong').hidden=el('removeSong').hidden=true;
+      el('confirmRemove').textContent=linked?'Remove everywhere':'Remove';
       el('confirmRemove').hidden=false;
       dialog.querySelector('[value=cancel]').focus();
     };
@@ -537,6 +551,7 @@
     clearTimeout(tourTimer);
     tourTimer=0;
     featureTour.close();
+    el('importDone').close();
     if(playing)playbackTimer(false);
     playing=false;routineMatch=false;resetForMatch=false;
     if(matching)match(false);
@@ -895,18 +910,18 @@
     el('importConfirm').disabled=value||!choice.value;
   }
   const cloud=el('cloudSetup');
-  let choosingCloud=false,cloudFolder='',checkedSetup=false;
-  function presentCloud(first=false){
+  let choosingCloud=false,cloudFolder='';
+  function presentCloud(){
     el('cloudCurrent').textContent=linked?'Current folder · '+cloudFolder:'';
-    el('cloudChange').hidden=!linked;
+    el('cloudChange').hidden=!linked;el('cloudKeep').hidden=linked;
     el('cloudChoose').textContent=linked?'Change cloud folder':'Choose cloud folder';
-    el('cloudLater').textContent=first?'Not now':'Close';
+    el('cloudLater').textContent='Close';
     if(!cloud.open)cloud.showModal();
     cloud.scrollTop=0;
   }
   el('openCloud').onclick=()=>{presentCloud();cloudPractice.sync(true)};
-  cloud.oncancel=e=>{if(choosingCloud)e.preventDefault();else localStorage.setItem('cloud.seen','1')};
-  el('cloudLater').onclick=()=>{localStorage.setItem('cloud.seen','1');cloud.close()};
+  cloud.oncancel=e=>{if(choosingCloud)e.preventDefault()};
+  el('cloudLater').onclick=()=>cloud.close();
   function cloudBusy(value){
     choosingCloud=value;
     for(const id of ['cloudChoose','cloudLater'])el(id).disabled=value;
@@ -932,11 +947,11 @@
   window.songEvent = ({type,data}) => {
     if(type==='cloudPractice')return cloudPractice.receive(data);
     if(type==='cloudState'){
-      linked=data.linked;cloudFolder=data.folder;
+      linked=data.linked;cloudFolder=data.folder;phoneKey=data.phone||'';
+      if(data.device)AddSong.device=data.device==='iPad'?'iPad':'iPhone';
+      el('addPhoneName').textContent='On this '+AddSong.device;
       selectLibrary(data.library);
       if(linked)cloudPractice.connect(data.library);
-      else if(!checkedSetup&&!localStorage.getItem('cloud.seen'))presentCloud(true);
-      checkedSetup=true;
       return;
     }
     if(choosingCloud){
@@ -947,28 +962,35 @@
         if(type==='done')cloud.close();
       }
     }
+    if(type==='add')return adding.receive(data);
     if(type==='progress' && work.open)el('songStep').textContent=data;
     if(type==='imports'){
       busy(false);
       if(!importBox.open)return;
       el('folderName').textContent=data.folder;
       el('changeFolder').hidden=false;
-      const names=data.songs;
+      const title=n=>n.replace(/^[.*]\//,'');
+      const inLibrary=n=>importTitles.has(importKey(title(n)));
+      // Offer new songs first.
+      const names=[...data.songs].sort((a,b)=>inLibrary(a)-inLibrary(b));
+      songFiles=new Map((data.details||[]).map(d=>[d.name,d]));
+      const fresh=names.filter(n=>!inLibrary(n)).length;
       choice.replaceChildren(...names.map(n=>{
-        const title=n.replace(/^\.\//,'');
-        const label=!n.startsWith('./')&&names.includes('./'+title)?'Import / '+title:title;
-        return new Option(label+(importTitles.get(importKey(title))?' · In library':''),n);
+        const label=!/^[.*]\//.test(n)&&names.includes('./'+title(n))?'Import / '+title(n):title(n);
+        return new Option(label+(inLibrary(n)?' · In library':''),n);
       }));
-      importState(names.length?'':'No songs found. Add a folder with an MP3 for each song, then reopen Import.');
+      importState(fresh?fresh+' new '+(fresh===1?'song':'songs')+' found':'No new songs yet. Put each song’s folder inside '+data.folder+', then open this screen again. Cloud files can take a few minutes to arrive.');
       return;
     }
     if(type==='timingRoute')return mobileTiming.route(data);
     if (['error','cancel','done'].includes(type)){
       busy(false);
+      if(queued){const next=queued;queued=null;create(...next);return;}
+      if(adding.result(type,data))return;
       if(importBox.open){
         if(type==='error')importState(String(data));
         else if(linked)loadChoices();
-        else importState('');
+        else importState(folderHint);
       }else if(pendingSync){pendingSync=false;scheduleSync();}
     }
     if(type==='imageList'){
@@ -1016,7 +1038,7 @@
     }
     if (!active) return;
     if(type==='imported'){
-      if(!current && data && !importBox.open){
+      if(!current && data && !importBox.open && !adding.open){
         openFromImport(data,'new');
       }
       return;
@@ -1031,7 +1053,7 @@
         save('prefs',prefs);
       }
       open(data);
-      if(imported)openNotes(imported);
+      if(imported)importDone(imported);
       else offerTour();
     }
     if(type==='error')el('sheetMode').disabled=false;
@@ -1081,12 +1103,20 @@
       }
     }
     if (type==='page') {
-      if ((data.id && data.id.replaceAll('-','').toLowerCase()!==current.id) || data.number!==images.length+1) return;
+      if (data.id && data.id.replaceAll('-','').toLowerCase()!==current.id) return;
       if(data.key&&data.key!==sheet?.key)return;
+      const blank=images[data.number-1];
+      if(blank?.redrawing){
+        blank.redrawing=false;
+        blank.src='data:image/jpeg;base64,'+data.image;
+        return;
+      }
+      if(data.number!==images.length+1)return;
       pages=data.total;addLines(data);
       const img=new Image();
       if(sheet?.generated)img.classList.add('auto-sheet');
       img.alt='Chord sheet page '+data.number;
+      img.decoding='sync'; // Never show an undecoded, empty page.
       images.push(img);
       el('sheetCanvas').append(img);
       // Older generated PDFs have black ink. Tint only mapped chord boxes in memory.
@@ -1103,6 +1133,20 @@
           if(!ctx){ img.classList.remove('auto-sheet');refreshView();return; }
           ctx.drawImage(img,0,0);
           const pixels=ctx.getImageData(0,0,w,h),rgba=pixels.data;
+          // The first sheet after launch can draw without any ink. Every generated
+          // page has text, so ask for an empty one again.
+          let ink=false;
+          for(let i=0;i<rgba.length&&!ink;i+=4)ink=rgba[i+3]>0&&rgba[i]<160;
+          const tries=img.redraws||0;
+          if(!ink&&tries<4){
+            img.redraws=tries+1;
+            canvas.width=canvas.height=0;
+            setTimeout(()=>{
+              if(!current||!images.includes(img))return;
+              img.redrawing=true;send('page',data.number);
+            },150*(tries+1));
+            return;
+          }
           for(const hit of boxes||[]){
             const top=Math.max(0,Math.floor((hit.y*data.total-data.number+1)*h));
             const bottom=Math.min(h,Math.ceil((hit.y*data.total-data.number+1+hit.height*data.total)*h));
@@ -1198,44 +1242,70 @@
   guideSize.observe(el('importCopy'));
   help.addEventListener('scroll',updateGuide,{passive:true});
   more.onclick=()=>help.scrollBy({top:Math.max(48,help.clientHeight-44),behavior:'smooth'});
+  const folderHint='Choose a cloud folder you can also open on your computer. Tap ⓘ for instructions.';
   function explain(show){
     showExample(null);
     el('importGuide').hidden=help.hidden=!show;
     if(show)help.scrollTop=0;
     info.setAttribute('aria-expanded',String(show));
   }
+  let songFiles=new Map();
   function existingSong(){
-    return importTitles.get(importKey(choice.value.replace(/^\.\//,'')));
+    return importTitles.get(importKey(choice.value.replace(/^[.*]\//,'')));
   }
   function updateImportAction(){
-    el('importConfirm').textContent=existingSong()?'Open song':'Import song';
+    el('importConfirm').textContent=existingSong()?'Open song':'Add song';
+    const files=songFiles.get(choice.value);
+    el('importFiles').hidden=!files||!!existingSong();
+    if(files)el('importFiles').textContent='MP3 ✓ · '+(files.pdf?'Chord sheet ✓'+(files.lyrics?' · Lyrics ✓':''):files.lyrics?'Lyrics ✓ · No chord sheet. Add a PDF for better chords.':'No chord sheet or lyrics yet. You can paste lyrics next.');
   }
   choice.onchange=updateImportAction;
   function importState(message){
     updateImportAction();
     el('importEmpty').textContent=message;
     el('importEmpty').hidden=!message;
-    choice.hidden=el('choiceLabel').hidden=!choice.value;
+    // Keep the song list in place once a folder is chosen, even when it is empty.
+    if(linked&&!choice.value)choice.replaceChildren(new Option(syncing?'Looking for songs…':'No songs found',''));
+    choice.disabled=!choice.value;
+    choice.hidden=el('choiceLabel').hidden=!linked;
+    el('importWhere').hidden=linked;el('importSwitch').hidden=!linked;
     el('importConfirm').disabled=syncing||!choice.value;
   }
   function loadChoices(){
-    if(info.hidden)explain(false);
-    info.hidden=false;
-    choice.replaceChildren();
+    choice.replaceChildren();songFiles.clear();
     importState('Looking for songs…');
     if(!syncing){busy(true);send('imports');}
   }
   info.onclick=()=>explain(el('importHelp').hidden);
-  el('songFolder').onclick=()=>{if(!syncing)presentCloud()};
+  el('songFolder').onclick=()=>{
+    if(syncing)return;
+    explain(false);
+    busy(true);importState('Choose a folder in Files.');send('choose',edits.packet());
+  };
   if(host)window.addEventListener('load',()=>send('cloudState'),{once:true});
-  el('songImport').onclick=()=>{
-    choice.replaceChildren();
+  function resumeSync(){if(pendingSync&&!syncing){pendingSync=false;scheduleSync();}}
+  const adding=AddSong({send,time,exists:title=>importTitles.get(importKey(title)),closed:resumeSync,
+    open:id=>{openFromImport(id,'existing');resumeSync();},
+    computer:fromComputer,
+    create});
+  // A background sync can be running. Start as soon as it ends.
+  let queued=null;
+  function create(action,value){
+    el('songSearch').value='';
+    if(syncing){queued=[action,value];showWork();return;}
+    busy(true);showWork();send(action,value);
+  }
+  el('songImport').onclick=()=>{adding.start();};
+  function fromComputer(){
+    choice.replaceChildren();songFiles.clear();
     el('folderName').textContent=linked?'Select folder again':'Choose folder';
     el('changeFolder').hidden=true;
-    info.hidden=!linked;explain(!linked);importState('');
+    // Only the info button opens the instructions.
+    explain(false);
+    importState(linked?'':folderHint);
     importBox.returnValue='';importBox.showModal();importBox.scrollTop=0;
     if(linked)loadChoices();
-  };
+  }
   importBox.onclose=()=>{
     if(importBox.returnValue!=='import'||!choice.value||syncing){
       if(pendingSync&&!syncing){pendingSync=false;scheduleSync();}
@@ -1248,6 +1318,8 @@
       if(pendingSync){pendingSync=false;scheduleSync();}
       return;
     }
+    const files=songFiles.get(choice.value);
+    if(files&&!files.lyrics&&!files.pdf)return adding.words(choice.value,choice.value.replace(/^[.*]\//,''));
     busy(true);showWork();send('import',choice.value);
   };
   el('songSearch').oninput=render;
@@ -1257,11 +1329,22 @@
     read:(...args)=>edits.read(...args),put:(...args)=>edits.put(...args)
   }});
   el('seeImages').addEventListener('click',()=>scheduleSync(250));
-  function openNotes(imported=false){
+  function openNotes(){
     if(matching)match(false);
     send('refreshRiffs');
-    notebook.open(current,t,playing,imported);
+    notebook.open(current,t,playing);
   }
+  // The song is ready behind this message. Tapping outside just shows it.
+  const doneBox=el('importDone');
+  function importDone(source){
+    el('importDoneTitle').textContent=source==='existing'?'Already in your library':'Import done';
+    el('importDoneSong').textContent=current.title;
+    doneBox.showModal();
+    doneBox.focus();
+  }
+  el('importPlay').onclick=()=>{doneBox.close();if(current&&!playing)startPlay();};
+  el('importDetails').onclick=()=>{doneBox.close();if(current)openNotes();};
+  doneBox.onclick=e=>{if(e.target===doneBox)doneBox.close();};
   el('notesButton').onclick=()=>openNotes();
   el('trackSelect').onchange=e=>send('track',e.target.value);
   el('songSpeed').onchange=e=>send('speed',parseFloat(e.target.value));
