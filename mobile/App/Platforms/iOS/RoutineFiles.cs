@@ -119,6 +119,28 @@ static class RoutineFiles
             Present(host,sheet);
         }catch{web?.EvaluateJavaScript("window.routineShareError?.()",(_,_)=>{});}
     }
+    public static async void SharePdf(string source,string title){
+        if(preparing)return;
+        preparing=true;
+        DirectoryInfo? temp=null;
+        void Cleanup(){
+            try{temp?.Delete(true);}catch(IOException){}catch(UnauthorizedAccessException){}
+        }
+        try{
+            var name=string.Concat(title.EnumerateRunes().Where(c=>c.Value>=32 && c.Value!='/' && c.Value!=':').Take(55)).Trim(' ','.');
+            temp=Directory.CreateTempSubdirectory("GuitarLabPDF-");
+            var path=Path.Combine(temp.FullName,(name.Length==0?"Guitar Lab":name)+".pdf");
+            await Task.Run(()=>File.Copy(source,path));
+            var host=Platform.GetCurrentUIViewController();
+            if(host?.View==null)throw new InvalidOperationException();
+            var sheet=new UIActivityViewController([NSUrl.FromFilename(path)],null);
+            sheet.CompletionWithItemsHandler=(_,_,_,_)=>Cleanup();
+            Present(host,sheet);
+        }catch{
+            Cleanup();
+            web?.EvaluateJavaScript("window.songEvent({type:'error',data:'Could not share this PDF. Try again.'})",(_,_)=>{});
+        }finally{preparing=false;}
+    }
     static void Present(UIViewController host,UIActivityViewController sheet){
             if(sheet.PopoverPresentationController is { } pop){
                 if(host.View is not { } view)return;

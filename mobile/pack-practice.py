@@ -80,7 +80,20 @@ for name in ['warmup-fitness','routines','guess-chord','scale-practice','bar-cha
             code = code.replace('let session=store.read();', '''
 const autoEntry=new URLSearchParams(window.practiceSearch).has('auto');
 let session=autoEntry?null:store.read();''')
-            code = code.replace('function generate(){','function generate(commit=true){')
+            code = code.replace('function generate(){', '''function generate(commit=true){
+ if(!parent.hasPro())setTime(10);
+''')
+            code = code.replace('function setTime(value){', '''function setTime(value,initial=false){
+ if(!parent.hasPro()&&value!==10){
+  const requested=value;
+  if(!initial)parent.practiceAccess.restrict('duration',()=>setTime(requested));
+  value=10;
+ }
+''').replace('setTime(session.plan.minutes);','setTime(session.plan.minutes,true);')
+            code = code.replace("$('openExercise').onclick=()=>{",'''$('openExercise').onclick=event=>{
+ const reason=parent.practiceAccess.restrictedStep([session.plan.steps[session.index]],window.StrumPatterns);
+ if(reason&&parent.practiceAccess.restrict(reason,()=>$('openExercise').click())){event.preventDefault();return;}
+''')
             code = code.replace('session.left=session.plan.steps[0].seconds;persist();render();}', 'session.left=session.plan.steps[0].seconds;if(commit)persist();render();}')
             code = code.replace('else generate();setInterval','else generate(!autoEntry);setInterval')
             code = code.replace("plan.minutes+' min · '", "(plan.id?store.format(plan.steps.reduce((sum,s)=>sum+s.seconds,0)):plan.minutes+' min')+' · '")
@@ -119,6 +132,9 @@ window.mobilePracticePause=async paused=>{
                 storage += shared[shared.index('function rememberPattern('):shared.index('function renderPatternEditor()')]
                 code = code.replace('  function showStrings()',storage+bridge+'\n  function showStrings()')
         if path == 'bar-changes.js':
+            code = code.replace('const scores=config=>', '''const visibleHistory=()=>history.filter(row=>parent.practiceAccess.visible(Date.parse(row.finished)));
+const scores=config=>''').replace('const rows=history.filter(r=>key(r)', 'const rows=visibleHistory().filter(r=>key(r)')
+            code = code.replace('for(const row of history){','for(const row of visibleHistory()){').replace('if(!history.length)', 'if(!visibleHistory().length)')
             code = code.replace("if(r.phase==='connecting'){","if(r.phase==='connecting'){r.correction=parent.mobileTiming.seconds();")
             # WKWebView can stop advancing Web Audio while native capture is active.
             # Keep scoring, animation and count-in on the same monotonic timeline.
@@ -238,6 +254,7 @@ const routineOptions=new URLSearchParams(window.practiceSearch);
 if(routineOptions.get('from')==='routine'){
  for(const id of ['scaleKey','scaleType']){
   const value=routineOptions.get(id);
+  if(id==='scaleKey'&&!parent.hasPro()&&!parent.practiceAccess.freeKey(value))continue;
   if([...el(id).options].some(option=>option.value===value))el(id).value=value;
  }
 }

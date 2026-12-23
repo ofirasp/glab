@@ -3,13 +3,17 @@ using System.Runtime.InteropServices;
 
 namespace GuitarLab.Mobile;
 
+#if ANDROID
+public sealed partial class MainActivity
+#else
 sealed partial class SongBridge
+#endif
 {
+#if !ANDROID
     [DllImport("__Internal")]
     static extern int GLScanRiff(string input,string output);
 
-    // Keep edits outside replaceable, checksum-verified library revisions.
-    string riffRevision="";
+
     string RiffRoot => Path.Combine(Cache,"RiffEdits",store.Library ?? "offline",Path.GetFileName(Path.GetDirectoryName(folder))!);
     static string RiffWriter(){
         var defaults=Foundation.NSUserDefaults.StandardUserDefaults;
@@ -19,6 +23,8 @@ sealed partial class SongBridge
         defaults.SetString(writer,"riffWriter");
         return writer;
     }
+#endif
+    string riffRevision="";
     static string RiffKey(JsonNode part)=>Guid.Parse((string)part["id"]!).ToString("N");
 
     void LoadLocalRiffs()

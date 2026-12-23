@@ -20,6 +20,7 @@ const { pathToFileURL } = require('node:url');
     await require('./tests/capo-match.cjs')(browser,pathToFileURL(path.join(dir,'index.html')).href);
     await require("./tests/import-notes.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require("./tests/blank-sheet.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
+    await require("./tests/plans.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require("./tests/add-song.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require("./tests/cloud-folder.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     for(const [width,height] of [[430,839],[814,410],[667,320],[814,430],[390,844],[1024,768]]){
@@ -78,11 +79,12 @@ const { pathToFileURL } = require('node:url');
         if(innerWidth===667)plan.steps=Array(40).fill(plan.steps[0]);
         localStorage.setItem('guitar.saved-routines.v1',JSON.stringify([plan]));
         const key=JSON.stringify([plan.id,[['warmup',60,null,null,null]]]);
-        localStorage.setItem('guitar.practice-scores.v1',JSON.stringify([{key,score:90,items:[]}]));
+        localStorage.setItem('guitar.practice-scores.v1',JSON.stringify([{key,id:Date.now(),score:90,items:[]}]));
       });
       await page.click('#practiceExercises button:first-child');
       await walk('MY ROUTINES');
       const list=page.frameLocator('#exerciseHost iframe');
+      await page.evaluate(()=>songEvent({type:'plan',data:{active:'monthly'}}));
       await page.evaluate(()=>receiveRoutine(JSON.stringify({
         format:'GuitarLabRoutine',version:1,id:'incoming',name:'Shared warm-up',steps:[{kind:'warmup',seconds:60}]
       })));
@@ -106,7 +108,11 @@ const { pathToFileURL } = require('node:url');
         if(mobile){
           assert.equal(await page.locator('#exerciseHost iframe').evaluate(e=>e.style.transform),'scale(1)');
           assert.equal(await f.locator('.mx-choice select:visible').count(),1);
+          await f.getByRole('button',{name:'Exercise guidance'}).click();
+          const guidance=await f.locator('[data-page=help]').innerText();
+          await f.getByRole('button',{name:'Back',exact:true}).click();
           if(name!=='mic-practice?mode=timing'){
+            assert.match(guidance,/Chord dots/);
             assert.equal(await f.locator('.mx-chord .mx-diagram svg:visible').count(),2);
             await f.getByRole('button',{name:/First chord.*Change chord/}).click();
             assert.equal(await f.locator('.mx-shell select:visible').count(),2);
@@ -130,6 +136,8 @@ const { pathToFileURL } = require('node:url');
               await f.click('#changesCloseResults');
             }
           }else{
+            assert.doesNotMatch(guidance,/chord/i);
+            assert.match(guidance,/tempo.*strumming pattern.*mute/s);
             assert(await f.locator('.mx-choice option').count()>=4);
             await f.selectOption('.mx-choice select','DUDUDUDU');
             await f.selectOption('.mx-choice select','');

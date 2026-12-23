@@ -51,6 +51,7 @@ try{
     void Process(string dir){
         var path=Path.Combine(dir,"song.json");
         var song=SongStore.Read(path);
+        if(song["notes"]!=null)throw new Exception("Lyrics unexpectedly populated practice notes");
         var lines=File.ReadAllLines(Path.Combine(dir,"lyrics.txt"));
         var result=LyricAlignment.Align(lines,data,LyricAlignment.IsHebrew(lines),args.Length>2?File.ReadAllBytes(args[2]):null,
             omniAlphabet:args.Length>3 && args[3]=="omni" ? LyricAlignment.HebrewLetters : null);

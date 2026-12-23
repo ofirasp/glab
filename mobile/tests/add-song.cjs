@@ -139,6 +139,12 @@ module.exports=async function checkAddSong(browser,url){
         const box=addSong.getBoundingClientRect();
         return {inside:box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight,wide:addSong.scrollWidth>addSong.clientWidth};
       });
+      assert(await page.evaluate(()=>{
+        const top=addCreate.getBoundingClientRect().top;
+        addFields.scrollTop=addFields.scrollHeight;
+        const r=addCreate.getBoundingClientRect();
+        return r.top===top&&r.bottom<=innerHeight&&r.top>=addFields.getBoundingClientRect().bottom;
+      }), 'Pinned action '+width);
       assert.deepEqual(fit,{inside:true,wide:false},`${width}x${height}`);
     }
     await page.click('#addCreate');
@@ -167,7 +173,31 @@ module.exports=async function checkAddSong(browser,url){
     assert.deepEqual(await sent('sync'),[]);
     await page.click('#songImport');await page.click('#addPhone');
     await page.fill('#addTitle','BAND - tune');
-    assert.equal(await page.innerText('#addCreate'),'Open song');
+    assert.equal(await page.innerText('#addExisting'),'Open existing');
+    assert.equal(await page.innerText('#addCreate'),'Add as new');
+    assert(await page.isDisabled('#addCreate'));
+    await send('add',{kind:'audio',file:'Band - Tune.mp3',title:'',artist:'',duration:60});
+    await send('add',{kind:'pdf',file:'my.pdf',readable:true});
+    await send('add',{kind:'paste',text:'My words'});
+    await page.fill('#addTitle','Band - Tune');
+    await page.fill('#addWords','Edited lyrics');
+    const resets=(await sent('addReset')).length;
+    await page.click('#addBack');
+    await page.click('#addPhone');
+    assert.equal((await sent('addReset')).length,resets);
+    assert.equal(await page.inputValue('#addTitle'),'Band - Tune');
+    assert.match(await page.innerText('#addAudio'),/Band - Tune.mp3/);
+    assert.equal(await page.innerText('#addPdf'),'my.pdf');
+    assert.equal(await page.inputValue('#addWords'),'Edited lyrics');
+    assert.match(await page.innerText('#addCopyName'),/Band - Tune \(2\)/);
+    await page.click('#addCreate');
+    assert.deepEqual((await sent('addSong')).at(-1),{title:'Band - Tune (2)',lyrics:'Edited lyrics',pdf:true});
+    await send('error','Try again');
+    await page.click('#addExisting');
+    assert.equal((await sent('open')).at(-1),made.id);
+    await send('error','');
+    await page.click('#songImport');await page.click('#addPhone');
+    assert.equal(await page.inputValue('#addTitle'),'');
     await page.click('#addBack');
 
     // Computer path: choose a folder here, then see what arrived.
@@ -251,7 +281,9 @@ module.exports=async function checkAddSong(browser,url){
     assert.equal(await page.inputValue('#importChoice'),'*/Ready');
     assert.match(await page.innerText('#importFiles'),/Lyrics ✓/);
     await page.selectOption('#importChoice','*/Band - Tune');
-    assert.equal(await page.innerText('#importConfirm'),'Open song');
+    assert.equal(await page.innerText('#importConfirm'),'Open existing');
+    assert(await page.isVisible('#importCopySong'));
+    assert.match(await page.innerText('#importFiles'),/Band - Tune \(2\)/);
     // Missing words are requested instead of failing.
     await page.selectOption('#importChoice','*/Silent');
     assert.match(await page.innerText('#importFiles'),/No chord sheet or lyrics yet/);
@@ -290,6 +322,18 @@ module.exports=async function checkAddSong(browser,url){
     assert.equal((await sent('addSong')).length,before);
     await send('done',{imported:0});
     assert.deepEqual((await sent('addSong')).at(-1),{title:'Late',lyrics:'',pdf:false});
+    // A computer copy uses the original source and a free title, even when (2) exists.
+    const pc=await device(667,320);
+    await pc.send('plan',{active:'monthly'});
+    await pc.send('cloudState',{linked:true,library:cloudKey,phone:phoneKey});
+    await pc.page.click('#songsTab');
+    await pc.send('list',{linked:true,library:cloudKey,songs:[made,{...made,id:'b'.repeat(32),title:'Band - Tune (2)'}]});
+    await pc.send('done',{imported:0});
+    await pc.page.click('#songImport');await pc.page.click('#addComputer');
+    await pc.send('imports',{folder:'GuitarLab',songs:['*/Band - Tune'],details:[{name:'*/Band - Tune',pdf:true}]});
+    await pc.page.click('#importCopySong');
+    await pc.page.waitForFunction(()=>commands.some(c=>c.action==='import'));
+    assert.deepEqual(await pc.sent('import'),[{name:'*/Band - Tune',title:'Band - Tune (3)'}]);
     assert.deepEqual(errors,[]);
     await page.close();
   }finally{for(const c of browser.contexts())for(const p of c.pages())if(p.url()===url)await p.close();}

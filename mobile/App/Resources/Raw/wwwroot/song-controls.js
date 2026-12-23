@@ -1,5 +1,6 @@
 (() => {
   const paths={
+    sharePdf:'M12 15V2M7 7l5-5 5 5M7 10H4v11h16V10h-3',
     trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
     importSong:'M12 5v14M5 12h14',
     info:'M12 2a10 10 0 1 1-.01 0M12 11v6M12 7v.5',
@@ -49,7 +50,7 @@
   const byId=id=>document.getElementById(id);
   for(const args of [
     ['songGuide','info','Song controls'],['guideClose','close','Close guide'],
-    ['chordListButton','chords','Song chords'],['paperColor','palette','Toggle PDF colors'],
+    ['sharePdf','sharePdf','Share PDF'],['chordListButton','chords','Song chords'],['paperColor','palette','Toggle PDF colors'],
 
     ['closeNotes','close','Close notes']
   ]) songIcon(...args);
@@ -73,6 +74,7 @@
   ]);
   group('Timing & PDF',[
     ['bar','Allow timing changes, then tap on beat 1. After a minute without tapping, confirm again. Hold to restore original bar timing.'],['chords','See the chords in this song.'],
+    ['sharePdf','Share the displayed PDF file with Pro.'],
     ['palette','Switch between original and lyric colors.'],['timer','Toggle the five-second count-in.'],
     ['loop','Tap to set A, tap again to set B, then tap to clear the loop.'],
     ['sheet','Pinch to zoom. Drag to scroll.'],['follow','Follow playback on a timed sheet.']

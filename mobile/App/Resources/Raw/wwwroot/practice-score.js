@@ -5,7 +5,7 @@ window.PracticeScore=(()=>{
  function history(){
   try{const a=JSON.parse(localStorage.getItem(storage));return Array.isArray(a)?a:[];}catch{return [];}
  }
- const sessions=p=>history().filter(h=>h.key===key(p));
+ const sessions=p=>history().filter(h=>h.key===key(p)&&window.practiceAccess.visible(h.id));
  const clamp=n=>Math.max(0,Math.min(100,n));
  function record(kind,value,setting='',sample=null){
   const store=window.GuitarRoutineSession,s=store.read();
@@ -150,7 +150,7 @@ window.PracticeScore=(()=>{
   done.style.cssText='flex:1;background:#2967a9;color:white;border-radius:12px;min-height:48px';
   const share=add(actions,'button','');
   share.setAttribute('aria-label','Share Score');
-  share.title='Share score and routine link';
+  share.title=window.hasPro()?'Share score and routine link':'Share score image';
   share.style.cssText='place-items:center;width:48px;height:48px;padding:0;border-radius:12px;background:#92e6cd;color:#10233a';
   share.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2 M7 7l5-5 5 5 M7 10H4v11h16V10h-3"/></svg>';
   const status=add(d,'div','');status.setAttribute('role','status');
@@ -158,15 +158,16 @@ window.PracticeScore=(()=>{
   share.onclick=async()=>{
    const {mark,caption,stats,badge}=snapshot;
    share.disabled=true;
-   status.textContent='Preparing score and routine link…';
+   const withLink=window.hasPro();
+   status.textContent=withLink?'Preparing score and routine link…':'Preparing score image…';
    window.scoreShareDone=(ok,linked=true)=>{
     share.disabled=false;
-    status.textContent=!ok?'Could not share this score. Please try again.':linked?'':'Link unavailable. Sharing the score image only.';
+    status.textContent=!ok?'Could not share this score. Please try again.':linked||!withLink?'':'Link unavailable. Sharing the score image only.';
    };
    try{
     const png=await scoreImage(name,mark,caption,stats,badge);
     let routine=null;
-    try{routine=doc.defaultView.routinePayload({...s.plan,name,id:s.plan.id||'auto-'+id});}catch{}
+    if(withLink)try{routine=doc.defaultView.routinePayload({...s.plan,name,id:s.plan.id||'auto-'+id});}catch{}
     if(!window.webkit?.messageHandlers?.songs)throw Error();
     window.routineNative('scoreShare',{png,routine});
    }catch{window.scoreShareDone(false);}
@@ -175,7 +176,12 @@ window.PracticeScore=(()=>{
   refresh();d.showModal();
  }
  function card(root,plan){
-  const a=sessions(plan);if(!a.length)return;
+  const a=sessions(plan);
+  if(!window.hasPro()&&history().some(h=>h.key===key(plan)&&!window.practiceAccess.visible(h.id))){
+   const more=add(root,'button','View older scores · Pro');
+   more.onclick=()=>window.practiceAccess.restrict('history',()=>root.ownerDocument.defaultView.dispatchEvent(new Event('practice-restored')));
+  }
+  if(!a.length)return;
   const last=a[0],same=a.filter(h=>h.items.every((r,i)=>r.setting===last.items[i]?.setting));
   const unit=last.performance===null?'% complete':'/100';
   const trend=same.slice(0,10).reverse().map(h=>'▁▂▃▄▅▆▇█'[Math.round(h.score*.07)]).join('');

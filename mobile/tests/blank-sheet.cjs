@@ -59,6 +59,26 @@ module.exports=async function checkBlankSheet(browser,url){
     await ready([true,true,true]);
     await page.waitForTimeout(300);
     assert.equal(await requests(1),0);
+    await page.addLocatorHandler(page.locator('#tourNext'),()=>page.evaluate(()=>featureTour.close()));
+    await page.evaluate(()=>{
+      songEvent({type:'song',data:{id:openId,title:'Song',audioFile:'song.mp3',pdfFile:'sheet.pdf',simple:true,cues:[]}});
+      songEvent({type:'sheet',data:{key:'main',cues:[],positions:[]}});
+      sendPage(1);
+    });
+    await page.waitForFunction(()=>!document.getElementById('sheetMode').disabled);
+    assert(!await page.isVisible('#sharePdf'));
+    await page.click('#extra');
+    await page.click('#sharePdf');
+    assert.match(await page.innerText('#planIntro'),/PDF file/);
+    const shares=()=>page.evaluate(()=>commands.filter(c=>c.action==='sharePdf').map(c=>c.value));
+    assert.deepEqual(await shares(),[]);
+    await page.evaluate(()=>songEvent({type:'plan',data:{active:'monthly'}}));
+    await page.selectOption('#sheetMode','simple');
+    await page.evaluate(()=>songEvent({type:'sheet',data:{key:'simple',cues:[],positions:[]}}));
+    await page.click('#sharePdf');
+    assert.deepEqual(await shares(),['main','simple'].map(key=>({id:'e'.repeat(32),key})));
+    await page.click('#focus');
+    assert(!await page.isVisible('#sharePdf'));
     assert.deepEqual(errors,[]);
   }finally{await page.close();}
 };

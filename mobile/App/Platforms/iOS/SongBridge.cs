@@ -79,8 +79,20 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         {
             var cmd = JsonNode.Parse(message.Body.ToString())!.AsObject();
             var value = cmd["value"];
+            if(!proActive){
+                if((string?)cmd["action"] is "routinePick" or "routinePaste" or "routineLink" or "routineShare"){
+                    view.EvaluateJavaScript("window.routineShareDone?.();window.practiceAccess?.restrict('sharing',()=>{})",(_,_)=>{});
+                    return;
+                }
+                if((string?)cmd["action"]=="scoreShare" && value is JsonObject score)score.Remove("routine");
+            }
             switch ((string?)cmd["action"])
             {
+                case "planStatus": RefreshPlan(); break;
+                case "planPrices": GLPlanCommand(1); break;
+                case "planMonthly": GLPlanCommand(2); break;
+                case "planYearly": GLPlanCommand(3); break;
+                case "planRestore": GLPlanCommand(4); break;
                 case "routineReady": RoutineFiles.Ready(view); break;
                 case "routinePick": RoutineFiles.Pick(); break;
                 case "routinePaste":
@@ -107,7 +119,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     else Error("Sync in progress. Try again.");
                     break;
                 case "import":
-                    if(!syncing && value is JsonObject worded)_=ImportFolder((string)worded["name"]!,words:(string?)worded["lyrics"]);
+                    if(!syncing && value is JsonObject worded)_=ImportFolder((string)worded["name"]!,words:(string?)worded["lyrics"],copyTitle:(string?)worded["title"]);
                     else if(!syncing && value is JsonValue) _=ImportFolder((string)value!); else Send("error","Sync in progress. Try again."); break;
                 case "cloudState": CloudState(); break;
                 case "cloudPractice": if(value is JsonObject packet) _=CloudPractice(packet); break;
@@ -119,6 +131,10 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     break;
                 case "open": Open((string)value!); break;
                 case "track": Track((string)value!,true); break;
+                case "sharePdf":
+                    if(proActive && value is JsonObject share)SharePdf(share);
+                    else view.EvaluateJavaScript("window.practiceAccess.restrict('pdf',()=>{})",(_,_)=>{});
+                    break;
                 case "sheet": Sheet((string)value!); break;
                 case "refreshRiffs":
                     if(song!=null&&Guid.TryParse((string?)song["id"],out var openId)){
@@ -227,13 +243,14 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         if(!done) throw failed ?? new IOException(error?.LocalizedDescription ?? "Catalog unavailable.");
     }
     void ProcessSong(string path) => LocalAnalysis.Run(path,Progress).GetAwaiter().GetResult();
-    async Task ImportFolder(string? name,JsonObject? change=null,bool remove=false,JsonObject? staged=null,string? words=null)
+    async Task ImportFolder(string? name,JsonObject? change=null,bool remove=false,JsonObject? staged=null,string? words=null,string? copyTitle=null)
     {
         syncing=true;
         string? importedId=null;
         processing=!remove && (change!=null || name!=null || staged!=null);
         if(processing)KeepAwake(true);
         try {
+            var pro=(name!=null || staged!=null) && await HasPro();
             var data=NSUserDefaults.StandardUserDefaults.DataForKey(Bookmark);
             using var url=data==null?null:NSUrl.FromBookmarkData(data,0,null,out _,out _);
             var local=data==null && (staged!=null || change!=null);
@@ -251,7 +268,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     if(remove){store.Forget(sid);ListSongs();}
                 } else if(staged!=null){
                     Send("progress","Adding song…");
-                    importedId=await Task.Run(()=>CreateStaged(root,staged));
+                    importedId=await Task.Run(()=>CreateStaged(root,staged,pro));
                     AddReset();
                 } else if(name==null){
                     var choices=await Task.Run(()=>FolderImport.Folders(root));
@@ -263,7 +280,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                 }
                 else {
                     Send("progress","Importing "+Path.GetFileName(name)+"…");
-                    importedId=await Task.Run(()=>FolderImport.Create(root,name,ReadFile,Mp3Seconds,PdfPages,WriteCatalog,ProcessSong,words));
+                    importedId=await Task.Run(()=>FolderImport.Create(root,name,ReadFile,Mp3Seconds,PdfPages,WriteCatalog,ProcessSong,words,copyTitle,pro));
                 }
             } finally {if(!local)url!.StopAccessingSecurityScopedResource();}
             if(local)await SyncPhone(importedId);
@@ -491,6 +508,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
     {
         CloseSong();
         riffRevision=folder=SongFolder(id);
+        openSongId=id;
         song=SongStore.Read(Path.Combine(folder,"song.json"));
         LoadLocalRiffs();
         LoadImages(id);
@@ -579,7 +597,17 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         KeepAwake(audio.Playing);
         Send("clock",new JsonObject {["t"]=audio.CurrentTime,["playing"]=audio.Playing});
     }
-    string sheetKey="main";
+    string sheetKey="main",sheetPath="",openSongId="";
+    void SharePdf(JsonObject request)
+    {
+        // Only share the exact PDF that PDFKit opened. Never accept a path from the web view.
+        if(pdf==null || song==null || (string?)request["key"]!=sheetKey || (string?)request["id"]!=openSongId ||
+            !sheetPath.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase)){
+            Error("Wait for the PDF to load and try again.");return;
+        }
+        var title=(string?)song["title"]??"Guitar Lab";
+        RoutineFiles.SharePdf(sheetPath,title+(sheetKey=="simple"?" - Simple":sheetKey=="main"?"":" - Auto"));
+    }
     void Sheet(string variant)
     {
         if (song==null) return;
@@ -589,9 +617,10 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             throw new InvalidDataException("Different audio for this sheet");
         bool simple=variant=="simple";
         string file=simple?"simple.pdf":(string)source["pdfFile"]!;
-        var next=new PdfDocument(NSUrl.FromFilename(SongStore.Media(dir,file)));
+        var sourcePath=SongStore.Media(dir,file);
+        var next=new PdfDocument(NSUrl.FromFilename(sourcePath));
         if (next.PageCount==0) { next.Dispose(); Error("Unable to read sheet."); return; }
-        pdf?.Dispose(); pdf=next; sheetKey=variant;
+        pdf?.Dispose(); pdf=next; sheetKey=variant; sheetPath=sourcePath;
         var detail=new JsonObject { ["key"]=variant,
             ["blueChords"]=source["blueChords"]?.DeepClone(),
             ["generated"]=!simple && (string?)source["mobileSheet"]=="v1",
@@ -671,6 +700,6 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
         KeepAwake(false);
         clock?.Invalidate(); clock?.Dispose(); clock=null;
         audio?.Stop(); audio?.Dispose(); audio=null;
-        pdf?.Dispose(); pdf=null; song=null; loopA=loopB=null;
+        pdf?.Dispose(); pdf=null; sheetPath=openSongId=""; song=null; loopA=loopB=null;
     }
 }

@@ -33,6 +33,7 @@ module.exports=async function checkImportNotes(browser,url){
     await page.click('#importConfirm');
     await page.waitForFunction(()=>commands.some(c=>c.action==='import'));
     const song={id:'abc123',title:'New song',audioFile:'test.mp3',cues:[]};
+    await send('plan',{active:'yearly'});
     await send('list',{songs:[{id:'old',title:'Other'},song],linked:true});
     await send('done',{imported:1});
     await send('imported',song.id);
@@ -94,7 +95,7 @@ module.exports=async function checkImportNotes(browser,url){
     await send('imports',{folder:'Music',songs:['Another song','./NEW SONG','New song']});
     assert.equal(await page.innerText('#importConfirm'),'Add song');
     await page.selectOption('#importChoice','New song');
-    assert.equal(await page.innerText('#importConfirm'),'Open song');
+    assert.equal(await page.innerText('#importConfirm'),'Open existing');
     await page.selectOption('#importChoice','./NEW SONG');
     await page.click('#importConfirm');
     await page.waitForFunction(()=>commands.filter(c=>c.action==='open').length===2);

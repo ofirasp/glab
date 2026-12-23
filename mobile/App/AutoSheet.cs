@@ -4,11 +4,13 @@ using System.Text.Json.Nodes;
 
 namespace GuitarLab.Mobile;
 
-static class AutoSheet
+static partial class AutoSheet
 {
+#if !ANDROID
     [DllImport("__Internal")] static extern double GLTextWidth(string text,double size,int bold);
     [DllImport("__Internal")] static extern int GLWriteSheet(string plan,string path);
 
+#endif
     public static bool NeedsSheet(JsonObject song) =>
         string.IsNullOrWhiteSpace((string?)song["pdfFile"]) ||
         ((string?)song["pdfKind"]=="auto" && (string?)song["mobileSheet"]=="v1");

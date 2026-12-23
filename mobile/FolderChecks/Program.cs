@@ -69,27 +69,45 @@ try {
     var details=FolderImport.Details(pc,found).ToDictionary(x=>(string)x!["name"]!,x=>((bool)x!["lyrics"]!,(bool)x["pdf"]!));
     Fail(details["*/My Song"]!=(true,false)||details["*/שיר"]!=(false,true)||details["*/No Words"]!=(false,false),"Wrong details");
     string Import(string at,string name,string? words=null)=>FolderImport.Create(at,name,Direct,_=>60,_=>1,Direct,null,words);
-    JsonObject Song(string at,string id){
+    JsonObject Song(string at,string id,string expectedLyrics){
         using var zip=ZipFile.OpenRead(Path.Combine(at,"Songs",id+".zip"));
         using var reader=new StreamReader(zip.GetEntry("song.json")!.Open());
-        return JsonNode.Parse(reader.ReadToEnd())!.AsObject();
+        var song=JsonNode.Parse(reader.ReadToEnd())!.AsObject();
+        using var lyrics=new StreamReader(zip.GetEntry("lyrics.txt")!.Open());
+        Fail(lyrics.ReadToEnd()!=expectedLyrics,"Lyrics missing or changed");
+        Fail(!string.IsNullOrEmpty((string?)song["notes"]),"Imported lyrics leaked into practice notes");
+        return song;
     }
-    var paired=Song(pc,Import(pc,"*/My Song"));
-    Fail((string?)paired["notes"]!="from file"||(string?)paired["backingFile"]!="backing.mp3"||(string?)paired["title"]!="My Song","Files not paired");
-    Fail((string?)Song(pc,Import(pc,"*/No Words","typed"))["notes"]!="typed","Typed words missing");
+    var paired=Song(pc,Import(pc,"*/My Song"),"from file");
+    Fail((string?)paired["backingFile"]!="backing.mp3"||(string?)paired["title"]!="My Song","Files not paired");
+    Song(pc,Import(pc,"*/No Words","typed"),"typed");
     foreach(var bad in new[]{"*/My Song","*/../PC","*/Orphan","../x"}){
         try{Import(pc,bad);}catch(IOException){continue;}
         throw new Exception("Accepted "+bad);
     }
+    try {
+        FolderImport.Create(pc,"*/My Song",Direct,_=>60,_=>1,Direct,copyTitle:"My Song (2)");
+        throw new Exception("Free accepted a third personal song");
+    } catch(IOException ex) when(ex.Message.Contains("two personal songs")) {}
+    var second=Song(pc,FolderImport.Create(pc,"*/My Song",Direct,_=>60,_=>1,Direct,copyTitle:"My Song (2)",pro:true),"from file");
+    Fail((string?)second["title"]!="My Song (2)"||
+        (string?)second["id"]==(string?)paired["id"],"Copy must keep its own title and identity");
     Console.WriteLine("Passed loose pairing, Hebrew names, typed lyrics and refused duplicates.");
 
     var phone=Path.Combine(temp.FullName,"Phone");
     CloudLibrary.Prepare(phone,Direct);
     Fail(CloudLibrary.PhoneSongs(phone).Length!=0||CloudLibrary.PhoneSongs(Path.Combine(temp.FullName,"none")).Length!=0,"Unexpected private songs");
     string Record(string name){var f=Path.Combine(temp.FullName,name+".bin");File.WriteAllText(f,name);return f;}
-    string AddTo(string at,string title,string audio,string words)=>FolderImport.Add(at,title,[("song.mp3",Record(audio))],Direct,_=>60,_=>1,Direct,null,words);
-    var one=AddTo(phone,"One","audio-one","first");
-    var two=AddTo(phone,"Two","audio-two","second");
+    string AddTo(string at,string title,string audio,string words,bool pro=true)=>FolderImport.Add(at,title,[("song.mp3",Record(audio))],Direct,_=>60,_=>1,Direct,null,words,pro);
+    const string pasted="First line\nשלום עולם";
+    var one=AddTo(phone,"One","audio-one",pasted,false);
+    Song(phone,one,pasted);
+    var two=AddTo(phone,"Two","audio-two","second",false);
+    try{
+        AddTo(phone,"Both","audio-both","phone words",false);
+        throw new Exception("Free accepted a third song on the phone");
+    }catch(IOException ex) when(ex.Message.Contains("two personal songs")){}
+    Fail(CloudLibrary.PhoneSongs(phone).Length!=2,"Rejected import changed the library");
     var both=AddTo(phone,"Both","audio-both","phone words");
     var same=AddTo(phone,"My Song","another recording","other");
     var cloud=Path.Combine(temp.FullName,"Shared","GuitarLab");

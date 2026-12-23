@@ -1,4 +1,8 @@
-"""Export Deezer 2stems checkpoint to Core ML. Run in separate TensorFlow and torch environments."""
+"""Export Deezer 2stems checkpoint to Core ML, or to ONNX for Android.
+
+Run "extract CHECKPOINT" with TensorFlow, then "convert" or "onnx" with torch,
+all in the same folder. Copy Spleeter.onnx to mobile/Android/Models.
+"""
 import sys
 import numpy as np
 if sys.argv[1]=='extract':
@@ -9,7 +13,6 @@ if sys.argv[1]=='extract':
 
 import torch
 import torch.nn.functional as F
-import coremltools as ct
 torch.set_num_threads(3)
 weights={k:torch.from_numpy(np.asarray(a)) for k,a in np.load('weights.npz').items()}
 
@@ -45,6 +48,12 @@ class Masks(torch.nn.Module):
         return torch.cat([stem(x,0),stem(x,1)],1)
 
 x=torch.zeros(1,2,512,1024)
+if sys.argv[1]=='onnx':
+    torch.onnx.export(Masks().eval(),x,'Spleeter.onnx',input_names=['magnitude'],
+                      output_names=['masks'],opset_version=17)
+    sys.exit()
+
+import coremltools as ct
 traced=torch.jit.trace(Masks().eval(),x,check_trace=False)
 ct.convert(traced,inputs=[ct.TensorType(name='magnitude',shape=x.shape)],
            outputs=[ct.TensorType(name='masks',dtype=np.float32)],

@@ -31,4 +31,5 @@ lesson-browser/
 
 # Generated Core ML bundles for the iPhone app
 /mobile/App/Models/
+/mobile/Android/Models/
 !/mobile/App/Resources/Raw/wwwroot/loops/*.mp3

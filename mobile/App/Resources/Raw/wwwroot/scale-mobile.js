@@ -1,6 +1,11 @@
 // Keep the shared scale controller and its original controls, including file selection.
 (() => {
  const byId=id=>document.getElementById(id);
+ const access=parent.practiceAccess;
+ access.guardSelect(byId('scaleKey'),'keys',access.freeKey);
+ byId('play').addEventListener('click',event=>{
+  if(!access.freeKey(byId('scaleKey').value)&&!byId('scaleKey').disabled&&access.restrict('keys',()=>byId('play').click()))event.stopImmediatePropagation();
+ },true);
  const main=document.querySelector('main'),header=main.querySelector('header');
  main.classList.add('scale-screen');
  const panel=document.createElement('dialog');

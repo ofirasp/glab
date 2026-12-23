@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>GuitarLab.Mobile</RootNamespace>
+    <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
+    <ApplicationId Condition="'$(PhonePreview)' == 'true'">com.ofirasp.guitarlab.preview</ApplicationId>
+    <ApplicationVersion>5</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AndroidPackageFormats Condition="'$(Configuration)' != 'Release' or '$(PhonePreview)' == 'true'">apk</AndroidPackageFormats>
+    <AndroidPackageFormats Condition="'$(Configuration)' == 'Release' and '$(PhonePreview)' != 'true'">aab</AndroidPackageFormats>
+    <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release' and '$(PhonePreview)' != 'true'">android-arm64;android-arm;android-x64;android-x86</RuntimeIdentifiers>
+    <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">false</RunAOTCompilation>
+    <AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
+    <!-- Model data barely compresses. -->
+    <AndroidStoreUncompressedFileExtensions>.onnx;.bin</AndroidStoreUncompressedFileExtensions>
+    <WebRoot>../../src/GuitarPracticeLab.Web/wwwroot</WebRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <AndroidResource Remove="Resources/values/strings.xml" Condition="'$(PhonePreview)' == 'true'" />
+    <AndroidResource Include="Preview/strings.xml" Link="Resources/values/strings.xml" Condition="'$(PhonePreview)' == 'true'" />
+    <PackageReference Include="NLayer" Version="3.1.1" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <!-- Use the Android AAR from the package's build target, not the Linux RID fallback. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.23.2" ExcludeAssets="native" />
+    <AndroidAsset Include="Models/Spleeter.onnx" Link="Spleeter.onnx" />
+    <AndroidAsset Include="Models/omnilingual-front.onnx;Models/omnilingual.onnx;Models/omnilingual.bin;Models/omni-vocabulary.json" Link="%(Filename)%(Extension)" />
+    <AndroidAsset Update="Models/*" Condition="'$(Configuration)' == 'Release' and '$(PhonePreview)' != 'true'" AssetPack="songmodels" DeliveryType="InstallTime" />
+    <Compile Include="../App/Platforms/iOS/RoutineLinks.cs;../App/ImageExchange.cs;../App/Platforms/iOS/RiffExchange.cs;../App/Platforms/iOS/SongRiffsMobile.cs;$(WebRoot)/../TextTabDraft.cs" />
+    <Compile Include="../App/SongStore.cs;../App/FolderImport.cs;../App/CloudLibrary.cs;../App/AutoSheet.cs;../App/LyricAlignment.cs" />
+    <Compile Include="$(WebRoot)/../SongChordAnalysis.cs;$(WebRoot)/../SongRhythm.cs" />
+    <Compile Include="../App/GuitarPitch.cs;../App/LiveChords.cs;$(WebRoot)/../ChordDetector.cs" />
+    <AndroidAsset Include="obj/sheets.zip" Link="sheets.zip" />
+    <AndroidAsset Include="../App/DemoSongs/**/*" Link="DemoSongs/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="../App/Resources/Raw/wwwroot/**/*" Exclude="../App/Resources/Raw/wwwroot/index.html;../App/Resources/Raw/wwwroot/plans.js" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="obj/index.html;obj/plans.js;obj/practice-pack.js;android.js" Link="wwwroot/%(Filename)%(Extension)" />
+    <AndroidAsset Include="$(WebRoot)/scales.js;$(WebRoot)/fretboard-notes.js;$(WebRoot)/fretboard-map.js;$(WebRoot)/fretboard-map.css;$(WebRoot)/pi-microphone.js;obj/guitar-neck-surface.js;$(WebRoot)/tuner-neck.js;$(WebRoot)/live-tuner.js;$(WebRoot)/chord-shapes.js;$(WebRoot)/chord-focus-neck.js;$(WebRoot)/pdf-chord-alignment.js;$(WebRoot)/clean-chord-bars.js" Link="wwwroot/%(Filename)%(Extension)" />
+    <AndroidAsset Include="$(WebRoot)/guitar-art/maple.webp;$(WebRoot)/guitar-art/rosewood.webp;$(WebRoot)/guitar-art/tuner.webp" Link="wwwroot/guitar-art/%(Filename)%(Extension)" />
+    <AndroidAsset Include="$(WebRoot)/guitar-backgrounds/acoustic-amber.jpg;$(WebRoot)/guitar-backgrounds/electric-blue.jpg" Link="wwwroot/guitar-backgrounds/%(Filename)%(Extension)" />
+    <PackageReference Include="Xamarin.Android.Google.BillingClient" Version="8.3.0.2" />
+  </ItemGroup>
+  <Target Name="PackAndroid" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('Models/Spleeter.onnx')" Text="Create Models/Spleeter.onnx first. See Offline models in README.md." />
+    <Error Condition="!Exists('Models/omnilingual.bin')" Text="Create the Omnilingual files in Models first. See Offline models in README.md." />
+    <Exec Command="python3 ../pack-practice.py obj/practice-pack.js" />
+    <Exec Command="python3 prepare.py" />
+  </Target>
+</Project>

@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const get=id=>document.getElementById(id), chord=!!get('chordChanges');
- const audio=parent.practiceAudio;
+ const audio=parent.practiceAudio,access=parent.practiceAccess;
  const device=get('device')?.closest('label');
  if(device)device.hidden=true;
  if(get('changesSensitivity'))get('changesSensitivity').value=String(audio.threshold);
@@ -63,7 +63,7 @@
  if(chord)addResults();
  const timing=page('timing');
  if(chord)field.append(get('changesRecent'));
- let savePattern=()=>{},emptyPattern=false;
+ let savePattern=()=>{},emptyPattern=false,needsPro=()=>false;
  if(bar||!chord){
   const picker=bar?node('label','mx-choice','Strumming pattern'):field;
   const select=node('select'),grid=bar?node('div','mx-strokes'):setup.querySelector('.mx-strokes');
@@ -82,6 +82,9 @@
   }
   const {state,save}=window.mobilePatterns;
   let meter,slots,custom=false;
+  const allowed=value=>access.preset(StrumPatterns,meter,value);
+  const resetSelect=access.guardSelect(select,'pattern',allowed);
+  needsPro=()=>!allowed(slots.join(''));
   function options(){
    const seen=new Set();
    select.replaceChildren();
@@ -103,6 +106,7 @@
    select.value=custom?'':slots.join('');
    if(select.selectedIndex<0)select.value='';
    if(select.value===''&&!emptyPattern)hint.textContent='Tap the yellow strokes to edit. Start practice saves your pattern.';
+   resetSelect();
    grid.classList.toggle('editing',select.value==='');
    if(bar)preview.textContent=emptyPattern?'Choose at least one stroke':StrumPatterns.label(slots,meter);
    window.strumSlots=slots.slice();
@@ -117,6 +121,7 @@
    grid.replaceChildren(...slots.map((s,i)=>{
     const label=i%subdivisions?'&':String(1+Math.floor(i/subdivisions));
     const b=button('',()=>{
+     if(access.restrict('pattern',()=>grid.children[i].click()))return;
      slots[i]={D:'U',U:'-','-':'D'}[s];paint();
      grid.children[i].focus({preventScroll:true});
     });
@@ -130,6 +135,7 @@
    meter=bar?get('barMeter').value:'4/4';
    const previous=!bar&&StrumPatterns.presets(meter)[Number(localStorage.strumPreset)];
    slots=StrumPatterns.validate(block?.meter===meter?block.pattern:state.selected[meter]||previous?.slots,meter);
+   if(!parent.hasPro()&&needsPro())slots=StrumPatterns.defaults(meter);
    options();paint();
   }
   select.onchange=()=>{
@@ -147,11 +153,17 @@
   savePattern=()=>{custom=false;save(meter,slots);options();paint();};
  }
  const start=button('Start practice',()=>{
-  if(emptyPattern)return;
+  if(emptyPattern||needsPro()&&access.restrict('pattern',()=>start.click()))return;
   savePattern();get(chord?'changesStart':'start').click();
  },'mx-primary');setup.append(start);
  const guidance=page('help');
- guidance.append(node('p','','Choose your settings before starting. During practice, follow the current chord or beat. Use headphones with the metronome.'),node('p','','Chord dots show fingers 1–4. An open circle means an open string; × means muted.'));
+ if(kind==='strum'){
+  guidance.append(
+   node('p','','Set the tempo (BPM) and choose a strumming pattern.'),
+   node('p','','Rest your fretting fingers lightly across the strings to mute them. Tap Start practice and strum in time with the beat.'),
+   node('p','','Follow the pattern. Strum down on ↓, up on ↑ and skip the strings on —.')
+  );
+ }else guidance.append(node('p','','Choose your settings before starting. During practice, follow the current chord or beat. Use headphones with the metronome.'),node('p','','Chord dots show fingers 1–4. An open circle means an open string; × means muted.'));
  function moveControl(id,to){const control=get(id);if(!control)return;to.append(control.closest('label')||control.closest('.bar-tempo-control')||control);}
  if(chord){for(let i=0;i<2;i++){
   const p=page('pick'+i),diagram=node('div','mx-picker-diagram'),fields=node('div','mx-fields');

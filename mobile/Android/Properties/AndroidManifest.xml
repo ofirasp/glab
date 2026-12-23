@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="com.android.vending.BILLING"/>
+  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+  <queries><intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent></queries>
+  <application android:hardwareAccelerated="false" android:label="@string/app_name" android:theme="@android:style/Theme.Material.NoActionBar"
+    android:icon="@drawable/guitar" android:allowBackup="false" android:usesCleartextTraffic="false">
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.sharing" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths"/>
+    </provider>
+  </application>
+</manifest>

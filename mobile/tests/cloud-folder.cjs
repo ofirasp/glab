@@ -41,6 +41,8 @@ module.exports=async function checkCloud(browser,url){
   await phone.evaluate(()=>{
    localStorage.setItem('guitar.saved-routines.v1',JSON.stringify([{id:'one',name:'First',steps:[{kind:'rest',seconds:30}]}]));
    localStorage.setItem('guitar.practice-scores.v1',JSON.stringify([{id:123,items:[],score:95}]));
+   localStorage.setItem('guitar.free.songs','["a","b"]');
+   localStorage.setItem('guitar.free.routines','["one"]');
    localStorage.setItem('practice.roomNoise','0.007');
    localStorage.setItem('songs.prefs',JSON.stringify({abc:{capo:5}}));
    localStorage.setItem('guitar-microphone-timing-v1','private');
@@ -59,6 +61,8 @@ module.exports=async function checkCloud(browser,url){
   await send(tablet,'cloudState',{...state,library:'tablet-key'});
   await send(tablet,'done','Ready');
   await exchange(tablet);
+  assert.equal(await tablet.evaluate(()=>localStorage['guitar.free.songs']),'["a","b"]');
+  assert.equal(await tablet.evaluate(()=>localStorage['guitar.free.routines']),'["one"]');
   assert.equal(await tablet.inputValue('#roomNoise'),'0.007');
   assert.equal(await tablet.evaluate(()=>JSON.parse(localStorage['songs.prefs']).abc.capo),5);
   assert.equal(await tablet.evaluate(()=>JSON.parse(localStorage['guitar.saved-routines.v1'])[0].name),'First');

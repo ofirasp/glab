@@ -15,16 +15,14 @@ function build(root,type,position){
  const shape=patterns[type],start=open?0:roots[root],notes=[];
  const fretsByString=open?[[0,1,3],[0,2,3],[0,2,3],[0,2],[0,1,3],[0,1,3]]:shape.frets;
  fretsByString.forEach((frets,string)=>frets.forEach(offset=>{const fret=start+offset,midi=tuning[string]+fret,pc=midi%12,interval=(pc-root+12)%12,spelled=spelling(root,type,interval);notes.push({string,fret,midi,pc,name:spelled.name,octave:Math.floor((midi-spelled.accidental)/12)-1,root:pc===root});}));
- const lastRoot=notes.map(n=>n.root).lastIndexOf(true),ascending=open?notes.slice(notes.findIndex(note=>note.root)):notes.slice(0,lastRoot+1);
- return {root,type,open,name:names[root]+' '+shape.name.toLowerCase(),notes,ascending,minFret:Math.min(...notes.map(n=>n.fret)),maxFret:Math.max(...notes.map(n=>n.fret)),bassMidi:36+root};
+ return {root,type,open,name:names[root]+' '+shape.name.toLowerCase(),notes,ascending:notes,minFret:Math.min(...notes.map(n=>n.fret)),maxFret:Math.max(...notes.map(n=>n.fret)),bassMidi:36+root};
 }
 function sequence(scale,direction){
  const up=scale.ascending;
- if(scale.open){
-  const down=[...scale.notes].reverse();
-  if(direction==='down')return down;
-  // Start on C, descend past it to low E, then return to C on the next loop.
-  if(direction==='both')return [...up,...down.slice(1),...scale.notes.slice(1,scale.notes.length-up.length)];
+ if(scale.open&&direction==='both'){
+  // Keep open C starting on the tonic while traversing the entire position.
+  const start=up.findIndex(note=>note.root);
+  return [...up.slice(start),...up.slice(1,-1).reverse(),...up.slice(0,start)];
  }
  if(direction==='down')return [...up].reverse();
  if(direction==='both')return [...up,...up.slice(1,-1).reverse()];

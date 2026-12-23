@@ -274,3 +274,18 @@ automatic deletion. Review it in Edit. Earlier cloud-only removals remain
 cloud-only. The Import folder is unchanged.
 Previous packages are kept under Guitar Lab/Recovery as ID-based ZIPs.
 Wait for sync to finish before changing a song on another device.
+
+### Guitar Lab Pro on iOS
+
+Free includes warm-ups and chord exercises, scales in C, G and A, preset strumming, 10-minute generated routines, one saved routine, seven days of score history, both demos and two personal songs per library. Pro unlocks every key, custom strumming, 5–60 minute generated routines, all retained score history, unlimited personal songs and saved routines, sharing and importing routines and sharing the displayed PDF. Free users can share score images without a routine link. Removing a personal song frees its slot. Free users can edit or delete their routine and create another. Importing routines requires Pro. When Pro expires, users with more than the Free allowance choose two personal songs and one saved routine to keep active. Other items stay saved and can be removed. Removing an active item frees a spot. Renewing Pro unlocks everything still saved. The import limit applies to new songs and copies, including folder imports. It does not block reprocessing an existing song.
+
+Configure both auto-renewable subscriptions in one Guitar Lab Pro group at the same service level in App Store Connect. Set the storefront prices there. Plans.swift checks each product's billing period and uses StoreKit display prices.
+
+| Product ID | Duration |
+| --- | --- |
+| `com.ofirasp.guitarlab.pro.monthly` | 1 month |
+| `com.ofirasp.guitarlab.pro.yearly` | 1 year |
+
+In App Store Connect, configure a one-week Free Trial introductory offer on Pro Yearly only. Leave Pro Monthly without an introductory offer. The app shows the trial only when StoreKit returns that offer and confirms eligibility. Test eligible and previously subscribed accounts, including switching to Monthly.
+
+Before release, test both purchase periods, cancellation, pending approval, restore on a second device, expiry and revocation in the Apple sandbox. Check Settings → Plans & purchases and the third import from both sources. Include the subscriptions in App Review and update any review notes that describe an entirely free app. The app links to the standard Apple EULA.

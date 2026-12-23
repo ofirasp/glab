@@ -17,7 +17,7 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
     public static async Task<SongRhythm> Analyze(string path, CancellationToken cancellation)
     {
         const int rate = 8000, hop = 80, framesPerSecond = rate / hop;
-#if !IOS
+#if !IOS && !ANDROID
         var info = new ProcessStartInfo("ffmpeg")
         {
             UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true
@@ -30,7 +30,7 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
 #endif
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         timeout.CancelAfter(TimeSpan.FromSeconds(60));
-#if !IOS
+#if !IOS && !ANDROID
         var errors = process.StandardError.ReadToEndAsync();
 #endif
         var frames = new List<(double Pulse, double Bass)>();
@@ -42,7 +42,7 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
         var hann = Enumerable.Range(0, size).Select(i => .5 - .5 * Math.Cos(2 * Math.PI * i / (size - 1))).ToArray();
         try
         {
-#if IOS
+#if IOS || ANDROID
             using var stream = File.OpenRead(path);
 #else
             var stream = process.StandardOutput.BaseStream;
@@ -67,7 +67,7 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
                 }
                 frames.Add((flux, bass));
             }
-#if !IOS
+#if !IOS && !ANDROID
             await process.WaitForExitAsync(timeout.Token);
             if (process.ExitCode != 0) throw new ArgumentException("Could not decode the original MP3.");
 #endif
@@ -76,7 +76,7 @@ public sealed record SongRhythm(double Bpm, string? Meter, double? FirstDownbeat
         {
             throw new ArgumentException("Rhythm analysis timed out.");
         }
-#if !IOS
+#if !IOS && !ANDROID
         finally
         {
             if (!process.HasExited) process.Kill(entireProcessTree: true);

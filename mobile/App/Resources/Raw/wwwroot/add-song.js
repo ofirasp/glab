@@ -38,10 +38,11 @@ const LyricText=(()=>{
 })();
 
 // The two ways to add a song. The computer path continues in the import dialog.
-function AddSong({send,exists,open,computer,create,closed,time}){
+function AddSong({send,exists,copyTitle,open,computer,create,closed,time}){
   const el=id=>document.getElementById(id);
   const box=el('addSong'),words=el('addWords'),name=el('addTitle');
   // The lyrics box appears once there is something to put in it.
+  let showingDuplicate=false;
   let audio=null,pdf=null,folderSong='',editing=false,waiting=false,saving=false;
   function busy(value){
     waiting=value;
@@ -60,9 +61,13 @@ function AddSong({send,exists,open,computer,create,closed,time}){
     el('addPdfName').textContent=pdf?pdf.file:'Choose PDF';
     el('addPdfRemove').hidden=!pdf;
     note('addPdfNote',pdf&&!pdf.readable?'This PDF is a picture. You can read it in the app, but it can’t help find the chords.':'',true);
-    el('addCreate').textContent=found?'Open song':'Create song';
-    el('addCreate').disabled=waiting||!title||(!found&&!audio&&!folderSong);
-    note('addTitleNote',found?'This song is already in your library.':'');
+    showingDuplicate=Boolean(found);
+    el('addExisting').hidden=!found;
+    el('addExisting').disabled=waiting;
+    el('addCreate').textContent=found?'Add as new':'Create song';
+    note('addCopyName',found?(audio?'New copy: “'+copyTitle(title)+'”':'Choose an MP3 to add a new copy.'):'');
+    el('addCreate').disabled=waiting||!title||(!audio&&!folderSong);
+    note('addTitleNote',found?'This title is already in your library. Opening it won’t save your changes.':'');
     const seconds=audio?.duration||0;
     // Most songs have a line every few seconds. Far fewer usually means missing repeats.
     if(count&&seconds>90&&count<seconds/14)
@@ -80,9 +85,11 @@ function AddSong({send,exists,open,computer,create,closed,time}){
     el('addStart').hidden=step!=='start';
     el('addForm').hidden=step!=='form';
     if(!box.open)box.showModal();
-    box.scrollTop=0;
+    el('addFields').scrollTop=0;
   }
+  let folderCopy=false;
   function clear(){
+    folderCopy=false;
     audio=pdf=null;folderSong='';waiting=saving=false;
     name.value=words.value='';editing=false;
     el('addAudioName').textContent='Choose MP3';
@@ -112,7 +119,7 @@ function AddSong({send,exists,open,computer,create,closed,time}){
     }
   }
   for(const button of examples)button.onclick=()=>example(button);
-  el('addPhone').onclick=()=>{clear();form();};
+  el('addPhone').onclick=form;
   el('addComputer').onclick=()=>{box.close('computer');computer();};
   el('addAudio').onclick=()=>{note('addError','');busy(true);send('addPick','audio');};
   el('addText').onclick=()=>{note('addError','');busy(true);send('addPick','text');};
@@ -121,19 +128,27 @@ function AddSong({send,exists,open,computer,create,closed,time}){
   el('addPdfRemove').onclick=()=>{pdf=null;update();};
   el('addWordsRemove').onclick=()=>{words.value='';editing=false;note('addError','');update();};
   el('addBack').onclick=()=>{
-    if(folderSong){box.close('computer');computer();}
+    if(waiting)return;
+    if(folderSong){box.close('computer');computer(folderSong);}
     else show('start');
   };
   el('addClose').onclick=()=>box.close();
   name.oninput=words.oninput=()=>{note('addError','');update();};
+  el('addExisting').onclick=()=>{
+    const id=exists(name.value.trim());
+    if(id){box.close('open');open(id);}
+    else update();
+  };
   el('addCreate').onclick=()=>{
-    const title=name.value.trim(),found=!folderSong&&exists(title);
-    if(found){box.close('open');open(found);return;}
+    const title=name.value.trim();
+    const duplicate=!folderSong&&exists(title);
+    // Recheck after a library refresh before changing the action the user chose.
+    if(Boolean(duplicate)!==showingDuplicate){update();return;}
     const lyrics=words.value.trim();
     saving=true;
     box.close('create');
-    if(folderSong)create('import',{name:folderSong,lyrics});
-    else create('addSong',{title,lyrics,pdf:!!pdf});
+    if(folderSong)create('import',{name:folderSong,lyrics,...(folderCopy?{title}:{})});
+    else create('addSong',{title:duplicate?copyTitle(title):title,lyrics,pdf:!!pdf});
   };
   box.addEventListener('close',()=>{if(!['create','computer','open'].includes(box.returnValue))closed();box.returnValue='';});
   // A picker is above this dialog. Ignore Escape until it answers.
@@ -141,7 +156,10 @@ function AddSong({send,exists,open,computer,create,closed,time}){
   return {
     get open(){return box.open;},
     start(){clear();show('start');},
-    words(source,title){clear();folderSong=source;name.value=title;form();},
+    words(source,title,copy=false){
+      if(source!==folderSong)clear();
+      folderSong=source;folderCopy=copy;name.value=title;form();
+    },
     receive(data){
       if(!box.open)return;
       busy(false);
@@ -169,7 +187,7 @@ function AddSong({send,exists,open,computer,create,closed,time}){
     result(type,text){
       if(!saving)return false;
       if(type==='error'){
-        saving=false;busy(false);note('addError',String(text),true);show('form');
+        saving=false;busy(false);show('form');fail(String(text));
         return true;
       }
       if(type==='done')saving=false;

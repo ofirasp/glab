@@ -422,6 +422,15 @@
     }
     step.songs=[...titles.keys()];step.songTitles=Object.fromEntries(titles);
   };
+  const songSlots=()=>practiceAccess.slots('songs',items);
+  const songFor=id=>items.find(s=>s.id===id||s.auto===id);
+  function availableSong(id){
+    const song=songFor(id);
+    if(!song||songSlots().status(song.id)==='open')return true;
+    if(songSlots().status(song.id)==='choose')songPicker.present(song.id);
+    else practiceAccess.restrict('lockedSong',()=>send('open',id));
+    return false;
+  }
   window.routineSongs=()=>items.map(({id,title})=>({id,title}));
   window.refreshRoutineSongs=()=>send('list');
   let allSongs=false;
@@ -454,6 +463,15 @@
       hint.textContent=items.length ? 'No matching songs.' : 'Tap Add at the top to add a song.';
       list.append(hint);
     }
+    const slots=songSlots();
+    if(items.some(s=>slots.status(s.id)==='choose')){
+      const hint=document.createElement('button');
+      hint.onclick=()=>songPicker.present();
+      hint.className='free-choice';
+      hint.textContent=slots.remaining===2?'Choose your two Free songs  ›':'Choose one more Free song  ›';
+      list.append(hint);
+    }
+    if(active&&!current)songPicker.sync();
     for (const song of rows) {
       const row=document.createElement('div'), favourite=document.createElement('button');
       const title=document.createElement('button'), info=document.createElement('small');
@@ -470,7 +488,15 @@
       favourite.onclick=()=>{edits.put(song.id,'favourite',!star(song));render();};
       title.textContent=song.title;
       title.dir='auto';
-      title.onclick=()=>send('open',song.id);
+      const access=slots.status(song.id);
+      if(access!=='open'){
+        const badge=document.createElement('span');
+        badge.className='song-access';
+        badge.textContent=access==='choose'?'Choose':'🔒 Pro';
+        title.prepend(badge);
+        favourite.disabled=true;
+      }
+      title.onclick=()=>{if(availableSong(song.id))send('open',song.id)};
       row.append(favourite,title);
       info.textContent=[song.backing?'Backing':'',song.pages?song.pages+' pp':'',song.duration?time(song.duration):''].filter(Boolean).join(' · ');
       row.append(info);
@@ -497,18 +523,27 @@
     const dialog=el('manageSong');
     dialog.returnValue='';
     el('manageTitle').textContent=song.title;
-    el('manageHint').textContent='Update vocals, chords, lyrics and PDF timing in place. A supplied backing track is kept.';
-    el('reprocessSong').hidden=!song.audio;
+    el('manageHint').textContent=AddSong.device==='Android device'?
+      'Recheck chords and tempo on this device. Existing vocal and backing tracks are kept.':
+      'Update vocals, chords, lyrics and PDF timing in place. A supplied backing track is kept.';
+    const access=songSlots().status(song.id);
+    el('chooseSong').hidden=access!=='choose';
+    if(access==='choose')el('manageHint').textContent='Choose which two songs to keep active on Free.';
+    if(access==='locked')el('manageHint').textContent='This song is saved. Upgrade to Pro to open it, or remove it below.';
+    el('reprocessSong').hidden=!song.audio||access!=='open';
     el('removeSong').hidden=false;
     el('confirmRemove').hidden=true;
     el('removeSong').onclick=()=>{
       el('manageHint').textContent=!linked?'Remove this song from this '+AddSong.device+'? This can’t be undone. Your original files stay unchanged.':'Remove this song from the shared library on all synced devices? A copy stays in Guitar Lab → Recovery. Your source files stay unchanged.';
-      el('reprocessSong').hidden=el('removeSong').hidden=true;
+      el('chooseSong').hidden=el('reprocessSong').hidden=el('removeSong').hidden=true;
       el('confirmRemove').textContent=linked?'Remove everywhere':'Remove';
       el('confirmRemove').hidden=false;
       dialog.querySelector('[value=cancel]').focus();
     };
     dialog.onclose=()=>{
+      if(dialog.returnValue==='choose'){
+        songPicker.present(song.id);return;
+      }
       if(!['remove','reprocess'].includes(dialog.returnValue))return;
       if(syncing)return status('Wait for sync to finish.');
       busy(true);
@@ -845,7 +880,7 @@
   function open(song) {
     lockBar();
     hideTrackNotice();
-    current=song;
+    current=song;sheet=null;el('sharePdf').hidden=true;
     const step=songStep();
     routineMatch=step?.plan.steps[step.index].kind==='match';
     if(!song.rhythmClock&&validRhythm(song.rhythm)&&!load(baselineKey()))save(baselineKey(),song.rhythm);
@@ -894,6 +929,7 @@
   const importTitles=new Map();
   const importKey=title=>title.trim().normalize('NFC').toLowerCase();
   function openFromImport(id,source){
+    if(!availableSong(id))return;
     openingImport={id,source};
     send('open',id);
   }
@@ -944,11 +980,23 @@
     if(detail.has('songs.pdfZoom')&&restored>=.5&&restored<=3){zoom=restored;applyZoom()}
     if(active&&!current)render();
   });
+  const plans=GuitarPlans(send);
+  const songPicker=practiceAccess.selector('songs',()=>items,render);
+  function refreshLocks(){
+    if(document.body.classList.contains('routine-songs')&&!practiceAccess.canRun(routine?.read()?.plan.id)){
+      window.leaveRoutineSongs('/routines.html?mine=1');return;
+    }
+    if(current&&songSlots().status(songFor(current.id)?.id||current.id)!=='open'){send('close');library();}
+    else if(active&&!current)render();
+  }
+  window.addEventListener('plan-changed',refreshLocks);
+  window.addEventListener('practice-restored',refreshLocks);
   window.songEvent = ({type,data}) => {
+    if(type==='plan')return plans.receive(data);
     if(type==='cloudPractice')return cloudPractice.receive(data);
     if(type==='cloudState'){
       linked=data.linked;cloudFolder=data.folder;phoneKey=data.phone||'';
-      if(data.device)AddSong.device=data.device==='iPad'?'iPad':'iPhone';
+      if(data.device)AddSong.device=data.device;
       el('addPhoneName').textContent='On this '+AddSong.device;
       selectLibrary(data.library);
       if(linked)cloudPractice.connect(data.library);
@@ -979,6 +1027,8 @@
         const label=!/^[.*]\//.test(n)&&names.includes('./'+title(n))?'Import / '+title(n):title(n);
         return new Option(label+(inLibrary(n)?' · In library':''),n);
       }));
+      if(names.includes(returnToSong))choice.value=returnToSong;
+      returnToSong='';
       importState(fresh?fresh+' new '+(fresh===1?'song':'songs')+' found':'No new songs yet. Put each song’s folder inside '+data.folder+', then open this screen again. Cloud files can take a few minutes to arrive.');
       return;
     }
@@ -1019,6 +1069,7 @@
         importTitles.set(key,importTitles.has(key)?null:song.id);
       }
       items=families(data.songs);linked=data.linked;
+      plans.library(data.songs);
       // Older routine steps held IDs only. Remember titles while the files are available.
       function rememberTitles(plans){
         const before=JSON.stringify(plans);
@@ -1034,6 +1085,7 @@
       window.dispatchEvent(new Event('routine-library'));
       if(active&&!syncing)scheduleSync();
       if (!current) library();
+      else refreshLocks();
       return;
     }
     if (!active) return;
@@ -1052,6 +1104,7 @@
         pref(data.id).capo=0;
         save('prefs',prefs);
       }
+      if(songSlots().status(songFor(data.id)?.id||data.id)!=='open'){send('close');library();return;}
       open(data);
       if(imported)importDone(imported);
       else offerTour();
@@ -1073,7 +1126,7 @@
     }
     if (!current) return;
     if(type==='sheet'&&(data.key===el('sheetMode').value||(!sheet&&data.key==='main'))){
-      resetSheet();sheet=data;current.cues=data.cues||[];changeTimeline();
+      resetSheet();sheet=data;el('sharePdf').hidden=false;current.cues=data.cues||[];changeTimeline();
     }
     if(type==='barTime'&&press&&data.tap===press.tap){
       press.sample=data;
@@ -1205,6 +1258,7 @@
     },150);
   });
   el('songsTab').onclick=()=>{
+    songPicker.reset();
     allSongs=false;
     el('songSearch').value='';
     currentPage='songs';active=true;
@@ -1249,14 +1303,29 @@
     if(show)help.scrollTop=0;
     info.setAttribute('aria-expanded',String(show));
   }
-  let songFiles=new Map();
+  let songFiles=new Map(),returnToSong='';
+  function copyTitle(title){
+    let n=2,candidate;
+    do{
+      const suffix=' ('+(n++)+')';
+      candidate=title.slice(0,200-suffix.length).replace(/[\uD800-\uDBFF]$/,'').trimEnd()+suffix;
+    }while(importTitles.has(importKey(candidate)));
+    return candidate;
+  }
   function existingSong(){
     return importTitles.get(importKey(choice.value.replace(/^[.*]\//,'')));
   }
   function updateImportAction(){
-    el('importConfirm').textContent=existingSong()?'Open song':'Add song';
+    const existing=existingSong();
+    el('importConfirm').textContent=existing?'Open existing':'Add song';
+    el('importCopySong').hidden=!existing;
+    el('importCopySong').disabled=syncing;
     const files=songFiles.get(choice.value);
-    el('importFiles').hidden=!files||!!existingSong();
+    el('importFiles').hidden=!files&&!existing;
+    if(existing){
+      el('importFiles').textContent='New copy: “'+copyTitle(choice.selectedOptions[0].value.replace(/^[.*]\//,''))+'”';
+      return;
+    }
     if(files)el('importFiles').textContent='MP3 ✓ · '+(files.pdf?'Chord sheet ✓'+(files.lyrics?' · Lyrics ✓':''):files.lyrics?'Lyrics ✓ · No chord sheet. Add a PDF for better chords.':'No chord sheet or lyrics yet. You can paste lyrics next.');
   }
   choice.onchange=updateImportAction;
@@ -1284,7 +1353,7 @@
   };
   if(host)window.addEventListener('load',()=>send('cloudState'),{once:true});
   function resumeSync(){if(pendingSync&&!syncing){pendingSync=false;scheduleSync();}}
-  const adding=AddSong({send,time,exists:title=>importTitles.get(importKey(title)),closed:resumeSync,
+  const adding=AddSong({send,time,copyTitle,exists:title=>importTitles.get(importKey(title)),closed:resumeSync,
     open:id=>{openFromImport(id,'existing');resumeSync();},
     computer:fromComputer,
     create});
@@ -1295,8 +1364,9 @@
     if(syncing){queued=[action,value];showWork();return;}
     busy(true);showWork();send(action,value);
   }
-  el('songImport').onclick=()=>{adding.start();};
-  function fromComputer(){
+  el('songImport').onclick=()=>plans.add(()=>adding.start());
+  function fromComputer(source=''){
+    returnToSong=source;
     choice.replaceChildren();songFiles.clear();
     el('folderName').textContent=linked?'Select folder again':'Choose folder';
     el('changeFolder').hidden=true;
@@ -1307,20 +1377,23 @@
     if(linked)loadChoices();
   }
   importBox.onclose=()=>{
-    if(importBox.returnValue!=='import'||!choice.value||syncing){
+    const copy=importBox.returnValue==='copy';
+    if((!copy&&importBox.returnValue!=='import')||!choice.value||syncing){
       if(pendingSync&&!syncing){pendingSync=false;scheduleSync();}
       return;
     }
     el('songSearch').value='';
     const existing=existingSong();
-    if(existing){
+    if(existing&&!copy){
       openFromImport(existing,'existing');
       if(pendingSync){pendingSync=false;scheduleSync();}
       return;
     }
     const files=songFiles.get(choice.value);
-    if(files&&!files.lyrics&&!files.pdf)return adding.words(choice.value,choice.value.replace(/^[.*]\//,''));
-    busy(true);showWork();send('import',choice.value);
+    const label=choice.value.replace(/^[.*]\//,'');
+    const title=copy?copyTitle(label):label;
+    if(files&&!files.lyrics&&!files.pdf)return adding.words(choice.value,title,copy);
+    create('import',copy?{name:choice.value,title}:choice.value);
   };
   el('songSearch').oninput=render;
   el('songSort').value=load('order')||'az';
@@ -1367,6 +1440,14 @@
     status('');loop();
   };
   el('focus').onclick=()=>focused(!el('songPlayer').classList.contains('focused'));
+  el('sharePdf').onclick=()=>{
+    const song=current,displayed=sheet;
+    function share(){
+      if(song&&displayed&&current===song&&sheet===displayed)
+        send('sharePdf',{id:song.id,key:displayed.key});
+    }
+    if(!practiceAccess.restrict('pdf',share))share();
+  };
   el('sheetMode').onchange=e=>{
     pref(current.id).sheet=e.target.value;save('prefs',prefs);send('sheet',e.target.value);
   };

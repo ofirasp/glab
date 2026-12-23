@@ -36,6 +36,8 @@
 <link rel="stylesheet" href="feature-tour.css">
 <script defer src="feature-tour.js"></script>
 <script defer src="add-song.js"></script>
+<link rel="stylesheet" href="plans.css">
+<script defer src="plans.js"></script>
 <script defer src="songs.js"></script>
 <link rel="stylesheet" href="practice-mobile.css">
 <script defer src="practice-mobile.js"></script>
@@ -80,6 +82,8 @@
 <h2>Guitar Lab by Bina</h2>
 <p>Privacy policy · December 22, 2026</p>
 <p>The app has no account system, advertising or third-party analytics.</p>
+<h3>Subscriptions</h3>
+<p>Apple handles payment for Guitar Lab Pro. Guitar Lab checks your subscription status with StoreKit on your device. Your payment details and subscription status are never saved to your shared song folder.</p>
 <h3>Microphone</h3>
 <p>The tuner, calibration and listening exercises use microphone input to identify pitch, timing and chords on your device. Guitar Lab does not save or upload your microphone audio. You can turn access off in Settings under Privacy &amp; Security → Microphone. Touch exercises still work.</p>
 <h3>Camera</h3>
@@ -366,8 +370,49 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
 </details>
 </dialog>
+<dialog id="freePicker" class="practicePrefs" aria-labelledby="pickTitle" aria-describedby="pickHelp">
+ <small>FREE PLAN</small>
+ <h2 id="pickTitle"></h2>
+ <p id="pickHelp"></p>
+ <div id="pickList"></div>
+ <p id="pickError" role="alert" hidden></p>
+ <div class="pickActions"><button id="pickLater">Not now</button><button id="pickConfirm" aria-live="polite"></button></div>
+</dialog>
+<dialog id="plans" class="practicePrefs" aria-labelledby="planTitle">
+ <div class="timingHead"><h2 id="planTitle">Guitar Lab <span>Pro</span></h2><button id="planClose" aria-label="Close plans">×</button></div>
+ <div id="planBody">
+  <strong id="planCurrent">Current plan · Free</strong>
+  <p id="planIntro"></p>
+  <table aria-label="Plan comparison">
+   <thead><tr><th scope="col">Features</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Personal songs</th><td>2</td><td>Unlimited</td></tr>
+    <tr><th scope="row">Sync across devices</th><td>✓</td><td>✓</td></tr>
+    <tr><th scope="row">Scale keys</th><td>C, G, A</td><td>All 12</td></tr>
+    <tr><th scope="row">Strumming</th><td>Presets</td><td>+ Custom</td></tr>
+    <tr><th scope="row">Auto routines</th><td>10 min</td><td>5–60 min</td></tr>
+    <tr><th scope="row">Saved routines</th><td>1</td><td>Unlimited</td></tr>
+    <tr><th scope="row">Score history</th><td>7 days</td><td>All saved</td></tr>
+    <tr><th scope="row">Share PDFs &amp; routines, import routines</th><td>—</td><td>✓</td></tr>
+   </tbody>
+  </table>
+  <div id="planOptions">
+   <div class="planChoices">
+    <button id="monthlyPlan"><span>Pro Monthly</span><strong id="monthlyPrice"></strong></button>
+    <button id="yearlyPlan"><span>Pro Yearly</span><small id="trialLabel" hidden>7 days free</small><strong id="yearlyPrice"></strong><small id="yearlyEquivalent" hidden></small><small id="yearlySaving" hidden></small></button>
+   </div>
+   <button id="planBuy" aria-live="polite" disabled>Subscribe</button>
+   <p id="trialRenewal" hidden></p>
+   <p><span id="planCharge">Apple charges your account when you confirm. </span>Your plan renews automatically unless you cancel at least 24 hours before renewal in App Store subscriptions.</p>
+  </div>
+  <button id="planManage" hidden>Manage subscription</button>
+  <p id="planStatus" role="status"></p>
+  <div class="planLinks"><button id="planRetry">Retry</button><button id="planRestore">Restore purchases</button><button id="planPrivacy">Privacy</button><button id="planTerms">Terms of Use</button></div>
+ </div>
+</dialog>
 <dialog class="practicePrefs" id="globalSettings" aria-labelledby="settingsTitle">
  <div class="timingHead"><h2 id="settingsTitle">Settings</h2><button id="settingsExit" aria-label="Close settings">×</button></div>
+ <button id="openPlans">Plans &amp; purchases <span id="planLabel">Free</span></button>
  <button id="openCloud">Sync between devices</button>
  <button id="openCalibration">Mic timing calibration</button>
  <button id="openAudio">Audio settings</button>
@@ -449,6 +494,7 @@ SOFTWARE.</pre>
     <form method="dialog">
       <h2 id="manageTitle" dir="auto"></h2>
       <p id="manageHint"></p>
+      <button value="choose" id="chooseSong" hidden>Choose songs</button>
       <button value="reprocess" id="reprocessSong">Reprocess</button>
       <button type="button" id="removeSong">Remove song…</button>
       <button value="remove" id="confirmRemove" hidden>Remove everywhere</button>
@@ -458,12 +504,14 @@ SOFTWARE.</pre>
   <dialog id="addSong" aria-labelledby="addTitleText">
     <section id="addStart">
       <h2 id="addTitleText">Add song</h2>
+      <p id="freeSlots" hidden></p>
       <button type="button" id="addPhone"><strong id="addPhoneName">On this iPhone</strong><small>Choose an MP3, then add a chord sheet and lyrics.</small></button>
       <button type="button" id="addComputer"><strong>From my computer</strong><small>Put the files in a cloud folder that both can open.</small></button>
       <button type="button" id="addClose">Cancel</button>
     </section>
     <section id="addForm" hidden>
       <header><button type="button" id="addBack" aria-label="Back">‹</button><h2 id="addHeading"></h2></header>
+      <div id="addFields">
       <p id="addAdvice" role="status"></p>
       <div class="addStep" id="addSongStep">
         <h3>Song <small>Required</small></h3>
@@ -501,7 +549,14 @@ Over the bay</pre>
         <div class="addFileRow"><p id="addWordsNote" hidden></p><button type="button" class="addRemove" id="addWordsRemove" aria-label="Remove lyrics" hidden>×</button></div>
       </div>
       <p id="addError" role="alert" hidden></p>
-      <button type="button" id="addCreate" disabled>Create song</button>
+      </div>
+      <div id="addFooter">
+        <p id="addCopyName" role="status" hidden></p>
+        <div class="addRow">
+          <button type="button" id="addExisting" hidden>Open existing</button>
+          <button type="button" id="addCreate" disabled>Create song</button>
+        </div>
+      </div>
     </section>
   </dialog>
   <dialog id="importDialog" aria-labelledby="importTitle">
@@ -550,7 +605,7 @@ My Song.txt</pre></div>
       <select id="importChoice" dir="auto"></select>
       <p id="importFiles" hidden></p>
       <p id="importEmpty" role="status"></p>
-      <div><button value="cancel">Cancel</button><button value="import" id="importConfirm" disabled>Add song</button></div>
+      <div><button value="cancel">Cancel</button><button value="import" id="importConfirm" disabled>Add song</button><button value="copy" id="importCopySong" hidden>Add as new</button></div>
       </section>
     </form>
   </dialog>
@@ -566,7 +621,7 @@ My Song.txt</pre></div>
   <div id="songPlayer" hidden>
     <div id="songReading">
     <button id="extra" hidden aria-controls="sheetBar" aria-expanded="false" aria-label="Show tools">⌄</button>
-    <div id="sheetBar" hidden><button id="barTap" hidden>Bar starts now</button><button id="chordListButton" aria-label="Song chords">Chords</button><button id="paperColor" aria-label="Use lyric colors for PDF">Aa</button><button id="countToggle"></button><button id="loop"></button><button id="follow">Follow</button></div>
+    <div id="sheetBar" hidden><button id="barTap" hidden>Bar starts now</button><button id="chordListButton" aria-label="Song chords">Chords</button><button id="paperColor" aria-label="Use lyric colors for PDF">Aa</button><button id="countToggle"></button><button id="loop"></button><button id="follow">Follow</button><button id="sharePdf" hidden aria-label="Share PDF"></button></div>
     <div id="paper"><div id="sheetScroll"><div id="sheetCanvas"><div id="sheetMark" hidden></div></div></div>
 
     </div>

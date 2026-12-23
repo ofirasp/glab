@@ -93,7 +93,7 @@ public class App : Microsoft.Maui.Controls.Application
         var reset = AVAudioSession.Notifications.ObserveMediaServicesWereReset((_, _) =>
             MainThread.BeginInvokeOnMainThread(() => { PauseAudio(); Restore(); }));
         window.Stopped += (_, _) => PauseAudio();
-        window.Activated += (_, _) => Restore();
+        window.Activated += (_, _) => { songs.RefreshPlan(); Restore(); };
         window.Destroying += (_, _) =>
         {
             destroyed = true;
@@ -101,6 +101,7 @@ public class App : Microsoft.Maui.Controls.Application
             interruption.Dispose();
             reset.Dispose();
             mic.Stop();
+            songs.StopPlans();
             songs.CloseSong();
         };
         return window;

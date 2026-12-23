@@ -84,8 +84,8 @@
    ['[title="New routine"]','Create a routine','Tap + to name your routine, add exercises, set their duration and change the order.'],
    ['.mr-card','Track your progress','After you practice, each routine shows your latest score, personal best and session count. Repeat it to see your progress.'],
    doc.querySelector('[title="Share"]')
-    ? ['[title="Share"]','Share a routine','Tap Share to send a link. Your friend taps the link to preview and import the routine in Guitar Lab.']
-    : ['.mr-card h2','Share a routine','Once you save a routine, tap Share on its card to send a link. Your friend taps the link to preview and import it.']
+    ? ['[title="Share"]','Share a routine','With Pro, tap Share to send a link. Your friend also needs Pro to import the routine.']
+    : ['.mr-card h2','Share a routine','Pro lets you share and import routines using a link. Your friend taps the link to preview and import it.']
   ];
   function rect(selector){
    const node=doc.querySelector(selector);
@@ -165,6 +165,7 @@
  window.routineShareError=()=>frame?.contentWindow?.shareFailed?.();
  window.receiveRoutine=text=>{
   featureTour.close();
+  if(practiceAccess.restrict('sharing',()=>window.receiveRoutine(text)))return true;
   routineInbox.push(text);
   const path='/routines.html?mine=1';
   if(frame?.contentWindow?.checkInbox)frame.contentWindow.checkInbox();
@@ -174,12 +175,24 @@
  };
  window.addEventListener('load',()=>send('routineReady',null));
  window.resumePractice=()=>{if(resume){resume=false;practiceGo('/routines.html');}};
+ function lockedSession(){
+  const id=window.GuitarRoutineSession?.read()?.plan.id;
+  return id&&!practiceAccess.canRun(id);
+ }
+ function checkSession(){
+  if(frame&&(params?.get('from')==='routine'||(frame.title==='routines'&&!params.has('auto')&&!params.has('mine')))&&lockedSession())
+   practiceGo('/routines.html?mine=1');
+ }
+ window.addEventListener('plan-changed',checkSession);
+ window.addEventListener('practice-restored',checkSession);
  window.practiceGo=path=>{
   const url=new URL(path,'https://practice.local');
   if(url.origin!=='https://practice.local')return;
   let key=url.pathname.slice(1).replace(/\.html$/,'');
   if(key==='practice'&&url.searchParams.get('routineExercise')==='changes')key='changes';
   if(key==='practice'&&params?.get('from')==='routine')key='routines';
+  if(((key==='routines'&&!url.searchParams.has('auto')&&!url.searchParams.has('mine'))||url.searchParams.get('from')==='routine')&&lockedSession())
+   return practiceGo('/routines.html?mine=1');
   if(!practicePages[key]&&!['practice','fretboard-map','song-library'].includes(key))return;
   featureTour.close();
   resume=false;life?.abort();host.replaceChildren();frame=null;host.hidden=true;
@@ -202,6 +215,7 @@
  window.setupPractice=w=>{
   const doc=w.document,owner=life.signal;
   w.practiceSearch=params.toString();
+  window.addEventListener('plan-changed',()=>w.dispatchEvent(new w.Event('plan-changed')),{signal:owner});
   w.scorePractice=(...args)=>{
    if(!owner.aborted&&params.get('from')==='routine')PracticeScore.record(...args);
   };
@@ -267,8 +281,9 @@
   const key='practice.minuteHistory';
   const history=JSON.parse(localStorage.getItem(key)||'[]');
   let r,ctl,end;
+  const visibleHistory=()=>history.filter(row=>practiceAccess.visible(Date.parse(row.finished)));
   function scores(first,second){
-   const results=history.filter(x=>x.first===first&&x.second===second||x.first===second&&x.second===first);
+   const results=visibleHistory().filter(x=>x.first===first&&x.second===second||x.first===second&&x.second===first);
    return {last:results[0]?.correctChords??null,best:results.length?Math.max(...results.map(x=>x.correctChords)):null};
   }
   function save(){
@@ -288,7 +303,7 @@
    if(action==='pause'&&r?.status==='running'&&!r.paused){r.paused=true;timer(false);r.pausedAt=performance.now();}
    if(action==='resume'&&r?.status==='running'&&r.paused){end+=performance.now()-r.pausedAt;r.paused=false;timer(true);}
    if(action==='scores')return scores(url.searchParams.get('first'),url.searchParams.get('second'));
-   if(action==='history')return history;
+   if(action==='history')return visibleHistory();
    if(action==='cancel'&&r&&r.status!=='completed'){r.status='cancelled';timer(false);ctl.abort();}
    if(action==='save'&&r?.status==='completed'&&!r.saved)save();
    if(action==='start'){

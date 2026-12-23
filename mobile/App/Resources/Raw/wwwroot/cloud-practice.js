@@ -3,7 +3,7 @@ window.cloudPractice=(()=>{
  const plans='guitar.saved-routines.v1', scores='guitar.practice-scores.v1', patterns='guitar.routine.patterns.v1';
  const lists=new Map([[plans,Infinity],[scores,300],[patterns,Infinity],['practice.minuteHistory',Infinity],['guitar-bar-change-results',100]]);
  const maps=new Set(['songs.prefs','guitar-guess-chord-progress','guitar-strumming-timing-progress']);
- const keys=[...lists.keys(),...maps,'practice.roomNoise','practice.practiceClicks','songs.count','songs.order',
+ const keys=[...lists.keys(),...maps,'guitar.free.songs','guitar.free.routines','practice.roomNoise','practice.practiceClicks','songs.count','songs.order',
   'songs.pdfZoom','songs.lyricPaper','guitar-bar-strumming-patterns-v1','guitar-recent-chord-pairs','strumPreset','guitar-warmup-exercise','guitar-practice-focus'];
  const storage='cloud.records.v1';
  const json=JSON.stringify;

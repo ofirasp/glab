@@ -1,5 +1,6 @@
 (()=>{
  'use strict';
+ const access=parent.practiceAccess;
  const store=GuitarRoutineSession,key='guitar.saved-routines.v1',main=document.querySelector('main');
  const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
  function button(text,action,cls='',label){
@@ -81,17 +82,23 @@
   header.replaceChildren(button('‹',back,'icon','Back'),el('h1',title));content.scrollTop=0;
  }
  function write(next){
-  try{for(const p of next)for(const step of p.steps)parent.resolveSuggestions(step);localStorage.setItem(key,JSON.stringify(next));plans=next;return true;}
-  catch{error.textContent='Could not save. Check device storage.';return false;}
+  try{
+   for(const p of next)for(const step of p.steps)parent.resolveSuggestions(step);
+   localStorage.setItem(key,JSON.stringify(next));plans=next;
+  }catch{
+   error.textContent='Could not save. Check device storage.';return false;
+  }
+  return true;
  }
- function confirmAction(title,action,label){
+ function confirmAction(title,action,label,style='danger'){
   const d=el('dialog'),row=el('div','','mr-actions');
-  row.append(button('Cancel',()=>d.close()),button(label,()=>{d.close();action()},'danger'));
+  row.append(button('Cancel',()=>d.close()),button(label,()=>{d.close();action()},style));
   d.append(el('h2',title),row);main.append(d);d.onclose=()=>{d.remove();checkInbox()};d.showModal();
  }
  const total=steps=>steps.reduce((n,s)=>n+s.seconds,0);
  const describe=steps=>steps.length+' '+(steps.length===1?'exercise':'exercises')+' · '+store.format(total(steps));
  function start(plan){
+  if(!access.canRun(plan.id))return list();
   plan.steps.forEach(parent.resolveSuggestions);
   const session={version:1,plan,index:0,left:plan.steps[0].seconds,deadline:null,active:false,complete:false};
   if(!store.save(session)){error.textContent='Unable to open this routine.';return;}
@@ -104,6 +111,7 @@
   Restart:'M3 4v6h6 M3.4 10a9 9 0 1 1 2 8',
   Edit:'M15 5l4 4 M4 16L17 3a1.4 1.4 0 0 1 2 0l2 2a1.4 1.4 0 0 1 0 2L8 20l-5 1Z',
   'New routine':'M12 4v16 M4 12h16',
+  'Import routine link':'M12 2v13 M7 10l5 5 5-5 M4 15v6h16v-6',
   Share:'M12 15V2 M7 7l5-5 5 5 M7 10H4v11h16V10h-3',
   Delete:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7'
  };
@@ -121,6 +129,20 @@
   plans=JSON.parse(localStorage.getItem(key)||'[]');
   if(header.querySelector('h1')?.textContent==='My Routines'&&!main.querySelector('dialog[open]'))list();
  });
+ window.addEventListener('plan-changed',()=>{
+  if(header.querySelector('.mr-header-tools')&&!main.querySelector('dialog[open]'))list();
+ });
+ const freeNotice='Free includes one saved routine. Delete it anytime to make room for another.';
+ function remove(plan){
+  confirmAction('Delete “'+plan.name+'”?',()=>{
+   const slots=access.slots('routines',plans);
+   if(!write(plans.filter(p=>p.id!==plan.id)))return;
+   slots.forget(plan.id);
+   if(store.read()?.plan.id===plan.id)localStorage.removeItem(store.key);
+   list();
+  },'Delete');
+ }
+ const routinePicker=access.selector('routines',()=>plans,list);
  function list(){
   screen('My Routines',()=>go('/practice.html'));
   const current=store.read();
@@ -129,27 +151,35 @@
    intro.append(el('h2','Create your first routine'),el('p','Choose exercises, set the time for each and suggest songs for chord matching or playback.'));
    content.append(intro);
   }
+  const slots=access.slots('routines',plans);
+  if(plans.some(p=>slots.status(p.id)==='choose'))content.append(el('small','Choose one routine to use on Free. The others stay saved.'));
   for(const plan of plans){
    const card=el('div','','mr-card'),row=el('div','','mr-actions');
    const resume=current?.plan.id===plan.id&&!current.complete&&current.plan.updated===plan.updated;
    card.append(el('h2',plan.name),el('small',describe(plan.steps)),el('p',plan.steps.map(s=>s.title).join('  ›  ')));
+   const mode=slots.status(plan.id);
+   if(mode!=='open'){
+    row.append(mode==='choose'?button('Choose routine',()=>routinePicker.present(plan.id),'primary'):
+     button('🔒 Unlock with Pro',()=>access.restrict('lockedRoutine',list)),
+     tool('Delete',()=>remove(plan),'danger'));
+    card.append(row);content.append(card);continue;
+   }
    row.classList.add('mr-tools');
    if(resume)row.append(tool('Resume',()=>go('/routines.html'),'primary'));
-   row.append(tool(resume?'Restart':'Open',()=>start(plan),resume?'':'primary'),tool('Edit',()=>edit(plan)),tool('Share',()=>share(plan)),tool('Delete',()=>confirmAction('Delete “'+plan.name+'”?',()=>{
-    if(!write(plans.filter(p=>p.id!==plan.id)))return;
-    if(store.read()?.plan.id===plan.id)localStorage.removeItem(store.key);
-    list();
-   },'Delete'),'danger'));
+   row.append(tool(resume?'Restart':'Open',()=>start(plan),resume?'':'primary'),tool('Edit',()=>edit(plan)),tool('Share',()=>share(plan)),tool('Delete',()=>remove(plan),'danger'));
    parent.PracticeScore.card(card,plan);
    card.append(row);content.append(card);
   }
 
   if(current&&!current.plan.id)content.append(button('Copy current plan',()=>edit({name:'',steps:current.plan.steps})));
   const tools=el('div','','mr-tools mr-header-tools');
+  if(parent.androidBack)tools.append(tool('Import routine link',()=>parent.receiveRoutine('')));
   tools.append(tool('Routines tour',()=>parent.routinesTour(document,true)),tool('New routine',()=>edit({name:'',steps:[]}),'primary'));
   header.append(tools);
+  routinePicker.sync();
  }
  function edit(plan){
+  if(!parent.allowRoutine(plans,plan.id,()=>edit(plan)))return;
   draft=JSON.parse(JSON.stringify(plan));draft.steps.forEach(parent.resolveSuggestions);editor();
  }
  function editor(){
@@ -157,6 +187,7 @@
   const name=el('input'),label=el('label','Routine name'),blocks=el('div','','mr-blocks'),summary=el('strong');
   name.value=draft.name;name.placeholder='e.g. Morning practice';name.maxLength=70;name.oninput=()=>draft.name=name.value;
   label.append(name);content.append(label,summary,blocks);
+  if(!draft.id&&!parent.hasPro())summary.after(el('small',freeNotice));
   const steps=draft.steps;
   function update(){summary.textContent=describe(steps)}
   function draw(focus){
@@ -192,6 +223,7 @@
       step.url=url.pathname+url.search;
       step.title='Scales · '+GuitarScales.names[key.value]+' '+GuitarScales.patterns[type.value].name;
      }
+     access.guardSelect(key,'keys',access.freeKey);
      key.onchange=type.onchange=setScale;
      setScale();
     }
@@ -208,9 +240,12 @@
    steps.push({...catalog[kind],kind,seconds:kind==='changes'?60:kind==='rest'?30:120});
    add.value='';draw(steps.length-1);
   };
-  label.after(add);footer.append(button('Save',()=>{
+  label.after(add);footer.append(button('Save',function saveDraft(){
    if(!draft.name.trim()){error.textContent='Enter a routine name.';name.focus();return;}
    if(!steps.length||steps.some(s=>!s.seconds)){error.textContent='Add an exercise and set a positive duration for each step.';return;}
+   if(!parent.allowRoutine(plans,draft.id,saveDraft))return;
+   const reason=access.restrictedStep(steps,StrumPatterns);
+   if(reason&&access.restrict(reason,saveDraft))return;
    const plan={id:draft.id||crypto.randomUUID?.()||String(Date.now()),name:draft.name.trim(),updated:Date.now(),steps,
     minutes:Number((total(steps)/60).toFixed(2)),why:describe(steps)};
    if(write([plan,...plans.filter(p=>p.id!==plan.id)])){
@@ -287,12 +322,13 @@
    const row=el('div','','mr-actions');row.append(tempo.parentElement,meter.parentElement);card.append(row);
   }
   const pattern=pick('Strumming pattern',[],'',v=>step.pattern=v.split(''));
+  const resetSelect=access.guardSelect(pattern,'pattern',v=>access.preset(StrumPatterns,step.meter,v));
   function fill(){
-   step.pattern=StrumPatterns.validate(step.pattern||recent().selected?.[step.meter],step.meter);
+   step.pattern=StrumPatterns.validate(step.pattern||(parent.hasPro()?recent().selected?.[step.meter]:undefined),step.meter);
    const values=rhythmChoices(step.meter);values.add(step.pattern.join(''));
    pattern.replaceChildren();
    for(const v of values)pattern.add(new Option(StrumPatterns.label(v.split(''),step.meter),v));
-   pattern.value=step.pattern.join('');
+   pattern.value=step.pattern.join('');resetSelect();
   }
   fill();
  }
@@ -304,6 +340,7 @@
  };
  window.shareFailed=()=>error.textContent='Could not share this routine. Check its size and settings.';
  function share(plan){
+  if(access.restrict('sharing',()=>share(plan)))return;
   try{
    const json=window.routinePayload(plan);
    for(const b of main.querySelectorAll('.mr-tools [aria-label="Share"]'))b.disabled=true;
@@ -347,12 +384,16 @@
    d.addEventListener('close',()=>window.libraryUpdated=previous);
    render();parent.refreshRoutineSongs();
    function save(copy){
+    if(access.restrict('sharing',()=>save(copy)))return;
     const id=copy?(crypto.randomUUID?.()||String(Date.now())):data.id;
     const name=copy?data.name.slice(0,63)+' (copy)':data.name.trim();
     const plan={id,name,steps,updated:Date.now(),minutes:Number((total(steps)/60).toFixed(2)),why:describe(steps)};
     const old=localStorage.getItem(patternKey);
     try{
      const current=JSON.parse(localStorage.getItem(key)||'[]');
+     if(!parent.allowRoutine(current,id,()=>save(copy),'import'))return;
+     const reason=access.restrictedStep(steps,StrumPatterns);
+     if(reason&&access.restrict(reason,()=>save(copy)))return;
      const added=[...patterns.values()].filter(p=>!rhythmChoices(p.meter).has(p.slots.join('')));
      if(added.length)localStorage.setItem(patternKey,JSON.stringify([...readPatterns(),...added]));
      if(!write([plan,...current.filter(p=>p.id!==id)]))throw Error();
@@ -370,7 +411,7 @@
    cancel.textContent='Close';
    if(raw)body.textContent='Cannot read this routine. Choose a valid .glroutine file or update Guitar Lab.';
    else{
-    body.append(el('p','Could not open the routine. Paste the complete link from the original message or ask for the .glroutine file.'));
+    body.append(el('p',parent.androidBack?'Paste the full routine link to preview it.':'Could not open the routine. Paste the complete link from the original message or ask for the .glroutine file.'));
     const field=el('input');field.type='url';field.placeholder='https://bna.co.il/r/…';field.setAttribute('aria-label','Routine link');
     body.append(field);
     actions.append(button('Preview',()=>{
@@ -387,5 +428,5 @@
   d.showModal();
  };
  list();checkInbox();
- requestAnimationFrame(()=>{if(header.querySelector('.mr-header-tools'))parent.routinesTour(document)});
+ requestAnimationFrame(()=>{if(header.querySelector('.mr-header-tools')&&!parent.document.querySelector('dialog[open]'))parent.routinesTour(document)});
 })();

@@ -115,12 +115,12 @@ sealed partial class SongBridge
         using var doc=new PdfDocument(NSUrl.FromFilename(file));
         return doc.PageCount>0 ? (int)doc.PageCount : throw new IOException("Invalid PDF.");
     }
-    string CreateStaged(string root,JsonObject request)
+    string CreateStaged(string root,JsonObject request,bool pro)
     {
         var files=new List<(string,string)>{("song.mp3",Path.Combine(AddRoot,"song.mp3"))};
         if((bool?)request["pdf"]==true)files.Add(("chords.pdf",Path.Combine(AddRoot,"chords.pdf")));
         if(files.Any(f=>!File.Exists(f.Item2)))throw new IOException("Choose the files again.");
-        return FolderImport.Add(root,(string)request["title"]!,files,ReadFile,Mp3Seconds,PdfPages,WriteCatalog,ProcessSong,(string?)request["lyrics"]);
+        return FolderImport.Add(root,(string)request["title"]!,files,ReadFile,Mp3Seconds,PdfPages,WriteCatalog,ProcessSong,(string?)request["lyrics"],pro);
     }
     // Publish the private library to the player. Its packages need no cloud exchange.
     async Task SyncPhone(string? importedId)

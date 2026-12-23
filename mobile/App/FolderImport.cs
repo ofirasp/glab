@@ -78,6 +78,12 @@ public static class FolderImport
         }
         return (leafName,files);
     }
+    // Android stages only the selected document provider files.
+    internal static string[] SourceFiles(string root,string name)
+    {
+        if(!Folders(root).Contains(name)) throw new IOException("Choose an available song folder.");
+        return Source(root,name).Files.Select(file=>file.Path).ToArray();
+    }
     // Tell the import screen what accompanies each song without reading its media.
     public static JsonArray Details(string root,IEnumerable<string> names)
     {
@@ -173,15 +179,15 @@ public static class FolderImport
     }
 
     public static string Create(string root,string name,Action<string,Action<string>> read,
-        Func<string,double> duration,Func<string,int> pages,Action<string,Action<string>> write,Action<string>? process=null,string? words=null)
+        Func<string,double> duration,Func<string,int> pages,Action<string,Action<string>> write,Action<string>? process=null,string? words=null,string? copyTitle=null,bool pro=false)
     {
         if(!Folders(root).Contains(name)) throw new IOException("Choose an available song folder.");
         var (label,sources)=Source(root,name);
-        return Add(root,label,sources,read,duration,pages,write,process,words);
+        return Add(root,copyTitle??label,sources,read,duration,pages,write,process,words,pro);
     }
     // Words typed or pasted in the app replace a lyrics file.
     public static string Add(string root,string label,IEnumerable<(string Key,string Path)> sources,Action<string,Action<string>> read,
-        Func<string,double> duration,Func<string,int> pages,Action<string,Action<string>> write,Action<string>? process=null,string? words=null)
+        Func<string,double> duration,Func<string,int> pages,Action<string,Action<string>> write,Action<string>? process=null,string? words=null,bool pro=false)
     {
         var title=label.Trim().Normalize();
         if(title.Length is 0 or > 240 || title.Any(char.IsControl)) throw new IOException("Invalid song title.");
@@ -199,6 +205,9 @@ public static class FolderImport
                     File.Copy(p,dest);
                 });
             }
+            // Validate supplied text files. The analyzers read lyrics.txt separately from practice notes.
+            if(files.TryGetValue("lyrics.txt",out var lyrics))
+                _=File.ReadAllText(lyrics,new UTF8Encoding(false,true));
             if(!string.IsNullOrWhiteSpace(words)){
                 if(Encoding.UTF8.GetByteCount(words)>256000)throw new IOException("Lyrics are too long.");
                 File.WriteAllText(files["lyrics.txt"]=Path.Combine(temp.FullName,"lyrics.txt"),words);
@@ -213,8 +222,6 @@ public static class FolderImport
             if(files.TryGetValue("backing.mp3",out var backing)){duration(backing);meta["backingFile"]="backing.mp3";}
             if(files.TryGetValue("chords.pdf",out var pdf)){meta["pdfFile"]="chords.pdf";meta["pages"]=pages(pdf);}
             if(files.TryGetValue("simple.pdf",out var simple)) pages(simple);
-            if(files.TryGetValue("lyrics.txt",out var lyrics))
-                meta["notes"]=File.ReadAllText(lyrics,new UTF8Encoding(false,true));
             File.WriteAllText(Path.Combine(temp.FullName,"song.json"),meta.ToJsonString());
             process?.Invoke(temp.FullName);
             var initialize=NewLibrary(root);
@@ -233,6 +240,9 @@ public static class FolderImport
                     if((int?)catalog["version"]!=1 || catalog["songs"] is not JsonArray songs) throw new IOException("Invalid library.");
                     if(songs.Any(s=>(string?)s!["id"]==id || string.Equals(((string?)s["title"])?.Normalize(),title,StringComparison.OrdinalIgnoreCase)))
                         throw new IOException("Already in library. No files replaced.");
+                    // Recheck inside the coordinated write in case another device added a song.
+                    if(!pro && songs.Count>=2)
+                        throw new IOException("Free includes two personal songs per library. Upgrade in Settings to add more.");
                     var target=Path.Combine(destDir.FullName,id+".zip");
                     if(File.Exists(target)) throw new IOException("Existing package. Sync and try again.");
                     (catalog["removed"] as JsonObject)?.Remove(id);

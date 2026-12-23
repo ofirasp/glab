@@ -9,7 +9,7 @@
     <ApplicationTitle>Guitar Lab</ApplicationTitle>
     <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>59</ApplicationVersion>
+    <ApplicationVersion>65</ApplicationVersion>
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
     <WebRoot>../../src/GuitarPracticeLab.Web/wwwroot</WebRoot>
   </PropertyGroup>
@@ -23,12 +23,12 @@
     <ProcessingArch Condition="'$(RuntimeIdentifier)'=='iossimulator-x64'">x86_64</ProcessingArch>
   </PropertyGroup>
   <ItemGroup>
-    <NativeReference Include="$(ProcessingLib)" Kind="Static" ForceLoad="true" Frameworks="Vision CoreGraphics CoreText ImageIO Accelerate AVFoundation PDFKit CoreML AudioToolbox" />
+    <NativeReference Include="$(ProcessingLib)" Kind="Static" ForceLoad="true" Frameworks="Vision CoreGraphics CoreText ImageIO Accelerate AVFoundation PDFKit CoreML AudioToolbox StoreKit" />
   </ItemGroup>
-  <Target Name="BuildSongProcessing" BeforeTargets="PrepareForBuild" Inputs="RiffScan.swift;SongProcessing.m;AutoSheet.m;OnDeviceAudio.m;$(MSBuildProjectFullPath)" Outputs="$(ProcessingLib)">
+  <Target Name="BuildSongProcessing" BeforeTargets="PrepareForBuild" Inputs="Plans.swift;RiffScan.swift;SongProcessing.m;AutoSheet.m;OnDeviceAudio.m;$(MSBuildProjectFullPath)" Outputs="$(ProcessingLib)">
     <MakeDir Directories="obj/$(Configuration)/$(RuntimeIdentifier)" />
     <Exec Command="xcrun --sdk $(ProcessingSdk) clang -arch $(ProcessingArch) -target $(ProcessingArch)-apple-ios16.0$(ProcessingSuffix) -O3 -fobjc-arc -c SongProcessing.m -o &quot;$(ProcessingLib).o&quot;" />
-    <Exec Command="xcrun --sdk $(ProcessingSdk) swiftc -parse-as-library -O -target $(ProcessingArch)-apple-ios16.0$(ProcessingSuffix) -emit-object RiffScan.swift -o &quot;$(ProcessingLib).swift.o&quot;" />
+    <Exec Command="xcrun --sdk $(ProcessingSdk) swiftc -parse-as-library -O -target $(ProcessingArch)-apple-ios16.0$(ProcessingSuffix) -whole-module-optimization -emit-object RiffScan.swift Plans.swift -o &quot;$(ProcessingLib).swift.o&quot;" />
     <Exec Command="xcrun ar rcs &quot;$(ProcessingLib)&quot; &quot;$(ProcessingLib).o&quot; &quot;$(ProcessingLib).swift.o&quot;" />
   </Target>
   <Target Name="ValidateAudioModels" BeforeTargets="PrepareForBuild" Condition="'$(RuntimeIdentifier)' != 'iossimulator-x64'">
