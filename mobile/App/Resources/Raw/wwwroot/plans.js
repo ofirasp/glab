@@ -211,7 +211,8 @@ function GuitarPlans(send) {
   }
   $('openPlans').onclick=()=>show(null);
   $('planClose').onclick=()=>box.close();
-  box.onclose=()=>{resume=null;};
+  // A previous close event can arrive after a new routine prompt opens.
+  box.onclose=()=>{if(!box.open)resume=null;};
   for(const id of periods)$(id+'Plan').onclick=()=>{selected=id;render();};
   $('planBuy').onclick=()=>{
     if(active()||state.loading||!state[selected]||waiting||state.busy)return;
