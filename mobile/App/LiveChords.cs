@@ -1,8 +1,20 @@
 namespace GuitarLab.Mobile;
 
-sealed class LiveChords(IEnumerable<string> names, int shift, bool stream=false, double threshold=.004)
+sealed class LiveChords(IEnumerable<string> names, int shift, bool stream=false, double threshold=.004, bool clean=false)
 {
-    readonly List<GuitarChord> candidates=Candidates(names,shift);
+    readonly List<GuitarChord> candidates=clean ? CleanShape(names) : Candidates(names,shift);
+    readonly GuitarPitch? pitch=clean ? new GuitarPitch(ChordDetector.Rate) : null;
+    readonly float[] noteBlock=new float[ChordDetector.Hop];
+    int block;
+    double energy;
+
+    // Use the actual fretted pitches, including alternate tunings, capo and omitted strings.
+    static List<GuitarChord> CleanShape(IEnumerable<string> targets)
+    {
+        var notes=targets.Select(n=>int.TryParse(n,out int midi)?midi:-1)
+            .Where(n=>n>=0 && n<=127).Select(n=>n%12).Distinct().ToArray();
+        return notes.Length<2 ? [] : [new GuitarChord("clean",notes,notes)];
+    }
     readonly ChordDetector detector=new();
     readonly double[] window=new double[ChordDetector.Size];
     int count,busy,pcmCount;
@@ -19,7 +31,17 @@ sealed class LiveChords(IEnumerable<string> names, int shift, bool stream=false,
             if(phase<rate)continue;
             phase-=rate;
             double value=sum/samples;sum=0;samples=0;
-            if(stream){
+            if(pitch!=null){
+                noteBlock[pcmCount++]=(float)value;
+                energy+=value*value;
+                if(pcmCount==noteBlock.Length){
+                    block++;
+                    var level=(int)Math.Round(100000*Math.Sqrt(energy/pcmCount));
+                    pitch.Feed(noteBlock,hz=>report($"note:{block}:{(int)Math.Round(hz*100)}:{level}"));
+                    pcmCount=0;
+                    energy=0;
+                }
+            } else if(stream){
                 pcm[pcmCount++]=(short)Math.Clamp(value*32767,-32768,32767);
                 if(pcmCount==pcm.Length){
                     pcmCount=0;
@@ -31,11 +53,17 @@ sealed class LiveChords(IEnumerable<string> names, int shift, bool stream=false,
             if(count<window.Length)continue;
             if(Interlocked.Exchange(ref busy,1)==0) {
                 var frame=(double[])window.Clone();
+                int frameEnd=block;
                 _=Task.Run(()=>{
                     try {
                         var (_,chroma)=detector.Measure(frame,threshold);
                         var chord=chroma==null?null:MatchLive(chroma,candidates);
-                        if(stream||chord!=null)report(chord??"");
+                        if(clean){
+                            // A single ringing note isn't a failed strum.
+                            bool multiple=chroma!=null && chroma.Max()>1e-9 &&
+                                chroma.Count(v=>v>=chroma.Max()*.16)>=2;
+                            report($"strum:{frameEnd}:{(chord!=null?1:multiple?0:-1)}");
+                        } else if(stream||chord!=null)report(chord??"");
                     } finally { Volatile.Write(ref busy,0); }
                 });
             }

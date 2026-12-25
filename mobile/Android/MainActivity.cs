@@ -8,7 +8,17 @@ using WebView = Android.Webkit.WebView;
 
 namespace GuitarLab.Mobile;
 
-[Activity(MainLauncher=true, Exported=true, ConfigurationChanges=ConfigChanges.Orientation |
+[IntentFilter(["android.intent.action.VIEW"],Categories=["android.intent.category.DEFAULT","android.intent.category.BROWSABLE"],
+    DataScheme="https",DataHost="bna.co.il",DataPathPattern="/r/....................",AutoVerify=true)]
+[IntentFilter(["android.intent.action.VIEW"],Categories=["android.intent.category.DEFAULT","android.intent.category.BROWSABLE"],
+    DataScheme="https",DataHost="bna.co.il",DataPath="/r/demo",AutoVerify=true)]
+[IntentFilter(["android.intent.action.VIEW","android.intent.action.SEND"],Categories=["android.intent.category.DEFAULT"],
+    DataMimeTypes=["application/vnd.guitarlab.routine","application/octet-stream"])]
+// Samsung My Files may omit the MIME type for unknown extensions. Its Downloads
+// view uses numeric MediaStore IDs, so validate the display name before reading.
+[IntentFilter(["android.intent.action.VIEW"],Categories=["android.intent.category.DEFAULT"],
+    DataScheme="content",DataHost="media",DataPathPrefix="/external/file/",DataMimeType="*/*")]
+[Activity(MainLauncher=true, LaunchMode=LaunchMode.SingleTask, Exported=true, ConfigurationChanges=ConfigChanges.Orientation |
     ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden |
     ConfigChanges.SmallestScreenSize)]
 public sealed partial class MainActivity : Activity
@@ -42,6 +52,7 @@ public sealed partial class MainActivity : Activity
         root.AddView(web);
         SetContentView(root);
         root.SetOnApplyWindowInsetsListener(new Insets());
+        if(state==null)AcceptRoutine(Intent);
         web.Post(()=>web.LoadUrl(Origin+"index.html"));
     }
 
@@ -60,6 +71,23 @@ public sealed partial class MainActivity : Activity
     // Never expose the native bridge to a remote document, including iframe requests.
     sealed class LocalContent(MainActivity host) : WebViewClient
     {
+        // Serve only bundled scale loops on a virtual HTTPS origin. Keep file
+        // access disabled and never forward missing tracks to the network.
+        public override WebResourceResponse? ShouldInterceptRequest(WebView? view, IWebResourceRequest? request)
+        {
+            if(request?.Url?.Host!="appassets.androidplatform.net")return base.ShouldInterceptRequest(view,request);
+            var path=request.Url.Path??"";
+            if(request.Method=="GET" && System.Text.RegularExpressions.Regex.IsMatch(path,
+                @"\A/loops/(major|minor)-([0-9]|1[01])\.mp3\z")){
+                try{
+                    var audio=host.Assets!.Open("wwwroot"+path);
+                    return new WebResourceResponse("audio/mpeg",null,200,"OK",
+                        new Dictionary<string,string>{{"Access-Control-Allow-Origin","null"}},audio);
+                }catch(Java.IO.IOException){ /* Return a local 404 below. */ }
+            }
+            return new WebResourceResponse("text/plain","utf-8",404,"Not Found",
+                new Dictionary<string,string>{{"Access-Control-Allow-Origin","null"}},Stream.Null);
+        }
         public override bool ShouldOverrideUrlLoading(WebView? view, IWebResourceRequest? request) =>
             request?.Url?.ToString()!=Origin+"index.html";
         public override void OnPageFinished(WebView? view, string? url)
@@ -83,7 +111,7 @@ public sealed partial class MainActivity : Activity
             if(host.IsDestroyed || host.IsFinishing)return;
             try {
                 var cmd=JsonNode.Parse(message)!;
-                host.Command((string)cmd["action"]!,cmd["value"]);
+                host.CheckAction((string)cmd["action"]!,cmd["value"]);
             } catch(System.Exception error) {
                 Android.Util.Log.Warn("GuitarLab",error.ToString());
                 host.Emit("error","Could not complete this action.");
@@ -97,7 +125,7 @@ public sealed partial class MainActivity : Activity
     }
 
     protected override void OnResume(){
-        base.OnResume();foreground=true;web.OnResume();if(billing!=null)RefreshPlans();
+        base.OnResume();foreground=true;web.OnResume();OfferRoutine();if(billing!=null)RefreshPlans();
     }
     protected override void OnPause(){
         foreground=false;

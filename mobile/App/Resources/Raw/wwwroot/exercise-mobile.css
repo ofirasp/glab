@@ -59,7 +59,7 @@ body.mobile-exercise main{display:block!important;max-width:1100px;height:auto!i
 .mobile-exercise .mx-choice{display:grid;gap:6px;padding:10px 2px;min-width:0;font-size:17px;font-weight:650}
 .mobile-exercise .mx-choice select{width:100%;min-width:0;min-height:44px;font-size:16px}
 .mobile-exercise .mx-strokes{letter-spacing:1px;font-size:clamp(19px,5vw,26px);white-space:pre;color:#ffdc89}
-#cleanPanel #cleanStrings{display:block;color:#a8d8ff;font-weight:600;text-align:center;padding:6px}
+
 .mobile-exercise .mx-strokes{display:grid;width:100%;gap:3px;white-space:normal}
 .mobile-exercise .mx-strokes button{display:grid;place-items:center;background:#233950;border:1px solid #405874;min-width:0;width:100%;padding:3px 0;min-height:48px;color:#ffda80;font-size:23px;line-height:1;border-radius:8px}
 .mobile-exercise .mx-strokes small{font-size:12px;color:#c2d3e8}
@@ -88,3 +88,17 @@ body.mobile-exercise.guitar-routine-open .mx-shell{box-sizing:border-box;min-hei
  body.mobile-exercise.guitar-routine-open .mx-setup-grid{overflow-y:auto;gap:12px;flex:1;align-content:start}
  body.mobile-exercise.guitar-routine-open .mx-page>.mx-primary{flex-shrink:0}
 }
+
+/* Chord Clean Check */
+#cleanFeedback{align-self:center;min-width:0;text-align:center}
+#cleanFeedback #message{height:auto;margin:6px 0;min-height:1.5em;font-size:17px;line-height:1.35;font-weight:550;white-space:normal;color:#c3d5e9}
+#cleanFeedback #message[data-result=hit],#cleanCount,#cleanGrade{color:#87ebbd}
+#cleanFeedback #message[data-result=miss]{color:#ffaba2}
+#cleanGrade{display:block;font-size:21px}
+#cleanInfo{margin-left:auto;min-width:44px;height:44px;padding:0;font-size:26px;color:#a6d9ff}
+#cleanHelp{box-sizing:border-box;width:min(92vw,420px);max-height:88dvh;overflow:auto;background:#14243a;color:#eef5ff;border:1px solid #597894;border-radius:18px;padding:20px;line-height:1.45;font-size:16px}
+#cleanHelp::backdrop{background:#030b18cc}
+#cleanHelp h2{margin:0;font-size:22px}
+#cleanHelp button{width:100%;background:#2366ac;color:white}
+#cleanPrompt[data-result=hit]{color:#87ebbd}
+#cleanPrompt[data-result=miss]{color:#ffaba2}

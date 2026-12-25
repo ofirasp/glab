@@ -25,3 +25,11 @@
   #tourCard p {font-size:14px;margin:0 0 4px}
   #featureTour #tourActions button {height:36px}
 }
+
+/* Leave both demo rows visible on short landscape screens. */
+@media (max-height:360px) and (orientation:landscape) {
+  body:has(#songs:not([hidden]) #library:not([hidden])) #tourCard {
+    width:640px;flex-direction:row;align-items:center;gap:10px;padding:6px 12px;
+  }
+  body:has(#songs:not([hidden]) #library:not([hidden])) #tourActions {flex:none}
+}

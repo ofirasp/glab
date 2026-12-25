@@ -657,9 +657,6 @@ body.routine-songs #songs{box-sizing:border-box;bottom:52px}
 #songs #addSong .addRemove {flex:none;margin-left:auto;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;color:#ff8585;font-size:26px;line-height:1}
 #songs #addSong #addCreate {background:#2766ab;font-weight:650}
 #songs #addSong button:disabled {opacity:.48}
-#songs #firstSong {display:grid;gap:4px;width:calc(100% - 24px);margin:14px 12px;padding:14px;text-align:left;border:1px dashed #6f8bab;border-radius:12px;background:#1b3047;color:#edf3ff}
-#songs #firstSong strong {font-size:17px}
-#songs #firstSong small {font-size:14px;color:#c5d6e9}
 #importFiles {margin:8px 0 0;font-size:15px;color:#99decf}
 #addSong:has(#addForm:not([hidden])) {overflow:hidden}
 #addSong #addForm {grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(92svh - 38px)}

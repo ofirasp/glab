@@ -69,6 +69,9 @@ public sealed partial class MainActivity
                 var clip=(Android.Content.ClipboardManager?)GetSystemService(ClipboardService);
                 AddReply("paste",new JsonObject{["text"]=clip?.PrimaryClip?.GetItemAt(0)?.Text??""});break;
             case "cloudState":CloudState();break;
+            case "drivePick":PickDrive();break;
+            case "driveConnect":ConnectDrive(value as JsonObject);break;
+            case "driveDisconnect":DisconnectDrive();break;
             case "choose":choosingEdits=value as JsonObject;Pick(PickFolder);break;
             case "cloudPractice":Practice(value!.AsObject());break;
             case "sync":case "imports":case "import":case "addSong":case "removeSong":case "reprocess":
@@ -97,7 +100,8 @@ public sealed partial class MainActivity
             case "timingRoute":Emit("timingRoute",new JsonObject{["key"]="android",["label"]="Android audio"});break;
             case "routinePaste":case "routineLink":case "sharePdf":case "scoreShare":
                 ShareAction(action,value);break;
-            case "routineReady":case "timingClose":break;
+            case "routineReady":routineReady=true;OfferRoutine();break;
+            case "timingClose":break;
             case "refreshRiffs":RefreshRiffs();break;
             case "pickImage":ChoosePhoto((string)value!);break;
             case "imageEdit":ImageUpdate(value!.AsObject());break;

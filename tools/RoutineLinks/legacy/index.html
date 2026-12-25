@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14213d">
+<meta property="og:title" content="Guitar Lab practice routine">
+<meta property="og:description" content="Tap to open this routine in Guitar Lab.">
+<title>Guitar Lab practice routine</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 24px 20px 40px; background: #14213d; color: #fff;
+         font: 18px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 460px; margin: 0 auto; }
+  .lang { text-align: end; }
+  select { font: inherit; font-size: 16px; color: #fff; background: #22345c; border: 1px solid #5b6f9c; border-radius: 8px; padding: 8px; }
+  .pick { display: block; width: 84px; margin: 28px auto 12px; }
+  h1 { font-size: 28px; line-height: 1.25; text-align: center; margin: 0 0 10px; }
+  .lead { text-align: center; color: #d5ddf0; margin: 0 0 24px; }
+  .store { display: block; margin: 12px 0; padding: 15px; border-radius: 12px; text-align: center;
+           font-weight: 600; text-decoration: none; background: #ffdf8e; color: #14213d; }
+  .store.soon { background: transparent; color: #d5ddf0; border: 1px solid #5b6f9c; font-weight: 400; }
+  .card { background: #1d2e54; border-radius: 14px; padding: 18px 20px; margin-top: 26px; }
+  h2 { font-size: 19px; margin: 0 0 8px; }
+  ol { margin: 0; padding-inline-start: 24px; }
+  li { margin: 6px 0; }
+  .have { color: #d5ddf0; font-size: 16px; margin: 20px 4px 0; }
+  details {text-align:center;color:#d5ddf0;font-size:16px}
+  summary {padding:10px;cursor:pointer}
+  details a {display:inline-block;padding:10px;color:#ffdf8e}
+  .pro {color:#98ebce;text-align:center;font-weight:600}
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="lang"><select id="lang" aria-label="Language" hidden></select></div>
+  <svg class="pick" viewBox="0 0 100 110" aria-hidden="true">
+    <path d="M50 4C76 4 96 12 96 30c0 26-28 76-46 76S4 56 4 30C4 12 24 4 50 4z" fill="#ffdf8e"/>
+    <circle cx="50" cy="44" r="18" fill="#14213d"/>
+    <path d="M42 28v32M50 26v36M58 28v32" stroke="#ffdf8e" stroke-width="2"/>
+    <path d="M40 74h20" stroke="#14213d" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <h1 data-t="title">Someone shared a practice routine with you</h1>
+  <p class="lead" data-t="lead">Open it in Guitar Lab, the guitar practice app.</p>
+  <p class="lead" data-t="desktop" id="desktop" hidden>Open this link on your phone or tablet.</p>
+
+  <p class="pro" data-t="pro">Importing a routine requires Guitar Lab Pro.</p>
+  <a class="store" href="https://guitar-lab.ofiras411975.chatgpt.site/" rel="noreferrer" data-t="explore">Explore Guitar Lab</a>
+  <a class="store soon" id="ios">iPhone and iPad: coming soon</a>
+  <a class="store soon" id="android">Android: coming soon</a>
+
+  <details id="stores"><summary data-t="check">Check store availability</summary>
+    <div data-t="notice">Store pages may be unavailable until launch.</div>
+    <a href="https://apps.apple.com/app/id6847599849" rel="noreferrer">App Store</a>
+    <a href="https://play.google.com/store/apps/details?id=com.ofirasp.guitarlab" rel="noreferrer">Google Play</a>
+  </details>
+  <div class="card">
+    <h2 data-t="how">How to open it</h2>
+
+    <ol id="steps">
+      <li data-t="s1">Install Guitar Lab.</li>
+      <li data-t="s2">Go back to the message with the link.</li>
+      <li data-t="s3">Tap the link again. The routine opens in the app.</li>
+    </ol>
+    <p data-t="paste" id="paste" hidden></p>
+  </div>
+  <p id="have" class="have" data-t="have">Already have Guitar Lab? Update it to the latest version, then tap the link in the message again.</p>
+</main>
+
+<script>
+/* Paste the store links between the quotes when the app is published.
+   While a link is empty, the page says "coming soon" for that device. */
+var APP_STORE   = "";
+var GOOGLE_PLAY = "";
+
+var T = {
+ en:{explore:"Explore Guitar Lab",pro:"Importing a routine requires Guitar Lab Pro.",check:"Check store availability",notice:"Store pages may be unavailable until launch.",paste:"On Android, tap the shared link or open a downloaded .glroutine file with Guitar Lab. On older versions, paste the link in My Routines using Import routine link.",n:"English",title:"Someone shared a practice routine with you",lead:"Open it in Guitar Lab, the guitar practice app.",desktop:"Open this link on your phone or tablet.",ios:"Download on the App Store",android:"Get it on Google Play",iosSoon:"iPhone and iPad: coming soon",androidSoon:"Android: coming soon",how:"How to open it",s1:"Install Guitar Lab.",s2:"Go back to the message with the link.",s3:"Tap the link again. The routine opens in the app.",have:"Already have Guitar Lab? Update it to the latest version, then tap the link in the message again."},
+ es:{explore:"Descubre Guitar Lab",pro:"Para importar una rutina necesitas Guitar Lab Pro.",check:"Consultar disponibilidad",notice:"Es posible que las páginas de las tiendas no estén disponibles hasta el lanzamiento.",paste:"En Android, abre el archivo .glroutine con Guitar Lab o pega el enlace en My Routines.",n:"Español",title:"Alguien compartió contigo una rutina de práctica",lead:"Ábrela en Guitar Lab, la app para practicar guitarra.",desktop:"Abre este enlace en tu teléfono o tableta.",ios:"Descargar en el App Store",android:"Descargar en Google Play",iosSoon:"iPhone y iPad: próximamente",androidSoon:"Android: próximamente",how:"Cómo abrirla",s1:"Instala Guitar Lab.",s2:"Vuelve al mensaje con el enlace.",s3:"Toca el enlace otra vez. La rutina se abrirá en la app.",have:"¿Ya tienes Guitar Lab? Actualízala a la última versión y vuelve a tocar el enlace del mensaje."},
+ fr:{explore:"Découvrir Guitar Lab",pro:"Guitar Lab Pro est nécessaire pour importer une routine.",check:"Vérifier la disponibilité",notice:"Les pages des boutiques peuvent être indisponibles avant le lancement.",paste:"Sur Android, ouvrez le fichier .glroutine dans Guitar Lab ou collez le lien dans My Routines.",n:"Français",title:"On a partagé un exercice de guitare avec vous",lead:"Ouvrez-le dans Guitar Lab, l’app pour travailler la guitare.",desktop:"Ouvrez ce lien sur votre téléphone ou votre tablette.",ios:"Télécharger dans l’App Store",android:"Disponible sur Google Play",iosSoon:"iPhone et iPad : bientôt disponible",androidSoon:"Android : bientôt disponible",how:"Comment l’ouvrir",s1:"Installez Guitar Lab.",s2:"Revenez au message contenant le lien.",s3:"Touchez à nouveau le lien. L’exercice s’ouvre dans l’app.",have:"Vous avez déjà Guitar Lab ? Installez la dernière version, puis touchez à nouveau le lien du message."},
+ de:{explore:"Guitar Lab entdecken",pro:"Zum Importieren einer Übungsroutine brauchst du Guitar Lab Pro.",check:"Verfügbarkeit prüfen",notice:"Die Store-Seiten sind eventuell erst ab Veröffentlichung verfügbar.",paste:"Öffne die .glroutine-Datei unter Android mit Guitar Lab oder füge den Link in My Routines ein.",n:"Deutsch",title:"Jemand hat eine Übungsroutine mit dir geteilt",lead:"Öffne sie in Guitar Lab, der App zum Gitarreüben.",desktop:"Öffne diesen Link auf deinem Handy oder Tablet.",ios:"Im App Store laden",android:"Bei Google Play laden",iosSoon:"iPhone und iPad: demnächst",androidSoon:"Android: demnächst",how:"So öffnest du sie",s1:"Installiere Guitar Lab.",s2:"Geh zurück zur Nachricht mit dem Link.",s3:"Tippe erneut auf den Link. Die Routine öffnet sich in der App.",have:"Du hast Guitar Lab schon? Aktualisiere die App und tippe dann erneut auf den Link in der Nachricht."},
+ pt:{explore:"Conheça o Guitar Lab",pro:"Para importar uma rotina, você precisa do Guitar Lab Pro.",check:"Verificar disponibilidade",notice:"As páginas das lojas podem ficar indisponíveis até o lançamento.",paste:"No Android, abra o arquivo .glroutine no Guitar Lab ou cole o link em My Routines.",n:"Português",title:"Alguém compartilhou uma rotina de prática com você",lead:"Abra no Guitar Lab, o app para praticar guitarra e violão.",desktop:"Abra este link no seu celular ou tablet.",ios:"Baixar na App Store",android:"Disponível no Google Play",iosSoon:"iPhone e iPad: em breve",androidSoon:"Android: em breve",how:"Como abrir",s1:"Instale o Guitar Lab.",s2:"Volte à mensagem com o link.",s3:"Toque no link novamente. A rotina abre no app.",have:"Já tem o Guitar Lab? Atualize para a versão mais recente e toque novamente no link da mensagem."},
+ ru:{explore:"О приложении Guitar Lab",pro:"Для импорта программы нужен Guitar Lab Pro.",check:"Проверить доступность",notice:"До выпуска приложения страницы магазинов могут быть недоступны.",paste:"На Android откройте файл .glroutine в Guitar Lab или вставьте ссылку в My Routines.",n:"Русский",title:"С вами поделились программой занятий",lead:"Откройте её в Guitar Lab — приложении для занятий на гитаре.",desktop:"Откройте эту ссылку на телефоне или планшете.",ios:"Загрузить в App Store",android:"Скачать в Google Play",iosSoon:"iPhone и iPad: скоро",androidSoon:"Android: скоро",how:"Как открыть",s1:"Установите Guitar Lab.",s2:"Вернитесь к сообщению со ссылкой.",s3:"Нажмите на ссылку ещё раз. Программа откроется в приложении.",have:"Guitar Lab уже установлен? Обновите его до последней версии и снова нажмите на ссылку в сообщении."},
+ he:{explore:"הכירו את Guitar Lab",pro:"כדי לייבא תוכנית אימון צריך מנוי Guitar Lab Pro.",check:"בדיקת זמינות בחנויות",notice:"ייתכן שדפי החנויות לא יהיו זמינים עד ההשקה.",paste:"באנדרואיד אפשר לפתוח קובץ ‎.glroutine ישירות ב-Guitar Lab או להדביק את הקישור ב-My Routines.",n:"עברית",rtl:1,title:"שיתפו איתך תוכנית אימון",lead:"אפשר לפתוח אותה ב‑Guitar Lab, אפליקציה לתרגול גיטרה.",desktop:"יש לפתוח את הקישור בטלפון או בטאבלט.",ios:"הורדה מ‑App Store",android:"הורדה מ‑Google Play",iosSoon:"iPhone ו‑iPad: בקרוב",androidSoon:"Android: בקרוב",how:"איך פותחים",s1:"מתקינים את Guitar Lab.",s2:"חוזרים להודעה עם הקישור.",s3:"לוחצים שוב על הקישור. התוכנית תיפתח באפליקציה.",have:"כבר יש לך Guitar Lab? יש לעדכן לגרסה האחרונה וללחוץ שוב על הקישור שבהודעה."},
+ ar:{explore:"اكتشف Guitar Lab",pro:"يتطلب استيراد برنامج التدريب اشتراكًا في Guitar Lab Pro.",check:"التحقق من التوفر",notice:"قد لا تتوفر صفحات المتاجر قبل الإطلاق.",paste:"على Android، افتح ملف ‎.glroutine باستخدام Guitar Lab أو الصق الرابط في My Routines.",n:"العربية",rtl:1,title:"شارك أحدهم معك برنامج تدريب",lead:"افتحه في Guitar Lab، تطبيق التدرّب على الغيتار.",desktop:"افتح هذا الرابط على هاتفك أو جهازك اللوحي.",ios:"التنزيل من App Store",android:"التنزيل من Google Play",iosSoon:"iPhone وiPad: قريبًا",androidSoon:"Android: قريبًا",how:"طريقة الفتح",s1:"ثبّت Guitar Lab.",s2:"ارجع إلى الرسالة التي تحتوي على الرابط.",s3:"اضغط على الرابط مرة أخرى. سيُفتح البرنامج في التطبيق.",have:"لديك Guitar Lab بالفعل؟ حدّثه إلى آخر إصدار، ثم اضغط على الرابط في الرسالة مرة أخرى."}
+};
+
+(function () {
+  var ua = navigator.userAgent, $ = function (id) { return document.getElementById(id); };
+  var android = /Android/i.test(ua);
+  // iPads can identify themselves as Macs, so touch support is checked too.
+  var ios = !android && (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1));
+  var pick = $("lang"), code;
+
+  function store(id, url, s) {
+    var a = $(id);
+    a.textContent = url ? s[id] : s[id + "Soon"];
+    a.className = url ? "store" : "store soon";
+    if (url) a.href = url; else a.removeAttribute("href");
+  }
+  function show(c) {
+    var s = T[c], all = document.querySelectorAll("[data-t]");
+    document.documentElement.lang = c;
+    document.documentElement.dir = s.rtl ? "rtl" : "ltr";
+    for (var i = 0; i < all.length; i++) all[i].textContent = s[all[i].getAttribute("data-t")];
+    store("ios", APP_STORE, s); store("android", GOOGLE_PLAY, s);
+    pick.value = c;
+  }
+
+  for (code in T) { var o = document.createElement("option"); o.value = code; o.textContent = T[code].n; pick.appendChild(o); }
+  var want = navigator.languages || [navigator.language || "en"], first = "en";
+  for (var i = 0; i < want.length; i++) {
+    code = want[i].toLowerCase().split("-")[0]; if (code === "iw") code = "he";
+    if (T.hasOwnProperty(code)) { first = code; break; }
+  }
+  $("have").hidden = android;
+  $("paste").hidden = !android;
+  $("stores").hidden = !!(android ? GOOGLE_PLAY : ios ? APP_STORE : APP_STORE && GOOGLE_PLAY);
+  $("ios").hidden = android;
+  $("android").hidden = ios;
+  $("desktop").hidden = ios || android;
+  pick.hidden = false;
+  pick.onchange = function () { show(pick.value); };
+  show(first);
+})();
+</script>
+</body>
+</html>

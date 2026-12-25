@@ -167,7 +167,7 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     if(value is JsonObject data && data["names"] is JsonArray targets){
                         var token=(int)data["id"]!;
                         var namesForRound=targets.Select(n=>(string)n!).Take(128).ToArray();
-                        matcher.Match(new LiveChords(namesForRound,0,true, Math.Clamp((double?)data["threshold"] ?? .004,.001,.02)),sample=>{
+                        matcher.Match(new LiveChords(namesForRound,0,true, Math.Clamp((double?)data["threshold"] ?? .004,.001,.02),(bool?)data["clean"]==true),sample=>{
                             if (sample=="ready") ReportRoute();
                             Send("practice",new JsonObject {["id"]=token,["sample"]=sample});
                         });

@@ -87,6 +87,8 @@ module.exports=async function plans(browser,url){
    ...Array.from({length},(_,i)=>({id:String(i+1).repeat(32),revision:'rev',title:'Personal '+i}))]}}),length);
   for(const n of [0,1,2,1]){
    await list(n);
+   if(!n)await page.click('#tourSkip');
+   assert(!await page.isVisible('#featureTour'));
    await page.click('#songImport');
    if(n===2){assert(await page.isVisible('#plans'));await page.click('#planClose');}
    else{assert.match(await page.innerText('#freeSlots'),new RegExp(n+' of 2'));await page.click('#addClose');}

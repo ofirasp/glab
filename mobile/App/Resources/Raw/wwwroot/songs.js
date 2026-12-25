@@ -460,7 +460,7 @@
     if (!rows.length) {
       const hint=document.createElement('p');
       hint.style.padding='12px';
-      hint.textContent=items.length ? 'No matching songs.' : 'Tap Add at the top to add a song.';
+      hint.textContent=items.length ? 'No matching songs.' : 'Tap + to add a song.';
       list.append(hint);
     }
     const slots=songSlots();
@@ -509,14 +509,27 @@
       }
       list.append(row);
     }
-    if(!query&&!suggested.size&&items.length&&items.every(s=>s.demo)){
-      const card=document.createElement('button');
-      card.id='firstSong';
-      card.innerHTML='<strong>Add your first song</strong><small></small>';
-      card.querySelector('small').textContent='From this '+AddSong.device+' or your computer';
-      card.onclick=()=>el('songImport').click();
-      list.append(card);
-    }
+  }
+  function offerLibraryTour(){
+    if(!active||songStep()||load('libraryTour')||el('songSearch').value||
+       items.length!==2||!items.every(song=>song.demo))return;
+    const list=el('songRows'),add=el('songImport');
+    featureTour.start({
+      title:'SONGS',
+      steps:[
+        ['demos','Try a demo song','Tap either demo to follow the chords or play along with the backing track.'],
+        ['songImport','Add your own songs','Tap + to add a song. You can include lyrics, a chord sheet or a backing track.']
+      ],
+      observe:[list,add],
+      rect(id){
+        if(id==='songImport')return add.getBoundingClientRect();
+        if(items.length!==2||!items.every(song=>song.demo))return null;
+        const first=list.firstElementChild.getBoundingClientRect();
+        const last=list.lastElementChild.getBoundingClientRect();
+        return new DOMRect(first.left,first.top,first.width,last.bottom-first.top);
+      },
+      visit(id,done){if(done)save('libraryTour',true)}
+    });
   }
   function manage(song){
     if(syncing)return status('Wait for sync to finish.');
@@ -1084,8 +1097,9 @@
       }catch{/* Library browsing still works if device storage is full. */}
       window.dispatchEvent(new Event('routine-library'));
       if(active&&!syncing)scheduleSync();
-      if (!current) library();
-      else refreshLocks();
+      if(current)refreshLocks();
+      else if(active&&el('featureTour').open)render(); // Keep the current tip during sync.
+      else {library();offerLibraryTour();}
       return;
     }
     if (!active) return;

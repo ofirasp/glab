@@ -49,8 +49,10 @@ function stop(text){micCapture?.abort();micCapture=null;generation++;preparing=f
 function updateScale(){
  stop();
  const key=el('scaleKey').value,type=el('scaleType').value;
- const canUseOpen=key==='0'&&type==='major';
+ const canUseOpen=type==='major';
  el('positionLabel').hidden=!canUseOpen;
+ // C-sharp major has no open strings in standard tuning.
+ el('scalePosition').querySelector('[value=open]').textContent=key==='1'?'First':'Open';
  scale=S.build(key,type,canUseOpen?el('scalePosition').value:undefined);
  progression=S.backingProgression(scale);
  updateGrooveInfo();

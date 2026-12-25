@@ -36,12 +36,38 @@ The four omnilingual files in Models are local build inputs too. Make them with
 GLSpeech. It times Hebrew and other non-English lyrics, as on iPhone. English
 lyrics, and lyrics that cannot be matched confidently, keep estimated times.
 
-Settings → Sync across devices connects a writable Android document tree. The
+## Google Drive and other folders
+
+Settings → Sync between devices → Connect Google Drive requests Google
+authorization only when tapped. Use the same account on both Android devices.
+The app opens or creates My Drive/GuitarLab, remembers its folder ID and uses
+the existing library, media and practice sync format. Disconnect switches back
+to the local library. It leaves the remote files and Google grant in place.
+
+Enable the Drive API and configure Google Auth Platform in one project. Register
+Android clients for com.ofirasp.guitarlab.preview with the preview certificate
+and com.ofirasp.guitarlab with the Google Play app signing certificate. Check
+each installed APK with apksigner verify --print-certs. Include test accounts
+while the consent screen is in testing. Library sync requests drive.file only.
+
+Songs → + → Choose files opens Android Files. Choose a local MP3 or select
+Google Drive from the Files menu. Long-press the recording to select related
+files together, then tap Select. Guitar Lab matches one song at a time,
+regardless of selection order. For Song.mp3, include Song.pdf, Song.txt and
+Song-backing.mp3 as needed. A single PDF, a single TXT and backing.mp3 also
+work. Review the matches before saving. You can add a PDF or paste lyrics
+during review. Imports access only the files selected and leave sync settings
+unchanged. Browse synced folder remains available for a connected Android
+document tree.
+
+
+Choose cloud folder connects a writable Android document tree. The
 provider must support persistent access, reading, writing, creating and renaming.
 The provider handles the network. Choosing local storage alone cannot sync devices.
 Select the same shared parent or GuitarLab folder on each device. Test with a
 separate folder first. Changes from simultaneous writers can conflict.
 The app keeps local copies for playback. Uninstalling removes local data.
+
 ## Google Play subscriptions
 
 Use two auto-renewing subscriptions in com.ofirasp.guitarlab. Use Play's regional prices for other currencies.
@@ -89,3 +115,24 @@ clients consume image changes through their desktop package exchange.
 
 For a separate phone test build use `PhonePreview=true ./build.sh android-arm64`. This generates a standalone Release APK under `bin/Release/net10.0-android/android-arm64/` with the models embedded.
 This installs as com.ofirasp.guitarlab.preview with its own app data.
+
+### Incoming routines (build 13)
+
+The Play app handles HTTPS links on bna.co.il for /r/demo and /r/ followed
+by a 20-character routine ID. Host tools/RoutineLinks/assetlinks.json at
+https://bna.co.il/.well-known/assetlinks.json with the Play app signing
+certificate. Do not publish the preview or upload certificate there.
+
+Open or share a .glroutine file with read access from a content provider.
+The server uses application/vnd.guitarlab.routine. Android providers may
+report application/octet-stream instead, so check the display name and
+enforce a 512 KiB limit before parsing. The adult gate precedes reading the
+routine. Previewing does not save anything. Import and update require Pro.
+Test both a cold launch and a second intent while the app is running.
+
+On Samsung My Files, tap a downloaded .glroutine in Downloads. My Files
+can send a blank MIME type with content://media/external/file/<id>.
+A path-specific VIEW filter handles this path. Only display-name metadata
+is checked before approval. Verify the preview and cancel without saving.
+Repeat using long press → Share → Guitar Lab. Other file types on the same
+path must never open a routine preview or request adult approval.

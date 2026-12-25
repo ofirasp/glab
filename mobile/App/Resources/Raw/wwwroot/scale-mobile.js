@@ -50,7 +50,7 @@
  const loop=byId('loopTrack').parentElement,backing=byId('trackLabel');
  const extra=document.createElement('div');
  extra.className='settings';
- extra.append(byId('positionLabel'),byId('directionLabel'));
+ extra.append(byId('directionLabel'));
  // Use a real file input as the menu item. A native select change on
  // iOS can lose user activation before a scripted file click runs.
  const input=byId('audioFile'),source=byId('backing');
@@ -120,7 +120,7 @@
  byId('scaleBack').textContent='‹';
  byId('scaleBack').setAttribute('aria-label','Back');
 
- byId('scaleHelp').querySelector('p').textContent='Follow Notes: After four beats, play the yellow note. Tap any note to hear it. Enable Use mic in Options to play at your own pace. Turn on Loop to repeat the scale automatically.';
+ byId('scaleHelp').querySelector('p').textContent='For major scales, choose Open to play near the nut or Movable to use the same shape in different keys. In C♯ major, choose First to play near the nut without open strings. Follow Notes: After four beats, play the yellow note. Tap any note to hear it. Enable Use mic in Options to play at your own pace. Turn on Loop to repeat the scale automatically.';
  const controls=main.querySelector('footer');
  const volume=document.createElement('div');volume.className='scale-volume';
  volume.append(main.querySelector('.volume'),byId('mute'));
@@ -145,7 +145,7 @@
   for(const id of ['followMode','alongMode']){
    byId(id).setAttribute('aria-pressed',String(byId(id).classList.contains('active')));
   }
-  extra.hidden=byId('positionLabel').hidden && byId('directionLabel').hidden;
+  extra.hidden=byId('directionLabel').hidden;
  }
  for(const event of ['change','click'])main.addEventListener(event,refresh);
  refresh();

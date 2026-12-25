@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 stage=$(mktemp -d /private/tmp/glab-simulator.XXXXXX)
 mkdir -p "$stage/mobile" "$stage/src/GuitarPracticeLab.Web/wwwroot"
-cp src/GuitarPracticeLab.Web/ChordDetector.cs "$stage/src/GuitarPracticeLab.Web/"
+cp src/GuitarPracticeLab.Web/{ChordDetector,TextTabDraft,SongRhythm,SongChordAnalysis}.cs "$stage/src/GuitarPracticeLab.Web/"
 rsync -a --exclude bin --exclude obj mobile/App "$stage/mobile/"
 python3 mobile/pack-practice.py "$stage/mobile/App/obj/practice-pack.js"
 cp src/GuitarPracticeLab.Web/wwwroot/{scales.js,fretboard-notes.js,fretboard-map.js,fretboard-map.css,pi-microphone.js,guitar-neck-surface.js,tuner-neck.js,live-tuner.js,chord-shapes.js,chord-focus-neck.js,pdf-chord-alignment.js,clean-chord-bars.js} "$stage/src/GuitarPracticeLab.Web/wwwroot/"

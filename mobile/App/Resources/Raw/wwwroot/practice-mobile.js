@@ -127,7 +127,7 @@
   if(e.type!=='practice')return songs(e);
   if(e.data.id===capture?.id)capture.receive(e.data.sample);
  };
- function stream(names,signal,receive,threshold,owner=life.signal){
+ function stream(names,signal,receive,threshold,owner=life.signal,clean=false){
   return new Promise((resolve,reject)=>{
    if(!window.webkit?.messageHandlers?.songs)return reject(Error('Open Guitar Lab on your device to listen.'));
    if(signal.aborted||owner.aborted)return resolve();
@@ -145,15 +145,14 @@
     else receive(sample);
    }};
    signal.addEventListener('abort',abort);owner.addEventListener('abort',abort);
-   audioMode('auto');send('practice',{names,id,threshold:threshold??(names.length?window.practiceAudio.threshold:undefined)});
+   audioMode('auto');send('practice',{names,id,clean,threshold:threshold??(names.length?window.practiceAudio.threshold:undefined)});
   });
  }
  window.calibrationStream=(signal,receive)=>stream([],signal,receive,undefined,signal);
  function fit(){
   if(!frame)return;
   const w=host.clientWidth,h=host.clientHeight;
-  const responsive=['changes','bar-changes','scale-practice','mic-practice'].includes(frame.title)&&
-   (frame.title!=='mic-practice'||params?.get('mode')==='timing');
+  const responsive=['changes','bar-changes','scale-practice','mic-practice'].includes(frame.title);
   const scale=responsive||params?.has('mine')?1:w>h?Math.min(1,w/940,h/550):Math.min(1,w/480);
   Object.assign(frame.style,{width:w/scale+'px',height:h/scale+'px',transform:'scale('+scale+')'});
  }
@@ -165,7 +164,8 @@
  window.routineShareError=()=>frame?.contentWindow?.shareFailed?.();
  window.receiveRoutine=text=>{
   featureTour.close();
-  if(practiceAccess.restrict('sharing',()=>window.receiveRoutine(text)))return true;
+  // Android can preview an approved incoming routine. Saving still checks Pro.
+  if(!(window.androidBack && text) && practiceAccess.restrict('sharing',()=>window.receiveRoutine(text)))return true;
   routineInbox.push(text);
   const path='/routines.html?mine=1';
   if(frame?.contentWindow?.checkInbox)frame.contentWindow.checkInbox();
@@ -231,6 +231,9 @@
     const ctl=new AbortController();
     for(const s of [signal,owner])s.addEventListener('abort',()=>ctl.abort(),{once:true});
     return PiMicrophone.listen(device,ctl.signal,report);
+   },
+   listenClean(notes,signal,report){
+    return stream(notes.map(String),signal,report,undefined,owner,true);
    },
    listenChords(device,names,shift,signal,report){
     let chord=null,seconds=0;

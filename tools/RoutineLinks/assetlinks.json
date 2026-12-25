@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ofirasp.guitarlab",
+      "sha256_cert_fingerprints": [
+        "D1:66:B2:CE:37:E3:EC:80:FE:49:49:E7:0F:24:CC:A7:3C:45:A7:13:83:B2:9A:A7:88:AA:9B:29:E5:9C:51:24"
+      ]
+    }
+  }
+]

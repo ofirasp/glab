@@ -35,7 +35,6 @@ def read(name):
         'guess-chord.js': [('round.answers++;', "window.scorePractice('guess',right?100:0,round.level);")],
         'bar-changes.js': [('const previous=scores(result);', "window.scorePractice('bar',(result.accuracy+result.strumming.accuracy)/2,[result.first,result.second,result.bpm,result.meter,result.pattern]);")],
         'mic-practice.js': [
-            ('const target = targets[step];', "if(consecutive===2)window.scorePractice('clean',note===target.midi?100:0,el('chord').value);"),
             ("const storage='guitar-strumming-timing-progress';", "window.scorePractice('strum',score,key);")],
         'scale-practice.js': [
             ('let consecutive=0, lastAccepted=null;', 'let lastPitch=null,stable=0,sinceNote=performance.now();'),
@@ -45,7 +44,7 @@ def read(name):
    if(stable===2&&pitch!==null&&pitch!==lastAccepted){
     const now=performance.now();
     const points=pitch===target?Math.max(70,100-Math.max(0,now-sinceNote-2000)/100):0;
-    window.scorePractice('scales',points,[el('scaleKey').value,el('scaleType').value,el('scalePosition').value,el('direction').value]);
+    window.scorePractice('scales',points,[el('scaleKey').value,el('scaleType').value,scale.open?'open':'movable',el('direction').value]);
     if(pitch===target)sinceNote=now;
    }""")]
     }
@@ -149,15 +148,36 @@ const scores=config=>''').replace('const rows=history.filter(r=>key(r)', 'const 
             code = code.replace('Math.max(.008,', 'Math.max(.008*(parent.practiceAudio?.threshold??.003)/.003,')
         if path == 'mic-practice.js':
             scripts.append(read('strumming-patterns.js'))
-            a = code.index("    const frets = shapes[shapeIndex]?.frets")
-            b = code.index('  function showShape()', a)
-            code = code[:a] + '''
-    const target=targets[step];
-    el('cleanStrings').textContent=target
-      ? stringName(target.index)+' · '+PiMicrophone.noteName(target.midi)+' · '+(step+1)+' of '+targets.length
-      : targets.length?'All strings checked ✓':'';
+            scripts.append(read('guitar-neck-surface.js').replace('/guitar-art/', 'guitar-art/'))
+            a=code.index('  function showStrings()')
+            b=code.index('  function showShape()',a)
+            code=code[:a]+"""
+  if(!timing){
+    el('cleanFeedback').append(el('message'));
+    el('cleanInfo').hidden=false;
+    el('cleanInfo').onclick=()=>el('cleanHelp').showModal();
+    el('instruction').hidden=true;
   }
-''' + code[b:]
+""" + code[b:]
+            code=code.replace('    showStrings();', """    el('cleanGrade').hidden=true;
+    if(available)say(targets.length?'Pluck each gold string, then strum the chord.':'Choose another chord shape.');""")
+            code=code.replace("el('shapeCount').textContent = shapes.length ? `", "el('shapeCount').textContent = shapes.length ? `Shape ")
+            code=code.replace('Choose a shape, tap Start, then pluck each shown string.', 'Tap Start and follow the gold string. Then strum the full chord.')
+            code=code.replace("(timing?'Cancel':'Stop')", "(timing?'Cancel':'Done')")
+            code=code.replace('    if (capture) { stop();', '    if (capture && !timing) { finishClean(); return; }\n    if (capture) { stop();')
+            code=code.replace('  function controls() {', """  function controls() {
+    if(!timing){
+      document.body.classList.toggle('clean-playing',!!capture);
+      el('cleanInfo').hidden=!!capture;
+      el('cleanBoard').hidden=!!capture;
+      el('cleanLive').hidden=!capture;
+      if(capture)el('cleanGrade').hidden=true;
+      else el('message').dataset.result='';
+    }
+""")
+            a=code.index('  function nextString()')
+            b=code.index('  function clickAt(',a)
+            code=code[:a]+(mobile_web/'clean-check.js').read_text()+code[b:]
             # The clock counts quarter notes. Score only occupied eighth-note slots.
             a = code.index('  const beats = Array.from')
             b = code.index('  document.body.classList.toggle', a)
@@ -382,6 +402,25 @@ function setMode(value){stop();mode=value;tempo(speeds[value]);""")
         scripts.append(code)
         return ''
     html = re.sub(r'<(?:link|script)\b[^>]*?(?:href|src)="/([\w.-]+\.(?:css|js))[^"]*"[^>]*>(?:</script>)?',embed,html)
+    if name=='mic-practice':
+        html = html.replace('<h1 id="title"></h1>', '<h1 id="title"></h1><button hidden id="cleanInfo" aria-label="How to play Chord Clean Check">ⓘ</button>')
+        html = html.replace('</main>', """</main>
+<dialog id="cleanHelp" aria-labelledby="cleanHelpTitle">
+ <h2 id="cleanHelpTitle">Chord Clean Check</h2>
+ <p>Choose a shape and tap Start. Hold the chord and pluck each gold string once, from the thickest to the thinnest.</p>
+ <p>Skip × strings. Play 0 open. Numbers 1–4 show which finger to use. Green ✓ means a match. Red × means a miss.</p>
+ <p>When prompted, strum the whole chord once. After half a second, the next round starts automatically.</p>
+ <p>Tap Done for your grade. A round counts as clean only if every note and the final strum match. Unfinished rounds are left out.</p>
+ <form method="dialog"><button>Got it</button></form>
+</dialog>""")
+        html = html.replace('<div id="cleanStrings"></div>',  """
+<div id="cleanLive" hidden>
+ <div class="cleanMeta"><strong id="cleanName"></strong><span id="cleanCount"></span></div>
+ <div id="cleanTuning"></div>
+ <svg id="cleanNeck" viewBox="0 0 466 300" role="img" aria-label="Selected chord fingering"></svg>
+ <strong id="cleanPrompt" role="status"></strong>
+</div>
+<div id="cleanFeedback"><strong id="cleanGrade" hidden></strong></div>""")
     if name=='scale-practice':
         html = html.replace('<option value="groove">', '<option value="band" selected>Band · 96 BPM</option><option value="groove">')
         scripts.append((mobile_web/'scale-mobile.js').read_text())

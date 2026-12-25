@@ -28,8 +28,18 @@ assert.deepEqual(S.sequence(open,'up'),open.notes);
 const loop=S.sequence(open,'both');
 assert.deepEqual(loop.map(n=>n.midi),[48,50,52,53,55,57,59,60,62,64,65,67,65,64,62,60,59,57,55,53,52,50,48,47,45,43,41,40,41,43,45,47]);
 assert.deepEqual(S.sequence(open,'down'),[...open.notes].reverse());
-assert.equal(S.build(7,'major','open').open,false);
-console.log('PASS open C major positions and practice sequence');
+for(let key=0;key<12;key++){
+ const first=S.build(key,'major','open'),notes=first.notes;
+ assert(first.open && first.maxFret<=4);
+ assert.deepEqual(notes.map(n=>n.midi),Array.from({length:29},(_,i)=>40+i)
+   .filter(m=>S.patterns.major.intervals.includes((m-key)%12)));
+ const pass=S.sequence(first,'both');
+ assert(pass[0].root && pass.length===2*notes.length-2);
+ assert(pass.every((n,i)=>n.midi!==pass[(i+1)%pass.length].midi));
+ assert.deepEqual(S.backingProgression(first),S.backingProgression(S.build(key,'major')));
+ assert.equal(S.build(key,'minorPentatonic','open').open,false);
+}
+console.log('PASS all 12 open major positions and practice sequences');
 
 assert.deepEqual(S.backingProgression(S.build(0,'major')).map(c=>c.name),['C','F','G','C']);
 assert.deepEqual(S.backingProgression(S.build(9,'minorPentatonic')).map(c=>c.name),['Am','C','Gsus2','Am']);

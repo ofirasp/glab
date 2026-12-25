@@ -42,7 +42,7 @@ public sealed partial class MainActivity
             var names=request["names"]!.AsArray().Take(128).Select(n=>(string)n!).ToArray();
             int shift=Math.Clamp((int?)request["shift"]??0,-12,12);
             if(!practice && LiveChords.Candidates(names,shift).Count==0){Report("unsupported");return;}
-            matcher=new LiveChords(names,shift,practice,Math.Clamp((double?)request["threshold"]??.004,.001,.02));
+            matcher=new LiveChords(names,shift,practice,Math.Clamp((double?)request["threshold"]??.004,.001,.02),practice && (bool?)request["clean"]==true);
         }
         void Start(bool granted){
             if(!granted){Report("denied");return;}

@@ -18,11 +18,11 @@ public sealed partial class MainActivity
     ISharedPreferences Prefs=>GetSharedPreferences("library",FileCreationMode.Private)!;
     string ActiveKey=>Prefs.GetString("key",PhoneKey)!;
     SongStore Store=>new(LibraryCache,ActiveKey);
-    bool Linked=>Prefs.Contains("tree");
+    bool Linked=>DriveLinked||Prefs.Contains("tree");
     JsonObject? choosingEdits;
     static readonly SemaphoreSlim LibraryLock=new(1,1);
     void CloudState(){
-        Emit("cloudState",new JsonObject{["library"]=ActiveKey,["phone"]=PhoneKey,["linked"]=Linked,
+        Emit("cloudState",new JsonObject{["library"]=ActiveKey,["phone"]=PhoneKey,["linked"]=Linked,["drive"]=DriveLinked,
             ["folder"]=Prefs.GetString("label","GuitarLab"),["device"]="Android device"});
     }
     void AddReply(string kind,JsonObject? data=null){
@@ -54,7 +54,7 @@ public sealed partial class MainActivity
             intent.AddCategory(Intent.CategoryOpenable);
             intent.SetType(code switch {PickMp3=>"audio/mpeg",PickPdf=>"application/pdf",_=>"text/plain"});
         }
-        if(Linked){
+        if(Prefs.Contains("tree")){
             var tree=Uri.Parse(Prefs.GetString("tree",null))!;
             var initial=DocumentsContract.BuildDocumentUriUsingTree(tree,Prefs.GetString("doc",null));
             intent.PutExtra("android.provider.extra.INITIAL_URI",initial);
@@ -64,6 +64,8 @@ public sealed partial class MainActivity
     }
     protected override void OnActivityResult(int requestCode,Result resultCode,Intent? data){
         base.OnActivityResult(requestCode,resultCode,data);
+        if(requestCode==DrivePick){DriveFiles(resultCode,data);return;}
+        if(requestCode==DriveConsent){DriveResult(resultCode,data);return;}
         if(requestCode==PhotoRequest){FinishPhoto(resultCode,data);return;}
         if(requestCode is <PickFolder or >PickText)return;
         if(resultCode!=Result.Ok||data?.Data is not Uri uri||uri.Scheme!="content"){
@@ -80,20 +82,25 @@ public sealed partial class MainActivity
                     throw;
                 }
             });
-        }else Queue(()=>ReceiveFile(requestCode,uri),msg=>AddReply("error",new JsonObject{["text"]=msg}));
+        }else Queue(()=>{
+            var file=ReceiveFile(requestCode,uri);
+            UI(()=>Emit("add",file));
+        },msg=>AddReply("error",new JsonObject{["text"]=msg}));
     }
     void ReleaseGrant(Uri uri){
         try{ContentResolver!.ReleasePersistableUriPermission(uri,Grants);}
         catch(System.Exception e){Android.Util.Log.Warn("GuitarLab",e.Message);}
     }
-    void ReceiveFile(int code,Uri uri){
-        var name=LibraryTree.Name(ContentResolver!,uri);
+    JsonObject ReceiveFile(int code,Uri uri){
+        return StageRecording(code,LibraryTree.Name(ContentResolver!,uri),(path,limit)=>LibraryTree.Copy(ContentResolver!,uri,path,limit));
+    }
+    JsonObject StageRecording(int code,string name,Action<string,long> download){
         Directory.CreateDirectory(Stage);
         var temp=Path.Combine(Stage,"temp");
         var result=new JsonObject{["file"]=name};
         string kind;
         try{
-            LibraryTree.Copy(ContentResolver!,uri,temp,code==PickText?256000:500L*1024*1024);
+            download(temp,code==PickText?256000:500L*1024*1024);
             if(code==PickMp3){
                 if(!name.EndsWith(".mp3",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Choose an MP3 recording.");
                 result["duration"]=AndroidAnalysis.Duration(temp);
@@ -102,6 +109,8 @@ public sealed partial class MainActivity
                 result["artist"]=meta.ExtractMetadata(MetadataKey.Artist)??"";
                 result["title"]=meta.ExtractMetadata(MetadataKey.Title)??"";
                 File.Move(temp,Path.Combine(Stage,"song.mp3"),true);
+                File.Delete(Path.Combine(Stage,"backing.mp3"));
+                File.Delete(Path.Combine(Stage,"simple.pdf"));
                 kind="audio";
             }else if(code==PickPdf){
                 AndroidAnalysis.Pages(temp);
@@ -110,16 +119,19 @@ public sealed partial class MainActivity
                     result["title"]=pdf.Information.Title??"";
                 }
                 File.Move(temp,Path.Combine(Stage,"chords.pdf"),true);
+                File.Delete(Path.Combine(Stage,"simple.pdf"));
                 kind="pdf";
             }else{
                 result["text"]=File.ReadAllText(temp,new System.Text.UTF8Encoding(false,true)).TrimStart('\uFEFF');
                 kind="text";
             }
-            UI(()=>AddReply(kind,result));
+            result["kind"]=kind;return result;
         }finally{File.Delete(temp);}
     }
     LibraryTree OpenTree(Uri? selected=null){
-        var tree=new LibraryTree(ContentResolver!,selected??Uri.Parse(Prefs.GetString("tree",null))!);
+        bool google=selected==null?DriveLinked:selected.Scheme=="drive";
+        var uri=selected??Uri.Parse(google?"drive://files/"+Prefs.GetString("driveRoot",null):Prefs.GetString("tree",null))!;
+        var tree=new LibraryTree(ContentResolver!,uri,google?new DriveStorage(AccessToken):null);
         tree.Connect(selected!=null);
         if(selected==null&&tree.Key!=ActiveKey)throw new IOException("Choose the cloud folder again in Settings.");
         return tree;
@@ -142,6 +154,10 @@ public sealed partial class MainActivity
             case "addSong":
                 var files=new List<(string,string)>{("song.mp3",Path.Combine(Stage,"song.mp3"))};
                 if((bool?)value!["pdf"]==true)files.Add(("chords.pdf",Path.Combine(Stage,"chords.pdf")));
+                foreach(var key in new[]{"backing.mp3","simple.pdf"}){
+                    var staged=Path.Combine(Stage,key);
+                    if(File.Exists(staged)&&(key!="simple.pdf"||(bool?)value["pdf"]==true))files.Add((key,staged));
+                }
                 return FolderImport.Add(root,(string)value["title"]!,files,Local,AndroidAnalysis.Duration,AndroidAnalysis.Pages,Local,Analyze,(string?)value["lyrics"],HasPro);
             case "import":
                 var options=value as JsonObject;
@@ -169,6 +185,7 @@ public sealed partial class MainActivity
             string root=cloud==null?PrivateRoot:temp.FullName;
             var key=cloud?.Key??PhoneKey;
             var target=new SongStore(LibraryCache,key);
+            if(selection?.Scheme=="drive")Progress("Connecting Google Drive…");
             if(action=="imports"){
                 if(cloud==null)throw new IOException("Choose a shared folder first.");
                 cloud.Sources(root,null);
@@ -219,8 +236,10 @@ public sealed partial class MainActivity
             target.SetVisible(visible);
             if(selection!=null){
                 var old=Prefs.GetString("tree",null);
-                if(!Prefs.Edit()!.PutString("tree",selection.ToString())!.PutString("key",key)!.PutString("label",cloud!.Label)!
-                    .PutString("doc",DocumentsContract.GetDocumentId(cloud.Root.Url))!.Commit())throw new IOException("Cannot save the folder selection.");
+                var settings=Prefs.Edit()!.PutString("key",key)!.PutString("label",cloud!.Label)!;
+                if(selection.Scheme=="drive")settings.Remove("tree")!.Remove("doc")!.PutString("driveRoot",cloud.RootId);
+                else settings.Remove("driveRoot")!.PutString("tree",selection.ToString())!.PutString("doc",cloud.RootId);
+                if(!settings.Commit())throw new IOException("Cannot save the folder selection.");
                 if(old!=null&&old!=selection.ToString())ReleaseGrant(Uri.Parse(old)!);
             }
             if(cloud!=null)CloudLibrary.Release(PrivateRoot,adopted.Where(target.Has));

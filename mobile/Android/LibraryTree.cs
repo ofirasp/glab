@@ -8,14 +8,21 @@ using DC=Android.Provider.DocumentsContract;
 namespace GuitarLab.Mobile;
 
 // SAF document IDs are opaque. Only use IDs returned by the selected provider.
-sealed class LibraryTree(ContentResolver resolver,Uri tree)
+sealed class LibraryTree(ContentResolver resolver,Uri tree,DriveStorage? drive=null)
 {
     public sealed record Entry(string Name,Uri Url,bool Directory);
     const string Dir="vnd.android.document/directory";
     public Entry Root {get;private set;}=null!;
     public string Label {get;private set;}="";
-    public string Key=>SongStore.LibraryKey("/android/"+Root.Url.Authority+"/"+Uri.Encode(DC.GetDocumentId(Root.Url)));
+    public string RootId=>drive!=null?Root.Url.LastPathSegment!:DC.GetDocumentId(Root.Url)!;
+    public string Key=>drive!=null?SongStore.LibraryKey("/drive/"+RootId):SongStore.LibraryKey("/android/"+Root.Url.Authority+"/"+Uri.Encode(DC.GetDocumentId(Root.Url)));
     public void Connect(bool first){
+        if(drive!=null){
+            Root=drive.Connect(first?null:tree.LastPathSegment);
+            Label="Google Drive / "+Root.Name;
+            Folder(Root,"Import",true);
+            return;
+        }
         var url=DC.BuildDocumentUriUsingTree(tree,DC.GetTreeDocumentId(tree))!;
         var parent=new Entry(Name(resolver,url),url,true);
         var list=Children(parent);
@@ -28,6 +35,7 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
         return cursor?.MoveToFirst()==true?cursor.GetString(0)??"File":"File";
     }
     public Dictionary<string,Entry> Children(Entry parent){
+        if(drive!=null)return drive.List(parent);
         var url=DC.BuildChildDocumentsUriUsingTree(tree,DC.GetDocumentId(parent.Url))!;
         using var cursor=resolver.Query(url,["document_id","_display_name","mime_type"],null,null,null)
             ??throw new IOException("Could not read folder.");
@@ -43,6 +51,11 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
         return entries;
     }
     Entry Create(Entry parent,string name,string mime){
+        if(drive!=null){
+            var created=drive.Create(parent,name,mime==Dir?DriveStorage.DirectoryMime:mime);
+            if(created.Directory!=(mime==Dir))throw new IOException("Unexpected Google Drive file type for "+name+".");
+            return created;
+        }
         var url=DC.CreateDocument(resolver,parent.Url,mime,name)??throw new IOException("Cannot write to this folder.");
         if(Name(resolver,url)!=name)throw new IOException("Provider changed a file name. Check for duplicates.");
         return new(name,url,mime==Dir);
@@ -54,6 +67,13 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
     }
     public static void Copy(ContentResolver resolver,Uri source,string dest,long limit){
         using var input=resolver.OpenInputStream(source)??throw new IOException("File unavailable.");
+        CopyStream(input,dest,limit);
+    }
+    void Download(Entry file,string path,long limit){
+        if(drive!=null)drive.Download(file,path,limit);
+        else Copy(resolver,file.Url,path,limit);
+    }
+    public static void CopyStream(Stream input,string dest,long limit){
         using var output=File.Create(dest);
         byte[] buffer=new byte[65536];
         int count;
@@ -68,16 +88,21 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
         return Convert.ToHexStringLower(SHA256.HashData(stream));
     }
     string Hash(Entry entry){
+        if(drive!=null)return drive.Hash(entry);
         using var stream=resolver.OpenInputStream(entry.Url)??throw new IOException("Cloud file unavailable.");
         return Convert.ToHexStringLower(SHA256.HashData(stream));
     }
     Entry Rename(Entry entry,string name){
+        if(drive!=null)return drive.Rename(entry,name);
         var url=DC.RenameDocument(resolver,entry.Url,name)??throw new IOException("This folder does not support renaming files.");
         if(Name(resolver,url)!=name){
             DC.RenameDocument(resolver,url,entry.Name);
             throw new IOException("The provider changed the file name. Check for conflicts.");
         }
         return entry with {Name=name,Url=url};
+    }
+    void Discard(Entry file){
+        if(drive!=null)drive.Trash(file);else DC.DeleteDocument(resolver,file.Url);
     }
     // Stage and verify before replacing. Keep the original until the rename succeeds.
     public void Put(Entry parent,string name,string file,string? expected){
@@ -88,7 +113,8 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
         Entry? old=null;
         bool installed=false;
         try{
-            using(var input=File.OpenRead(file))
+            if(drive!=null)drive.Upload(temp,file);
+            else using(var input=File.OpenRead(file))
             using(var output=resolver.OpenOutputStream(temp.Url,"wt")??throw new IOException("Folder is read-only."))
                 input.CopyTo(output);
             if(Hash(temp)!=hash)throw new IOException("Upload could not be verified.");
@@ -104,18 +130,18 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
             }
         }finally{
             var discard=installed?old:temp;
-            if(discard!=null)try{DC.DeleteDocument(resolver,discard.Url);}catch(System.Exception){/* orphaned staging file */}
+            if(discard!=null)try{Discard(discard);}catch(System.Exception){/* orphaned staging file */}
         }
     }
     public void Fetch(Entry parent,string file,string dest,long limit=512L*1024*1024){
         if(!Children(parent).TryGetValue(file,out var entry)||entry.Directory)throw new IOException("Wait for "+file+" to download.");
-        Copy(resolver,entry.Url,dest,limit);
+        Download(entry,dest,limit);
     }
     public string? Catalog(string root,bool first){
         var path=Path.Combine(root,"library.json");
         var children=Children(Root);
         if(children.TryGetValue("library.json",out var entry)){
-            Copy(resolver,entry.Url,path,16*1024*1024);
+            Download(entry,path,16*1024*1024);
             SongStore.Catalog(path);
             return Hash(path);
         }
@@ -147,7 +173,7 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
         if(selected==null)return;
         long remaining=500L*1024*1024;
         foreach(var path in FolderImport.SourceFiles(root,selected)){
-            Copy(resolver,sources[path].Url,path,remaining);
+            Download(sources[path],path,remaining);
             remaining-=new FileInfo(path).Length;
         }
     }
@@ -161,7 +187,7 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
             if(!item.Name.EndsWith(".json")||item.Directory)continue;
             if(!Guid.TryParseExact(item.Name[..^5],"N",out _)&&(practice||item.Name!="pi.json"))continue;
             string path=Path.Combine(dir,item.Name);
-            Copy(resolver,item.Url,path,Math.Min(remaining,practice?4194304:16000000));
+            Download(item,path,Math.Min(remaining,practice?4194304:16000000));
             remaining-=new FileInfo(path).Length;
             if(!practice)incoming.Add(SongStore.Read(path));
         }
@@ -211,14 +237,14 @@ sealed class LibraryTree(ContentResolver resolver,Uri tree)
         }catch{
             if(Unchanged()){
                 foreach(var (name,hash) in added)
-                    if(Children(songs).TryGetValue(name,out var item)&&Hash(item)==hash)DC.DeleteDocument(resolver,item.Url);
+                    if(Children(songs).TryGetValue(name,out var item)&&Hash(item)==hash)Discard(item);
                 foreach(var (item,name) in originalsMoved)
                     if(!Children(songs).ContainsKey(name))Rename(item,name);
             }
             throw;
         }
         foreach(var (old,_) in originalsMoved)
-            try{DC.DeleteDocument(resolver,old.Url);}catch(System.Exception){/* Recovery keeps the original */}
+            try{Discard(old);}catch(System.Exception){/* Recovery keeps the original */}
     }
 
     public void SyncMedia(string root,string cache,SongStore store,IEnumerable<string> songs,string writer){

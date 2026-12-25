@@ -5,7 +5,7 @@
     <RootNamespace>GuitarLab.Mobile</RootNamespace>
     <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
     <ApplicationId Condition="'$(PhonePreview)' == 'true'">com.ofirasp.guitarlab.preview</ApplicationId>
-    <ApplicationVersion>5</ApplicationVersion>
+    <ApplicationVersion>13</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -35,11 +35,12 @@
     <Compile Include="../App/GuitarPitch.cs;../App/LiveChords.cs;$(WebRoot)/../ChordDetector.cs" />
     <AndroidAsset Include="obj/sheets.zip" Link="sheets.zip" />
     <AndroidAsset Include="../App/DemoSongs/**/*" Link="DemoSongs/%(RecursiveDir)%(Filename)%(Extension)" />
-    <AndroidAsset Include="../App/Resources/Raw/wwwroot/**/*" Exclude="../App/Resources/Raw/wwwroot/index.html;../App/Resources/Raw/wwwroot/plans.js" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
-    <AndroidAsset Include="obj/index.html;obj/plans.js;obj/practice-pack.js;android.js" Link="wwwroot/%(Filename)%(Extension)" />
+    <AndroidAsset Include="../App/Resources/Raw/wwwroot/**/*" Exclude="../App/Resources/Raw/wwwroot/index.html;../App/Resources/Raw/wwwroot/plans.js;../App/Resources/Raw/wwwroot/songs.js;../App/Resources/Raw/wwwroot/add-song.js" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="obj/index.html;obj/add-song.js;obj/songs.js;obj/plans.js;obj/practice-pack.js;android.js" Link="wwwroot/%(Filename)%(Extension)" />
     <AndroidAsset Include="$(WebRoot)/scales.js;$(WebRoot)/fretboard-notes.js;$(WebRoot)/fretboard-map.js;$(WebRoot)/fretboard-map.css;$(WebRoot)/pi-microphone.js;obj/guitar-neck-surface.js;$(WebRoot)/tuner-neck.js;$(WebRoot)/live-tuner.js;$(WebRoot)/chord-shapes.js;$(WebRoot)/chord-focus-neck.js;$(WebRoot)/pdf-chord-alignment.js;$(WebRoot)/clean-chord-bars.js" Link="wwwroot/%(Filename)%(Extension)" />
     <AndroidAsset Include="$(WebRoot)/guitar-art/maple.webp;$(WebRoot)/guitar-art/rosewood.webp;$(WebRoot)/guitar-art/tuner.webp" Link="wwwroot/guitar-art/%(Filename)%(Extension)" />
     <AndroidAsset Include="$(WebRoot)/guitar-backgrounds/acoustic-amber.jpg;$(WebRoot)/guitar-backgrounds/electric-blue.jpg" Link="wwwroot/guitar-backgrounds/%(Filename)%(Extension)" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Auth" Version="121.6.0.2" />
     <PackageReference Include="Xamarin.Android.Google.BillingClient" Version="8.3.0.2" />
   </ItemGroup>
   <Target Name="PackAndroid" BeforeTargets="PrepareForBuild">
