@@ -674,3 +674,17 @@ body.routine-songs #songs{box-sizing:border-box;bottom:52px}
   #addFooter {padding-top:6px}
 }
 #songPlayer.focused #sharePdf{display:none}
+
+#songs #practiceThisSong{flex:none;min-height:34px;padding:4px 12px;color:#a6f2da;background:#153939;border:1px solid #3e776e;font-size:15px}
+#songPractice{width:min(400px,92vw);max-height:88dvh;overflow:auto;background:#112338;color:#eef5ff;border:1px solid #476383;border-radius:20px;padding:20px;box-sizing:border-box}
+#songPractice::backdrop{background:#020915c9}
+#songPractice header,#songPractice label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#songPractice h2{font-size:21px;margin:0}
+#songPractice h3,#songPractice label{margin:20px 0 8px;font-size:16px;font-weight:700}
+#practiceSongName{display:block;color:#9acfff;margin:5px 0;overflow-wrap:anywhere}
+#practiceChords{color:#ffdc83;font-size:20px;font-weight:750;line-height:1.5}
+#songPractice p{color:#bbcee2;font-size:14px;line-height:1.4;margin:6px 0 12px}
+#practicePairs{display:grid;gap:8px}
+#songPractice select{min-height:44px;border-radius:10px;padding:8px 14px;background:#243950;color:white;border:1px solid #49627d;font-size:17px;font-weight:650}
+#practicePairs select{width:100%}
+#songs #practiceStart{width:100%;background:#88e4c6;color:#092739;font-size:17px;min-height:48px;margin-top:6px}

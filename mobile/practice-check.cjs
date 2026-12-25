@@ -17,6 +17,7 @@ const { pathToFileURL } = require('node:url');
       fs.copyFileSync(path.join(__dirname,'../src/GuitarPracticeLab.Web/wwwroot',file),path.join(dir,file));
     }
     browser = await chromium.launch({channel:'chrome'});
+    await require('./tests/song-practice.cjs')(browser,pathToFileURL(path.join(dir,'index.html')).href);
     await require('./tests/capo-match.cjs')(browser,pathToFileURL(path.join(dir,'index.html')).href);
     await require("./tests/import-notes.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require("./tests/blank-sheet.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);

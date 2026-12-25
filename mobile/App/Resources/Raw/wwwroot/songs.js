@@ -738,6 +738,11 @@
     editor.close();el('closeNotes').click();changeTimeline();
     status(linked?'Saved on this device · Sync pending':'Saved on this device');
   };
+  el('practiceThisSong').onclick=()=>{
+    if(!current||!changes.length)return;
+    if(playing)send('pause');
+    SongPractice.show(current,changes,songCapo(),playerRhythm(),()=>leaveRoutineSongs('/routines.html'));
+  };
   function changeTimeline() {
     const source=timelineSource();
     changes=source.rows.filter(x=>x.name);
@@ -765,6 +770,7 @@
       catch { marks=changes.map(c=>({hit:hits[c.pdfChordIndex]})); }
     }
     changes=changes.map(c=>({...c,name:GuitarChordViewer.alternate(c.name)}));
+    el('practiceThisSong').hidden=!changes.length||!!songStep();
     el('follow').disabled=!marks.some(m=>m.hit) && !current.cues?.length;
     follow(!el('follow').disabled);
     displayTime(t);
@@ -934,7 +940,7 @@
 
 
     status('');
-    marks=[]; changes=[];
+    marks=[]; changes=[];el('practiceThisSong').hidden=true;
     focused(!song.pdfFile);
     changeTimeline();
   }
@@ -1278,6 +1284,9 @@
     currentPage='songs';active=true;
     el('homeMenu').hidden=true; el('songs').hidden=false;
     status(''); library(); send('list');
+    const session=songStep(),block=session?.plan.steps[session.index];
+    const id=block?.directSong&&block.songs?.[0];
+    if(id&&songFor(id)&&availableSong(id))send('open',id);
   };
   el('songBack').onclick=()=>{
     if (current) { send('close');status('');library();scheduleSync();return; }

@@ -352,3 +352,4 @@ body.clean-playing main:has(#cleanPanel) .settings{display:none}
 @media(orientation:portrait) and (min-width:365px){
  .clean-playing #cleanPrompt{font-size:min(5vw,22px);min-height:1.3em}
 }
+#cleanTuning button{margin-left:10px;background:#28415a;border:1px solid #63819c;color:#def1ff;border-radius:9px;padding:5px 12px;font-size:15px}

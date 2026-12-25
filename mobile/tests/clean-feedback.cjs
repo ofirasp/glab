@@ -76,7 +76,7 @@ const node=()=>({dataset:{},remove(){},children:[],setAttribute(k,v){this[k]=v},
 const el=id=>elements[id]??=node();
 const shape={frets:[-1,0,2,2,2,0],labels:[null,null,1,2,3,null]};
 const targets=shape.frets.flatMap((f,index)=>f<0?[]:[{index,midi:40+index}]);
-const ui={el,targets,shape,tuning:()=>[40,45,50,55,59,64],document:{createElementNS:node},
+const ui={URLSearchParams,window:{practiceSearch:''},timing:false,el,targets,shape,tuning:()=>[40,45,50,55,59,64],document:{createElementNS:node},
  GuitarNeckSurface:{draw:()=>({step:64,postX:30})},PiMicrophone:{noteName:String},
  say:s=>el('message').textContent=s,stop:()=>{}};
 vm.runInNewContext(part('function cleanNeck(', 'function clickAt(')+';this.render=drawCleanNeck(shape,444,43)',ui);

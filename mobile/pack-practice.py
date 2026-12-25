@@ -97,7 +97,7 @@ let session=autoEntry?null:store.read();''')
             code = code.replace('else generate();setInterval','else generate(!autoEntry);setInterval')
             code = code.replace("plan.minutes+' min · '", "(plan.id?store.format(plan.steps.reduce((sum,s)=>sum+s.seconds,0)):plan.minutes+' min')+' · '")
             code = code.replace('planner.goals[plan.goal]?.label', 'plan.name||planner.goals[plan.goal]?.label')
-            code = code.replace("function render(){", "function render(){document.body.classList.toggle('saved-plan',!!session.plan.id);")
+            code = code.replace("function render(){", "function render(){document.body.classList.toggle('saved-plan',!!session.plan.id||!!session.plan.songPractice);")
             code = "if(!new URLSearchParams(window.practiceSearch).has('mine')){"+code+"\n}"
         if path == 'routine-plan.js':
             code = code.replace('Choose a familiar song and tap Chord match.', 'Choose a familiar song. Chord match turns on automatically.')
@@ -483,6 +483,8 @@ badge = badge[:badge.index('// Dialog and editor Back')] + badge[badge.index('up
 logo = base64.b64encode((mobile_web.parents[1]/'AppIcon/appicon.svg').read_bytes()).decode()
 bundle += "window.scoreLogo='data:image/svg+xml;base64," + logo + "';\n"
 bundle += (mobile_web/'practice-score.js').read_text() + '\n'
+bundle += read('routine-plan.js')+'\n'+read('strumming-patterns.js')+'\n'
+bundle += '(()=>{'+chords[chords.index('const qualities='):chords.index("for(const id of ['changesFirst'")]+'window.songDrillRoots=roots.map(([r])=>r);window.songDrillTypes=qualities.map(([q])=>q);})();\n'
 bundle += session + '\n' + badge + '\n'
 # Reuse the Pi dialogs and shape controls, replacing its single-page HTTP
 # loader with the offline sheet index already sent by SongBridge.

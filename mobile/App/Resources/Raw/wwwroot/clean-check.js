@@ -1,5 +1,5 @@
 // Included inside the shared mic-practice controller by pack-practice.py.
-function cleanRounds(notes, report, render, signal) {
+function cleanRounds(notes, report, render, signal, advance) {
   let total=0, correct=0, results=[], last=null, samples=0, previousLevel=0;
   let restart, hint, resting=false, strum=null, attack=null, hits=0, misses=0;
   // Native pitch and RMS arrive together in 64 ms blocks.
@@ -87,6 +87,7 @@ function cleanRounds(notes, report, render, signal) {
     display();
     restart=setTimeout(()=>{
       if(signal.aborted)return;
+      if(advance){advance();return;}
       results=[];resting=false;strum=null;
       prompt();
     },500);
@@ -174,13 +175,57 @@ function drawCleanNeck(shape,width,gap){
   };
 }
 
+// Song routines use a snapshot of the edited sheet, independent of the two drills.
+const routineState=new URLSearchParams(window.practiceSearch).get('from')==='routine'
+  ?parent.GuitarRoutineSession.read():null;
+const cleanStep=routineState?.plan.steps[routineState.index];
+const queue=!timing&&cleanStep?.kind==='clean'?cleanStep.chords:null;
 let session;
+if(queue?.length){
+  const select=el('chord');
+  select.replaceChildren(...queue.map((name,i)=>new Option((i+1)+' / '+queue.length+' · '+name,name)));
+  el('capo').value=String(cleanStep.capo||0);
+  select.onchange();
+  const help=document.createElement('p');
+  help.textContent='After each strum the next song chord appears automatically. The list repeats until you tap Done. Skip moves on without scoring.';
+  el('cleanHelp').querySelector('h2').after(help);
+}
 async function clean(controller){
-  const shape=shapes[shapeIndex];
-  el('cleanName').textContent=el('chord').value+' · '+el('shapeCount').textContent;
-  el('cleanTuning').textContent=el('tuning').selectedOptions[0].textContent+' · '+el('capo').selectedOptions[0].textContent;
-  const active=session=cleanRounds(targets,score=>window.scorePractice('clean',score,el('chord').value),cleanNeck(shape,controller.signal),controller.signal);
-  await PiMicrophone.listenClean(targets.map(t=>t.midi),controller.signal,active.receive);
+  const select=el('chord'), cycle=queue?.length>1;
+  let total=0,correct=0;
+  session={grade:()=>({total,correct,percent:total?Math.round(100*correct/total):null})};
+  do{
+    const shape=shapes[shapeIndex];
+    if(!shape)throw Error('No shape available for this tuning. Try standard tuning.');
+    const round=new AbortController();
+    const advance=()=>round.abort();
+    controller.signal.addEventListener('abort',advance,{once:true});
+    el('cleanName').textContent=select.value+' · '+(queue?.length?(select.selectedIndex+1)+' of '+queue.length:el('shapeCount').textContent);
+    const meta=el('cleanTuning');
+    meta.textContent=el('tuning').selectedOptions[0].textContent+' · '+el('capo').selectedOptions[0].textContent;
+    const paint=cleanNeck(shape,round.signal);
+    let skip;
+    if(cycle){
+      skip=document.createElement('button');
+      skip.textContent='Skip ›';skip.onclick=advance;meta.append(skip);
+    }
+    const active=cleanRounds(targets,score=>{
+      total++;if(score===100)correct++;
+      window.scorePractice('clean',score,select.value);
+    },state=>{
+      if(skip)skip.disabled=state.resting;
+      paint(cycle?{...state,total:total+state.total,correct:correct+state.correct}:state);
+    },round.signal,cycle?advance:null);
+    // Each voicing has its own target pitches for the native strum detector.
+    try{await PiMicrophone.listenClean(targets.map(t=>t.midi),round.signal,active.receive);}
+    finally{
+      controller.signal.removeEventListener('abort',advance);
+      round.abort();
+    }
+    if(controller.signal.aborted||!cycle)return;
+    select.selectedIndex=(select.selectedIndex+1)%queue.length;
+    select.onchange();
+  }while(!controller.signal.aborted);
 }
 function finishClean(){
   const {total,correct,percent}=session.grade();

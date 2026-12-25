@@ -21,6 +21,12 @@
   const {kind,seconds}=s;
   check(typeof kind==='string'&&Object.hasOwn(catalog,kind)&&Number.isInteger(seconds)&&seconds>0&&seconds<=3659);
   const step={kind,seconds};
+  if(kind==='clean'&&s.chords){
+   check(Array.isArray(s.chords)&&s.chords.length>0&&s.chords.length<=500&&s.chords.every(name=>
+    typeof name==='string'&&name.length<=48&&parent.GuitarChords.parse(name)));
+   check(Number.isInteger(s.capo)&&s.capo>=0&&s.capo<=12);
+   step.chords=[...new Set(s.chords)];step.capo=s.capo;
+  }
   if(kind==='bar'||kind==='changes'){
    step.pair=s.pair??['C','G'];
    check(Array.isArray(step.pair)&&step.pair.length===2&&step.pair.every(c=>routineChords.includes(c)));
@@ -39,6 +45,7 @@
    const ids=s.songs??[];
    check(Array.isArray(ids)&&ids.length<=500&&ids.every(validId));
    step.songs=[...new Set(ids)];
+   if(s.directSong===true&&step.songs.length===1)step.directSong=true;
    step.songTitles=Object.fromEntries(step.songs.map(id=>{
     const title=s.songTitles?.[id]||'Unavailable song';
     check(typeof title==='string'&&title.length<=512);return [id,title];
@@ -62,7 +69,12 @@
  };
  if(!params.has('mine')){
   const back=main.querySelector('header a');
-  if(params.has('auto')){
+  if(!params.has('auto')&&store.read()?.plan.songPractice){
+   back.href='/song-library.html';
+   main.querySelector('header h1').textContent='Practice This Song';
+   const copy=button('Save',()=>go('/routines.html?mine=1&copySong=1'));
+   main.querySelector('header').append(copy);
+  }else if(params.has('auto')){
    main.querySelector('header h1').textContent='Auto Generate Routine';
   }else if(store.read()?.plan.id){
    back.href='/routines.html?mine=1';
@@ -146,6 +158,10 @@
  function list(){
   screen('My Routines',()=>go('/practice.html'));
   const current=store.read();
+  if(params.has('copySong')&&current?.plan.songPractice){
+   params.delete('copySong');
+   return edit({name:current.plan.name,steps:current.plan.steps});
+  }
   if(!plans.length){
    const intro=el('div','','mr-card');
    intro.append(el('h2','Create your first routine'),el('p','Choose exercises, set the time for each and suggest songs for chord matching or playback.'));

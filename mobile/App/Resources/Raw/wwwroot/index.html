@@ -38,6 +38,7 @@
 <script defer src="add-song.js"></script>
 <link rel="stylesheet" href="plans.css">
 <script defer src="plans.js"></script>
+<script defer src="song-practice.js"></script>
 <script defer src="songs.js"></script>
 <link rel="stylesheet" href="practice-mobile.css">
 <script defer src="practice-mobile.js"></script>
@@ -618,7 +619,22 @@ My Song.txt</pre></div>
     <div id="songListArea"><div id="songRows" tabindex="0"></div>
       </div>
   </div>
+  <dialog id="songPractice" aria-labelledby="practiceHeading">
+    <form method="dialog">
+      <header><h2 id="practiceHeading">Practice This Song</h2><button aria-label="Close">×</button></header>
+      <strong id="practiceSongName" dir="auto"></strong>
+      <h3>Chord Clean Check</h3>
+      <div id="practiceChords"></div>
+      <p id="practiceDetails"></p>
+      <h3 id="practicePairHeading">Most frequent changes</h3>
+      <div id="practicePairs"></div>
+      <label>Practice time<select id="practiceMinutes"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label>
+      <p id="practiceNotice"></p>
+      <button type="button" id="practiceStart">View routine ›</button>
+    </form>
+  </dialog>
   <div id="songPlayer" hidden>
+    <button id="practiceThisSong" hidden>Practice This Song ›</button>
     <div id="songReading">
     <button id="extra" hidden aria-controls="sheetBar" aria-expanded="false" aria-label="Show tools">⌄</button>
     <div id="sheetBar" hidden><button id="barTap" hidden>Bar starts now</button><button id="chordListButton" aria-label="Song chords">Chords</button><button id="paperColor" aria-label="Use lyric colors for PDF">Aa</button><button id="countToggle"></button><button id="loop"></button><button id="follow">Follow</button><button id="sharePdf" hidden aria-label="Share PDF"></button></div>
