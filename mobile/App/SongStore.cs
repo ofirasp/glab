@@ -9,6 +9,26 @@ public sealed class SongStore(string root, string? library=null)
 {
     public static JsonObject Read(string file) => JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
     static string Id(string value) => Guid.Parse(value).ToString("N");
+    // Read the selected sheet without loading audio, attachments or PDF pages.
+    public static JsonObject PracticeSource(JsonObject request, Func<string,JsonObject> read)
+    {
+        var id=Id((string)request["id"]!);
+        var song=read(id);
+        var sheet=(string?)request["sheet"]??"main";
+        var owner=sheet is "simple" or "main"?id:Id(sheet);
+        var source=owner==id?song:read(owner);
+        if(owner!=id && (string?)source["audioHash"]!=(string?)song["audioHash"])
+            throw new InvalidDataException("Different audio for this sheet");
+        bool simple=sheet=="simple" && source["simpleChordAnalysis"]!=null;
+        return new JsonObject {
+            ["id"]=id,["owner"]=owner,["simple"]=simple,
+            ["audio"]=(song["audioHash"]??song["audioFile"])?.DeepClone(),
+            ["sheetAudio"]=(source["audioHash"]??source["audioFile"])?.DeepClone(),
+            ["clock"]=source[simple?"simpleClock":"mainClock"]?.DeepClone(),
+            ["changes"]=source[simple?"simpleChordAnalysis":"chordAnalysis"]?["changes"]?.DeepClone(),
+            ["rhythm"]=song["rhythm"]?.DeepClone(),["rhythmClock"]=song["rhythmClock"]?.DeepClone()
+        };
+    }
     static string Leaf(string name) =>
         name.Length > 0 && name != "." && name != ".." && !name.Contains('/') && !name.Contains('\\')
         ? name : throw new InvalidDataException("Invalid file name");

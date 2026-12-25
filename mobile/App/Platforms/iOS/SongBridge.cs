@@ -129,6 +129,10 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
                     if (Uri.TryCreate((string?)value,UriKind.Absolute,out var link) && link.Scheme=="https")
                         UIApplication.SharedApplication.OpenUrl(new NSUrl(link.AbsoluteUri),new UIApplicationOpenUrlOptions(),null);
                     break;
+                case "practiceSource":
+                    Send("practiceSource",SongStore.PracticeSource(value!.AsObject(),id=>
+                        SongStore.Read(Path.Combine(SongFolder(id),"song.json"))));
+                    break;
                 case "open": Open((string)value!); break;
                 case "track": Track((string)value!,true); break;
                 case "sharePdf":

@@ -675,7 +675,8 @@ body.routine-songs #songs{box-sizing:border-box;bottom:52px}
 }
 #songPlayer.focused #sharePdf{display:none}
 
-#songs #practiceThisSong{flex:none;min-height:34px;padding:4px 12px;color:#a6f2da;background:#153939;border:1px solid #3e776e;font-size:15px}
+#songs #manageSong #songPracticeAction:enabled{background:#88e4c6;color:#092739;font-weight:700}
+#songs #manageSong #songPracticeAction:disabled{opacity:.52}
 #songPractice{width:min(400px,92vw);max-height:88dvh;overflow:auto;background:#112338;color:#eef5ff;border:1px solid #476383;border-radius:20px;padding:20px;box-sizing:border-box}
 #songPractice::backdrop{background:#020915c9}
 #songPractice header,#songPractice label{display:flex;align-items:center;justify-content:space-between;gap:10px}

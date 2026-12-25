@@ -495,6 +495,7 @@ SOFTWARE.</pre>
     <form method="dialog">
       <h2 id="manageTitle" dir="auto"></h2>
       <p id="manageHint"></p>
+      <button value="practice" id="songPracticeAction">Generate Practice</button>
       <button value="choose" id="chooseSong" hidden>Choose songs</button>
       <button value="reprocess" id="reprocessSong">Reprocess</button>
       <button type="button" id="removeSong">Remove song…</button>
@@ -621,7 +622,7 @@ My Song.txt</pre></div>
   </div>
   <dialog id="songPractice" aria-labelledby="practiceHeading">
     <form method="dialog">
-      <header><h2 id="practiceHeading">Practice This Song</h2><button aria-label="Close">×</button></header>
+      <header><h2 id="practiceHeading">Generate practice</h2><button aria-label="Close">×</button></header>
       <strong id="practiceSongName" dir="auto"></strong>
       <h3>Chord Clean Check</h3>
       <div id="practiceChords"></div>
@@ -634,7 +635,6 @@ My Song.txt</pre></div>
     </form>
   </dialog>
   <div id="songPlayer" hidden>
-    <button id="practiceThisSong" hidden>Practice This Song ›</button>
     <div id="songReading">
     <button id="extra" hidden aria-controls="sheetBar" aria-expanded="false" aria-label="Show tools">⌄</button>
     <div id="sheetBar" hidden><button id="barTap" hidden>Bar starts now</button><button id="chordListButton" aria-label="Song chords">Chords</button><button id="paperColor" aria-label="Use lyric colors for PDF">Aa</button><button id="countToggle"></button><button id="loop"></button><button id="follow">Follow</button><button id="sharePdf" hidden aria-label="Share PDF"></button></div>

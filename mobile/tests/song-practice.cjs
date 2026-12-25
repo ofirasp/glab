@@ -22,17 +22,82 @@ module.exports=async(browser,url)=>{
     durations.push(plan.steps.reduce((s,v)=>s+v.seconds,0)===m*60&&plan.steps.every(v=>v.seconds>0)&&plan.steps.filter(v=>v.kind==='bar').length===Math.min(n,2));
    }
    document.getElementById('songsTab').click();
-   songEvent({type:'list',data:{songs:[song]}});
+   window.libraryData={songs:[{...song,demo:true},{id:'other',title:'Other demo',demo:true}]};
+   songEvent({type:'list',data:libraryData});
    songEvent({type:'song',data:song});
    featureTour.close();
-   document.getElementById('practiceThisSong').click();
-   return {info,durations,open:document.querySelector('#songPractice').open};
+   document.getElementById('songBack').click();
+   return {info,durations};
   });
-  assert(result.durations.every(Boolean));assert(result.open);
+  assert(result.durations.every(Boolean));
+  assert.equal(await page.locator('#songPlayer #practiceThisSong').count(),0);
+  const menu=id=>page.locator('[data-song-id="'+id+'"] .manage-song').click();
+  const generate=async()=>{
+   await menu('sample');
+   assert(!await page.isVisible('#removeSong'));
+   assert(!await page.isVisible('#reprocessSong'));
+   assert.equal(await page.innerText('#songPracticeAction'),'Generate Practice');
+   assert.equal(await page.locator('#manageSong button:visible').count(),2); // Action and Cancel
+   await page.click('#songPracticeAction');
+   await page.waitForFunction(()=>messages.some(m=>m.action==='practiceSource'));
+   await page.evaluate(()=>{
+    const {id}=messages.splice(messages.findIndex(m=>m.action==='practiceSource'),1)[0].value;
+    songEvent({type:'practiceSource',data:{id,owner:id,changes:libraryData.songs[0].chordAnalysis.changes}});
+   });
+   assert(await page.isVisible('#songPractice'));
+   assert(await page.isVisible('#library'));
+  };
+  await generate();
+  await page.click('#songPractice [aria-label=Close]');
+  await generate();
   assert.deepEqual(result.info.chords,['G','C','Am','D']);
   assert.deepEqual(result.info.moves[0],{pair:['G','C'],count:3});
   await page.evaluate(()=>document.getElementById('practiceStart').click());
   const routine=page.frameLocator('iframe[title=routines]');
+  // Dismissing the Free limit must preserve the generated routine and selected block.
+  await routine.locator('#nextStep').click();
+  const before=await page.evaluate(()=>{
+   const plan=GuitarRoutineSession.read().plan;
+   localStorage.setItem('guitar.saved-routines.v1',JSON.stringify([{...plan,id:'existing',name:'Existing',songPractice:false}]));
+   return GuitarRoutineSession.read();
+  });
+  const save=routine.getByRole('button',{name:'Save',exact:true});
+  await save.click();
+  await page.locator('#plans').waitFor();
+  await page.click('#planClose');
+  await routine.locator('#planTitle').waitFor({timeout:2000});
+  assert.equal(await routine.locator('#planTitle').innerText(),'Practice test');
+  assert.deepEqual(await page.evaluate(()=>GuitarRoutineSession.read()),before);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('guitar.saved-routines.v1'))[0].id),'existing');
+  await page.evaluate(()=>localStorage.removeItem('guitar.saved-routines.v1'));
+  await routine.locator('header a').click();
+  await page.evaluate(()=>{songEvent({type:'list',data:libraryData});featureTour.close()});
+  await menu('other');
+  assert(await page.isEnabled('#songPracticeAction'));
+  await page.click('#manageSong [value=cancel]');
+  // The preview is still current. Regeneration is allowed until a copy is saved.
+  await generate();
+  await page.click('#songPractice [aria-label=Close]');
+  await page.evaluate(()=>{
+   const {plan}=GuitarRoutineSession.read();
+   localStorage.setItem('guitar.saved-routines.v1',JSON.stringify([{...plan,songPractice:false,id:'one',name:'Renamed'}]));
+  });
+  await menu('other');
+  assert.equal(await page.innerText('#songPracticeAction'),'Generate Practice');
+  await page.click('#manageSong [value=cancel]');
+  await menu('sample');
+  assert.equal(await page.innerText('#songPracticeAction'),'Open Practice');
+  assert.equal(await page.locator('#manageSong button:visible').count(),2);
+  await page.click('#songPracticeAction');
+  await routine.locator('#planTitle').waitFor();
+  assert.equal(await routine.locator('#planTitle').innerText(),'Renamed');
+  await routine.locator('header a').click();
+  await page.evaluate(()=>{
+   localStorage.removeItem('guitar.saved-routines.v1');
+   songEvent({type:'list',data:libraryData});featureTour.close();
+  });
+  await generate();
+  await page.click('#practiceStart');
   await routine.locator('#nextStep').click();
   await routine.locator('#openExercise').click();
   const clean=page.frameLocator('iframe[title=mic-practice]');
@@ -63,7 +128,16 @@ module.exports=async(browser,url)=>{
   for(let i=0;i<4;i++)await routine.locator('#nextStep').click();
   await routine.locator('#openExercise').click();
   assert.equal(await page.evaluate(()=>messages.filter(m=>m.action==='open').at(-1)?.value),'sample');
+  assert.deepEqual(await page.evaluate(()=>{
+   const {plan}=GuitarRoutineSession.read();
+   const key='guitar.saved-routines.v1';
+   localStorage.setItem(key,JSON.stringify([{...plan,id:'one',name:'Renamed'}]));
+   localStorage.removeItem(GuitarRoutineSession.key);
+   const saved=SongPractice.savedFor('sample')?.id;
+   localStorage.removeItem(key);
+   return [saved,SongPractice.savedFor('sample')];
+  }),['one',null]);
   assert.deepEqual(errors,[]);
-  console.log('Passed song routine durations, movement cap, full clean cycle and aggregate grade.');
+  console.log('Passed single practice action, direct open, song routine durations, movement cap, full clean cycle and aggregate grade.');
  }finally{await page.close()}
 };

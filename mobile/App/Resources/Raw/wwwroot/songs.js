@@ -219,6 +219,7 @@
     if(state&&(state.deadline!==null)!==on)routine.toggle(state);
   }
   function leaveSongs(){
+    practiceRequest=null;
     if(current){library();send('close');}
     scheduleSync();
     active=false;el('songs').hidden=true;
@@ -500,13 +501,12 @@
       row.append(favourite,title);
       info.textContent=[song.backing?'Backing':'',song.pages?song.pages+' pp':'',song.duration?time(song.duration):''].filter(Boolean).join(' · ');
       row.append(info);
-      if(song.revision && (linked||libraryKey===phoneKey)){
-        const more=document.createElement('button');
-        more.className='manage-song';more.textContent='•••';
-        more.setAttribute('aria-label','Manage '+song.title);
-        more.onclick=()=>manage(song);
-        row.append(more);
-      }
+
+      const more=document.createElement('button');
+      more.className='manage-song';more.textContent='•••';
+      more.setAttribute('aria-label','Manage '+song.title);
+      more.onclick=()=>manage(song);
+      row.append(more);
       list.append(row);
     }
   }
@@ -531,24 +531,47 @@
       visit(id,done){if(done)save('libraryTour',true)}
     });
   }
+  let practiceRequest=null;
+  function preparePractice(data){
+    const song=practiceRequest;
+    practiceRequest=null;
+    if(!song||song.id!==data.id||!active||current||!availableSong(song.id))return;
+    const audio=String(data.audio||'').toLowerCase();
+    const rhythm=edits.timeline(song.id,'rhythm',audio,data.rhythmClock)||data.rhythm;
+    const rows=edits.timeline(data.owner,data.simple?'simpleTimeline':'mainTimeline',
+      String(data.sheetAudio||'').toLowerCase(),data.clock)||data.changes||[];
+    const chords=rows.filter(c=>c.name);
+    GuitarChordViewer.setSheet(song.id,[],chords);
+    const selected=chords.map(c=>({name:GuitarChordViewer.alternate(c.name)}));
+    status('');
+    SongPractice.show(song,selected,songCapo(song.id),rhythm,()=>leaveRoutineSongs('/routines.html'));
+  }
   function manage(song){
     if(syncing)return status('Wait for sync to finish.');
     const dialog=el('manageSong');
     dialog.returnValue='';
     el('manageTitle').textContent=song.title;
-    el('manageHint').textContent=AddSong.device==='Android device'?
+    const editable=!song.demo&&song.revision&&(linked||libraryKey===phoneKey);
+    const practice=SongPractice.savedFor(song.id);
+    el('manageHint').textContent=!editable?'Create a routine from this song’s chords.':AddSong.device==='Android device'?
       'Recheck chords and tempo on this device. Existing vocal and backing tracks are kept.':
       'Update vocals, chords, lyrics and PDF timing in place. A supplied backing track is kept.';
     const access=songSlots().status(song.id);
+    const action=el('songPracticeAction');
+    action.hidden=false;
+    action.disabled=access!=='open'||!!songStep();
+    action.textContent=practice?'Open Practice':'Generate Practice';
+    if(songStep())el('manageHint').textContent='Return to Songs to open or generate practice.';
+    else if(practice)el('manageHint').textContent='Saved routine · '+practice.name;
     el('chooseSong').hidden=access!=='choose';
     if(access==='choose')el('manageHint').textContent='Choose which two songs to keep active on Free.';
     if(access==='locked')el('manageHint').textContent='This song is saved. Upgrade to Pro to open it, or remove it below.';
-    el('reprocessSong').hidden=!song.audio||access!=='open';
-    el('removeSong').hidden=false;
+    el('reprocessSong').hidden=!editable||!song.audio||access!=='open';
+    el('removeSong').hidden=!editable;
     el('confirmRemove').hidden=true;
     el('removeSong').onclick=()=>{
       el('manageHint').textContent=!linked?'Remove this song from this '+AddSong.device+'? This can’t be undone. Your original files stay unchanged.':'Remove this song from the shared library on all synced devices? A copy stays in Guitar Lab → Recovery. Your source files stay unchanged.';
-      el('chooseSong').hidden=el('reprocessSong').hidden=el('removeSong').hidden=true;
+      action.hidden=el('chooseSong').hidden=el('reprocessSong').hidden=el('removeSong').hidden=true;
       el('confirmRemove').textContent=linked?'Remove everywhere':'Remove';
       el('confirmRemove').hidden=false;
       dialog.querySelector('[value=cancel]').focus();
@@ -557,7 +580,20 @@
       if(dialog.returnValue==='choose'){
         songPicker.present(song.id);return;
       }
-      if(!['remove','reprocess'].includes(dialog.returnValue))return;
+      if(dialog.returnValue==='practice'&&!action.disabled){
+        if(syncing)return status('Wait for sync to finish.');
+        if(practice){
+          if(SongPractice.openSaved(practice)===false)status('Unable to open this routine. Check device storage.');
+          return;
+        }
+        const selected=pref(song.id).sheet;
+        const sheet=selected==='simple'||(song.auto&&selected===song.auto)?selected:'main';
+        practiceRequest=song;
+        status('Reading song chords…');
+        send('practiceSource',{id:song.id,sheet});
+        return;
+      }
+      if(!editable||!['remove','reprocess'].includes(dialog.returnValue))return;
       if(syncing)return status('Wait for sync to finish.');
       busy(true);
       if(dialog.returnValue==='reprocess')showWork();
@@ -738,11 +774,6 @@
     editor.close();el('closeNotes').click();changeTimeline();
     status(linked?'Saved on this device · Sync pending':'Saved on this device');
   };
-  el('practiceThisSong').onclick=()=>{
-    if(!current||!changes.length)return;
-    if(playing)send('pause');
-    SongPractice.show(current,changes,songCapo(),playerRhythm(),()=>leaveRoutineSongs('/routines.html'));
-  };
   function changeTimeline() {
     const source=timelineSource();
     changes=source.rows.filter(x=>x.name);
@@ -770,7 +801,6 @@
       catch { marks=changes.map(c=>({hit:hits[c.pdfChordIndex]})); }
     }
     changes=changes.map(c=>({...c,name:GuitarChordViewer.alternate(c.name)}));
-    el('practiceThisSong').hidden=!changes.length||!!songStep();
     el('follow').disabled=!marks.some(m=>m.hit) && !current.cues?.length;
     follow(!el('follow').disabled);
     displayTime(t);
@@ -840,8 +870,8 @@
   }
   const capoSelect=el('songCapo');
   for(let fret=1;fret<=12;fret++)capoSelect.add(new Option('Fret '+fret,String(fret)));
-  function songCapo(){
-    const fret=current && pref(current.id).capo;
+  function songCapo(id=current?.id){
+    const fret=id && pref(id).capo;
     return Number.isInteger(fret)&&fret>0&&fret<=12?fret:0;
   }
   const rhythmForm=el('songRhythmForm'), bpmField=el('songBpm'), signature=el('songSignature');
@@ -940,7 +970,7 @@
 
 
     status('');
-    marks=[]; changes=[];el('practiceThisSong').hidden=true;
+    marks=[]; changes=[];
     focused(!song.pdfFile);
     changeTimeline();
   }
@@ -1029,6 +1059,8 @@
         if(type==='done')cloud.close();
       }
     }
+    if(type==='practiceSource')return preparePractice(data);
+    if(type==='error'||type==='cancel')practiceRequest=null;
     if(type==='add')return adding.receive(data);
     if(type==='progress' && work.open)el('songStep').textContent=data;
     if(type==='imports'){

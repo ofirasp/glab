@@ -86,5 +86,23 @@
   };
   dialog.showModal();
  }
- window.SongPractice={show,analyse,generate};
+ // Match the source song by ID, even when the saved routine was renamed.
+ function savedFor(id){
+  try{
+   const plans=JSON.parse(localStorage.getItem('guitar.saved-routines.v1')||'[]');
+   return plans.find(plan=>plan.id&&plan.steps?.some(s=>s.directSong&&s.songs?.includes(id)))||null;
+  }catch{return null;}
+ }
+ function openSaved(plan){
+  if(!practiceAccess.canRun(plan.id))return leaveRoutineSongs('/routines.html?mine=1');
+  const current=GuitarRoutineSession.read();
+  const resume=current?.plan.id===plan.id&&current.plan.updated===plan.updated&&!current.complete;
+  const session=resume?current:{version:1,plan,index:0,left:plan.steps[0].seconds,deadline:null,active:false,complete:false};
+  session.plan.steps.forEach(resolveSuggestions);
+  session.fromSong=true;
+  if(!GuitarRoutineSession.save(session))return false;
+  leaveRoutineSongs('/routines.html');
+  return true;
+ }
+ window.SongPractice={show,analyse,generate,savedFor,openSaved};
 })();

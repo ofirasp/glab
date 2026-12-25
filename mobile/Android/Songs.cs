@@ -41,6 +41,13 @@ public sealed partial class MainActivity
                 });
                 Emit("list",new JsonObject{["library"]=ActiveKey,["linked"]=Linked,["songs"]=list});
                 break;
+            case "practiceSource":
+                Emit("practiceSource",SongStore.PracticeSource(value!.AsObject(),id=>{
+                    if(demos.TryGetValue(id,out var demo))return demo;
+                    if(!Store.List().Any(row=>(string?)row!["id"]==id))throw new IOException("Unknown song");
+                    return SongStore.Read(Path.Combine(Store.Folder(id),"song.json"));
+                }));
+                break;
             case "open":
                 CloseSong();
 

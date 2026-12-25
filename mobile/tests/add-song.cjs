@@ -181,9 +181,15 @@ module.exports=async function checkAddSong(browser,url){
     assert.deepEqual(await sent('open'),[made.id]);
     await send('error','');
     // Private songs can be managed, and nothing asks for a folder or a sync.
-    assert.equal(await page.locator('.manage-song').count(),1);
+    assert.equal(await page.locator('.manage-song').count(),2);
     assert.equal(await page.locator('#firstSong').count(),0);
-    await page.click('.manage-song');
+    await page.click('[aria-label="Manage Demo"]');
+    assert(await page.isEnabled('#songPracticeAction'));
+    assert(!await page.isVisible('#removeSong'));
+    assert(!await page.isVisible('#reprocessSong'));
+    await page.click('#manageSong [value=cancel]');
+    await page.click('[aria-label="Manage Band - Tune"]');
+    assert(await page.isEnabled('#songPracticeAction'));
     await page.click('#removeSong');
     assert.match(await page.innerText('#manageHint'),/from this iPad\? This can’t be undone/);
     assert.doesNotMatch(await page.innerText('#manageSong'),/Pi|everywhere/);
