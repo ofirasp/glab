@@ -52,52 +52,42 @@ module.exports=async(browser,url)=>{
   await generate();
   assert.deepEqual(result.info.chords,['G','C','Am','D']);
   assert.deepEqual(result.info.moves[0],{pair:['G','C'],count:3});
-  await page.evaluate(()=>document.getElementById('practiceStart').click());
   const routine=page.frameLocator('iframe[title=routines]');
-  // Dismissing the Free limit must preserve the generated routine and selected block.
-  await routine.locator('#nextStep').click();
-  const before=await page.evaluate(()=>{
-   const plan=GuitarRoutineSession.read().plan;
-   localStorage.setItem('guitar.saved-routines.v1',JSON.stringify([{...plan,id:'existing',name:'Existing',songPractice:false}]));
-   return GuitarRoutineSession.read();
-  });
-  const save=routine.getByRole('button',{name:'Save',exact:true});
-  await save.click();
-  await page.locator('#plans').waitFor();
-  await page.click('#planClose');
-  await routine.locator('#planTitle').waitFor({timeout:2000});
-  assert.equal(await routine.locator('#planTitle').innerText(),'Practice test');
+  const name=routine.getByPlaceholder('e.g. Morning practice');
+  const before=await page.evaluate(()=>GuitarRoutineSession.read());
+  await page.click('#practiceStart');
+  await name.waitFor();
+  assert.equal(await routine.locator('header h1').innerText(),'New routine');
+  assert.equal(await name.inputValue(),'Practice test');
+  assert.equal(await routine.locator('.mr-blocks .mr-card').count(),8);
+  assert.equal(await routine.locator('#openExercise:visible').count(),0);
   assert.deepEqual(await page.evaluate(()=>GuitarRoutineSession.read()),before);
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('guitar.saved-routines.v1'))[0].id),'existing');
-  await page.evaluate(()=>localStorage.removeItem('guitar.saved-routines.v1'));
-  await routine.locator('header a').click();
-  await page.evaluate(()=>{songEvent({type:'list',data:libraryData});featureTour.close()});
-  await menu('other');
-  assert(await page.isEnabled('#songPracticeAction'));
-  await page.click('#manageSong [value=cancel]');
-  // The preview is still current. Regeneration is allowed until a copy is saved.
-  await generate();
-  await page.click('#songPractice [aria-label=Close]');
-  await page.evaluate(()=>{
-   const {plan}=GuitarRoutineSession.read();
-   localStorage.setItem('guitar.saved-routines.v1',JSON.stringify([{...plan,songPractice:false,id:'one',name:'Renamed'}]));
+  assert.equal(await page.evaluate(()=>SongPractice.savedFor('sample')),null);
+  await name.fill('Renamed');
+  await routine.getByRole('button',{name:'Save',exact:true}).click();
+  await routine.locator('.mr-card h2').filter({hasText:'Renamed'}).waitFor();
+  const songs=()=>page.evaluate(()=>{
+   practiceGo('/song-library.html');
+   songEvent({type:'list',data:libraryData});featureTour.close();
   });
+  await songs();
   await menu('other');
   assert.equal(await page.innerText('#songPracticeAction'),'Generate Practice');
-  await page.click('#manageSong [value=cancel]');
+  await page.click('#songPracticeAction');
+  await page.waitForFunction(()=>messages.some(m=>m.action==='practiceSource'));
+  await page.evaluate(()=>songEvent({type:'practiceSource',data:{id:'other',owner:'other',changes:libraryData.songs[0].chordAnalysis.changes}}));
+  await page.click('#practiceStart');
+  await page.click('#planClose');
+  await routine.locator('.mr-card h2').filter({hasText:'Renamed'}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>GuitarRoutineSession.read()),before);
+  assert.equal(await page.evaluate(()=>SongPractice.savedFor('other')),null);
+  await songs();
   await menu('sample');
   assert.equal(await page.innerText('#songPracticeAction'),'Open Practice');
   assert.equal(await page.locator('#manageSong button:visible').count(),2);
   await page.click('#songPracticeAction');
   await routine.locator('#planTitle').waitFor();
   assert.equal(await routine.locator('#planTitle').innerText(),'Renamed');
-  await routine.locator('header a').click();
-  await page.evaluate(()=>{
-   localStorage.removeItem('guitar.saved-routines.v1');
-   songEvent({type:'list',data:libraryData});featureTour.close();
-  });
-  await generate();
-  await page.click('#practiceStart');
   await routine.locator('#nextStep').click();
   await routine.locator('#openExercise').click();
   const clean=page.frameLocator('iframe[title=mic-practice]');

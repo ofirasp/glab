@@ -302,6 +302,15 @@ function schedule(){''')
    }''')
             hook('function lock(){','function lock(){window.followRoutineTimer(running);')
             hook('function stop(text){', 'function stop(text){stopBand();')
+            # iOS can interrupt playback without hiding the exercise iframe.
+            hook('async function start(){', '''
+window.pauseScalePlayback=()=>{
+ if((running||preparing)&&mode==='along')stop('Paused while away. Tap Start to continue.');
+};
+async function start(){''')
+            hook('await audio();if(token!==generation)return;', '''
+  if(mode==='along')parent.webkit?.messageHandlers?.scalePlayback?.postMessage(1);
+  await audio();if(token!==generation)return;''')
             hook('stop();index=0;media.currentTime', 'stop();bandOffset=0;index=0;media.currentTime')
             hook('function trackChanged(){stop();', 'function trackChanged(){stop();bandOffset=0;')
             hook('function updateGrooveInfo(){', "function updateGrooveInfo(){if(el('backing').value==='band')el('trackInfo').textContent=bandInfo();")

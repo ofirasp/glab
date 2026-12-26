@@ -544,7 +544,7 @@
     GuitarChordViewer.setSheet(song.id,[],chords);
     const selected=chords.map(c=>({name:GuitarChordViewer.alternate(c.name)}));
     status('');
-    SongPractice.show(song,selected,songCapo(song.id),rhythm,()=>leaveRoutineSongs('/routines.html'));
+    SongPractice.show(song,selected,songCapo(song.id),rhythm);
   }
   function manage(song){
     if(syncing)return status('Wait for sync to finish.');

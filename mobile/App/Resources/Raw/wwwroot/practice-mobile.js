@@ -212,6 +212,7 @@
   host.append(frame);fit();wake();
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)capture?.stop('Practice paused. Start again when ready.');});
+ window.pauseScalePlayback=()=>frame?.contentWindow?.pauseScalePlayback?.();
  window.setupPractice=w=>{
   const doc=w.document,owner=life.signal;
   w.practiceSearch=params.toString();

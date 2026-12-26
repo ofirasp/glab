@@ -38,8 +38,8 @@ public class App : Microsoft.Maui.Controls.Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         GuitarInput.Playback();
-        var mic = new GuitarInput();
         var songs = new SongBridge();
+        var mic = new GuitarInput { OtherCaptureActive = () => songs.Capturing };
         var view = new HybridWebView { HybridRoot = "wwwroot", DefaultFile = "index.html" };
         view.HandlerChanged += (_, _) =>
         {
@@ -47,6 +47,7 @@ public class App : Microsoft.Maui.Controls.Application
             {
                 var scripts = web.Configuration.UserContentController;
                 scripts.AddScriptMessageHandler(mic, "guitarMic");
+                scripts.AddScriptMessageHandler(mic, "scalePlayback");
                 scripts.AddScriptMessageHandler(songs, "songs");
             }
         };
@@ -57,10 +58,12 @@ public class App : Microsoft.Maui.Controls.Application
         });
         int recovery = 0;
         bool destroyed = false;
-        void Invalidate()
+        void Invalidate(bool pause = false)
         {
             if (!destroyed && view.Handler?.PlatformView is WKWebView web)
-                web.EvaluateJavaScript("window.invalidateToneAudio?.()", (_, _) => { });
+                web.EvaluateJavaScript(pause
+                    ? "window.invalidateToneAudio?.();window.pauseScalePlayback?.()"
+                    : "window.invalidateToneAudio?.()", (_, _) => { });
         }
         async void Restore()
         {
@@ -83,7 +86,7 @@ public class App : Microsoft.Maui.Controls.Application
             recovery++;
             mic.Stop();
             songs.Pause();
-            Invalidate();
+            Invalidate(pause: true);
         }
         var interruption = AVAudioSession.Notifications.ObserveInterruption((_, args) =>
         {

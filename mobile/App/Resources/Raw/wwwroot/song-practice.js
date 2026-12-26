@@ -43,7 +43,14 @@
   return {version:1,songPractice:true,name:song.title,minutes,goal:'songs',steps,
    why:chords.length+' chord'+(chords.length===1?'':'s')+' · '+(focus.map(p=>p.join(' ↔ ')).join('   /   ')||'Play along')};
  }
- function show(song,changes,capo,rhythm,start){
+ // Hold the generated steps only until the editor opens. Leave any current session intact.
+ let pendingDraft=null;
+ function takeDraft(){
+  const draft=pendingDraft;
+  pendingDraft=null;
+  return draft;
+ }
+ function show(song,changes,capo,rhythm){
   const {chords,moves,missing}=analyse(changes);
   const dialog=document.getElementById('songPractice'),find=id=>dialog.querySelector('#'+id);
   find('practiceSongName').textContent=song.title;
@@ -74,15 +81,13 @@
   const duration=find('practiceMinutes');
   duration.value=hasPro()?'15':'10';
   for(const option of duration.options)option.disabled=!hasPro()&&option.value!=='10';
-  find('practiceNotice').textContent=GuitarRoutineSession.read()?.active&&!GuitarRoutineSession.read()?.complete?'Starting replaces the current practice session.':'';
   find('practiceStart').disabled=!chords.length;
   find('practiceStart').onclick=()=>{
    const pairs=selectors.filter(s=>s.value!=='').map(s=>moves[+s.value].pair);
    const plan=generate(song,chords,pairs,hasPro()?+duration.value:10,capo,rhythm);
-   if(!GuitarRoutineSession.save({version:1,plan,index:0,left:plan.steps[0].seconds,active:false,complete:false,deadline:null})){
-    find('practiceNotice').textContent='Could not save the session. Check device storage.';return;
-   }
-   dialog.close();start();
+   pendingDraft={name:plan.name,steps:plan.steps};
+   dialog.close();
+   leaveRoutineSongs('/routines.html?mine=1&newSong=1');
   };
   dialog.showModal();
  }
@@ -104,5 +109,5 @@
   leaveRoutineSongs('/routines.html');
   return true;
  }
- window.SongPractice={show,analyse,generate,savedFor,openSaved};
+ window.SongPractice={show,analyse,generate,savedFor,openSaved,takeDraft};
 })();

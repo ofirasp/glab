@@ -25,6 +25,7 @@ sealed class GuitarInput : NSObject, IWKScriptMessageHandler
         action();
     }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
 
+    public Func<bool>? OtherCaptureActive { get; init; }
     public bool Capturing => request != 0;
 
     public static bool ActivatePlayback()
@@ -64,6 +65,14 @@ sealed class GuitarInput : NSObject, IWKScriptMessageHandler
     public void DidReceiveScriptMessage(WKUserContentController controller, WKScriptMessage message)
     {
         if (!message.FrameInfo.MainFrame || message.WebView is not WKWebView view) return;
+        if (message.Name == "scalePlayback")
+        {
+            // Foreground activation can precede the audio route becoming available.
+            if (!Capturing && OtherCaptureActive?.Invoke() != true &&
+                UIKit.UIApplication.SharedApplication.ApplicationState == UIKit.UIApplicationState.Active)
+                ActivatePlayback();
+            return;
+        }
         if (!int.TryParse(message.Body.ToString(), out int id)) return;
         Stop();
         if (id <= 0) return;

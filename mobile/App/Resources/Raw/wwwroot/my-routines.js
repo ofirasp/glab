@@ -69,20 +69,7 @@
  };
  if(!params.has('mine')){
   const back=main.querySelector('header a');
-  if(!params.has('auto')&&store.read()?.plan.songPractice){
-   back.href='/song-library.html';
-   main.querySelector('header h1').textContent='Generate practice';
-   // Keep the preview mounted until the saved-routine limit has been checked.
-   const openEditor=()=>go('/routines.html?mine=1&copySong=1');
-   const copy=button('Save',()=>{
-    let saved;
-    try{saved=JSON.parse(localStorage.getItem(key)||'[]');}
-    catch{return go('/routines.html?mine=1');}
-    if(!Array.isArray(saved))return go('/routines.html?mine=1');
-    if(parent.allowRoutine(saved,undefined,openEditor))openEditor();
-   });
-   main.querySelector('header').append(copy);
-  }else if(params.has('auto')){
+  if(params.has('auto')){
    main.querySelector('header h1').textContent='Auto Generate Routine';
   }else if(store.read()?.fromSong){
    back.href='/song-library.html';
@@ -200,9 +187,10 @@
   if(parent.androidBack)tools.append(tool('Import routine link',()=>parent.receiveRoutine('')));
   tools.append(tool('Routines tour',()=>parent.routinesTour(document,true)),tool('New routine',()=>edit({name:'',steps:[]}),'primary'));
   header.append(tools);
-  if(params.has('copySong')&&current?.plan.songPractice){
-   params.delete('copySong');
-   return edit({name:current.plan.name,steps:current.plan.steps});
+  if(params.has('newSong')){
+   params.delete('newSong');
+   const generated=parent.SongPractice.takeDraft();
+   if(generated)return edit(generated);
   }
   routinePicker.sync();
  }
