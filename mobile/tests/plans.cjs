@@ -15,7 +15,9 @@ module.exports=async function plans(browser,url){
   const prices={monthly:'₪19.90',yearly:'₪149.90',monthlyEquivalent:'₪12.49',savingPercent:37};
   await emit({});
   await page.click('#timingSettings');
-  await page.click('#openPlans');
+  assert.equal(await page.locator('#globalSettings #openPlans').count(),0);
+  await page.click('#openLicences');
+  await page.click('#licencesDialog #openPlans');
   assert.equal(await page.innerText('#planBuy'),'Checking trial eligibility…');
   assert(await page.isDisabled('#planBuy'));
   await emit({});
@@ -80,6 +82,8 @@ module.exports=async function plans(browser,url){
   assert.equal(await last(),'planYearly');
   await emit({...prices,message:'Waiting for purchase approval.'});
   await page.click('#planClose');
+  assert(await page.isVisible('#licencesDialog'));
+  await page.click('#licencesDialog form button');
   await page.click('#settingsExit');
   await page.click('#songsTab');
   const list=length=>page.evaluate(length=>songEvent({type:'list',data:{linked:false,library:'private',songs:[

@@ -1,3 +1,5 @@
+#licencesDialog #openPlans{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:12px 0 20px;padding:10px 14px;text-align:left;background:#20354a;color:#eef5ff;border:1px solid #49627c;border-radius:12px;font-weight:600}
+#licencesDialog #openPlans::after{content:'›';font-size:24px;color:#95bcdf}
 #planLabel{margin-left:auto;margin-right:10px;color:#91dfcb;font-size:14px}
 #plans[open]{display:flex;flex-direction:column;width:min(94vw,460px);max-height:92dvh;overflow:hidden;padding:14px 18px 6px}
 #plans [hidden]{display:none!important}
