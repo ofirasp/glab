@@ -30,6 +30,8 @@
 <script defer src="riff-note-timing.js"></script>
 <script defer src="pinch.js"></script>
 <script defer src="song-notes.js"></script>
+<link rel="stylesheet" href="progress.css">
+<script defer src="progress.js"></script>
 <script defer src="practice-pack.js"></script>
 <script defer src="lyric-rows.js"></script>
 <script defer src="cloud-practice.js"></script>
@@ -47,6 +49,11 @@
 <script defer src="mic-timing.js"></script>
 </head>
 <body>
+<dialog id="progressPanel" aria-labelledby="progressTitle">
+ <form method="dialog"><button type="submit" aria-label="Back to main menu" autofocus>‹ Back</button><h2 id="progressTitle">My Progress</h2></form>
+ <div id="progressHero"></div>
+ <div id="progressDetails"></div>
+</dialog>
 <dialog id="featureTour" aria-labelledby="tourTitle" aria-describedby="tourText">
   <div id="tourSpot" aria-hidden="true"></div>
   <div id="tourCard">
@@ -67,6 +74,7 @@
     <button id="practiceTab"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M13 10l9 6-9 6z"/></svg>Practice<small>Warm-ups, routines and drills</small></button>
     <button id="toolsTab"><svg viewBox="0 0 32 32"><path d="M6 4v24M16 4v24M26 4v24"/><path stroke-width="6" d="M6 10v3M16 19v3M26 8v3"/></svg>Tools<small>Tuner, metronome and fretboard</small></button>
   </div>
+  <button id="progressEntry" aria-haspopup="dialog">My Progress</button>
   <div id="toolTiles" class="menu-grid" hidden>
     <button id="openTuner"><svg viewBox="0 0 32 32"><path d="M8 4v9a8 8 0 0 0 16 0V4M16 21v8M13 29h6"/></svg>Guitar tuner<small>Live pitch and reference tones</small></button>
     <button id="metroTab"><svg viewBox="0 0 32 32"><path d="M12 4h7l6 24H5zM15 24 27 5M21 11l4 3M8 21h14"/></svg>Metronome<small>Set a steady tempo</small></button>
@@ -91,7 +99,7 @@
 <p>You can use the camera to photograph a chord chart or guitar tab. Guitar Lab processes the photo on your device. If you save an image or riff, it can sync to your connected folder, where anyone with access can see it. Photos are never included in shared routine links.</p>
 <p>Camera access is optional. You can turn it off in Settings under Privacy &amp; Security → Camera and still choose existing images.</p>
 <h3>Library and practice</h3>
-<p>Offline files and microphone calibration stay on this device. If a folder is connected, Guitar Lab automatically syncs songs, notes, favorites, images, riffs, routines, practice results and preferences in your chosen folder. Anyone with folder access can read this data. Your storage provider handles transfers between devices under its privacy policy.</p>
+<p>Offline files and microphone calibration stay on this device. If a folder is connected, Guitar Lab automatically syncs songs, notes, favorites, images, riffs, routines, practice results, My Progress and preferences in your chosen folder. Anyone with folder access can read this data. Your storage provider handles transfers between devices under its privacy policy.</p>
 <h3>Sharing routines</h3>
 <p>Tapping Share on a routine uploads a copy to bna.co.il to create a link, even if you then cancel the share sheet. The copy contains the routine name and ID, exercise settings, strumming patterns and suggested song titles and IDs. Audio, PDFs, lyrics and practice history are excluded. Anyone with the link can download the routine. Messaging apps may retrieve the preview. Links expire after 90 days. Deleting the routine on your device does not remove the shared copy. Contact Bina with the link for early removal.</p>
 <h3>Your choices</h3>
@@ -425,9 +433,10 @@ SOFTWARE.</pre>
  <div class="timingHead"><h2 id="cloudTitle">Sync across devices</h2></div>
  <p id="cloudCurrent" dir="auto"></p>
  <p>Choose the same private cloud folder on each device. Guitar Lab creates a <strong>GuitarLab</strong> folder inside it or opens your existing library.</p>
+ <p>My Progress combines practice time, XP, streaks, skill scores and achievements across devices.</p>
  <p id="cloudKeep">Songs you already added on this device are copied into it.</p>
- <p>Anyone with folder access can see your songs, notes, images, riffs, favorites, routines, scores and preferences. Microphone calibration stays on this device.</p>
- <p id="cloudChange">Changing folders switches the song library and import location. Your routines, results and preferences merge with the new folder. Files in the old folder stay there.</p>
+ <p>Anyone with folder access can see your songs, notes, images, riffs, favorites, routines, scores, My Progress and preferences. Microphone calibration stays on this device.</p>
+ <p id="cloudChange">Changing folders switches the song library and import location. Your routines, results, My Progress and preferences merge with the new folder. Files in the old folder stay there.</p>
  <p id="cloudStatus" role="status"></p>
  <div class="cloudActions">
   <button id="cloudChoose">Choose cloud folder</button>
@@ -570,7 +579,7 @@ Over the bay</pre>
       <aside id="importGuide" hidden>
         <section id="importHelp" tabindex="0" aria-label="How to add files"><div id="importCopy">
         <p id="importWhere">Where should Guitar Lab look for your songs? Choose a cloud folder you can also open on your computer, such as <strong>iCloud Drive</strong>. Songs already on this device are copied there too.</p>
-        <p id="importSwitch" hidden><strong>Changing the folder</strong> switches the song library and import location. Your routines, results and preferences merge with the new folder. Files in the old folder stay there.</p>
+        <p id="importSwitch" hidden><strong>Changing the folder</strong> switches the song library and import location. Your routines, results, My Progress and preferences merge with the new folder. Files in the old folder stay there.</p>
         <div id="importRules">
         <p>Place one folder per song in your library folder (normally <strong>GuitarLab</strong>). Name each folder after the song.</p>
         <p>With cloud storage, you can also set up the folders and files on your PC. Cloud files can take a few minutes to arrive.</p>

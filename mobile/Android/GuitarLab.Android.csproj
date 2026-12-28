@@ -5,6 +5,7 @@
     <RootNamespace>GuitarLab.Mobile</RootNamespace>
     <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
     <ApplicationId Condition="'$(PhonePreview)' == 'true'">com.ofirasp.guitarlab.preview</ApplicationId>
+    <DefineConstants Condition="'$(PhonePreview)' == 'true'">$(DefineConstants);PHONE_PREVIEW</DefineConstants>
     <ApplicationVersion>13</ApplicationVersion>
     <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
@@ -47,6 +48,6 @@
     <Error Condition="!Exists('Models/Spleeter.onnx')" Text="Create Models/Spleeter.onnx first. See Offline models in README.md." />
     <Error Condition="!Exists('Models/omnilingual.bin')" Text="Create the Omnilingual files in Models first. See Offline models in README.md." />
     <Exec Command="python3 ../pack-practice.py obj/practice-pack.js" />
-    <Exec Command="python3 prepare.py" />
+    <Exec Command="python3 prepare.py &quot;$(PhonePreview)&quot;" />
   </Target>
 </Project>

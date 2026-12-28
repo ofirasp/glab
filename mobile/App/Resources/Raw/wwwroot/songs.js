@@ -235,6 +235,7 @@
     return songCapo() || (sheet?.analysis?.shift ?? current.chordAnalysis?.shift ?? 0);
   }
   function recordMatch(index,correct){
+    GuitarProgress.song.match(index,correct);
     if(!document.body.classList.contains('routine-songs'))return;
     const setting=[current.id,el('songSpeed').value];
     const shift=matchShift();
@@ -252,6 +253,7 @@
       headphoneReminder(false);
       const options=matchOptions();matchKey=JSON.stringify(options);send('match',options);
     }else{
+      GuitarProgress.song.finishMatch();
       send('match',null);status('');
     }
     if(current)drawBars();
@@ -632,6 +634,8 @@
     }else startTour();
   }
   function library() {
+    GuitarProgress.song.reset();
+    if(playing)GuitarProgress.activity(false);
     clearTimeout(tourTimer);
     tourTimer=0;
     featureTour.close();
@@ -927,6 +931,8 @@
     refreshView();
   };
   function open(song) {
+    GuitarProgress.song.reset();
+    if(playing)GuitarProgress.activity(false);
     lockBar();
     hideTrackNotice();
     current=song;sheet=null;el('sharePdf').hidden=true;
@@ -1048,7 +1054,7 @@
       if(data.device)AddSong.device=data.device;
       el('addPhoneName').textContent='On this '+AddSong.device;
       selectLibrary(data.library);
-      if(linked)cloudPractice.connect(data.library);
+      cloudPractice.connect(linked?data.library:'');
       return;
     }
     if(choosingCloud){
@@ -1194,6 +1200,8 @@
       el('length').textContent=time(data.duration);
     }
     if (type==='clock') {
+      GuitarProgress.song.clock(data.t,data.playing,Number(el('seekSong').max)||current.duration);
+      if(playing!==data.playing)GuitarProgress.activity(data.playing);
       if(playing&&!data.playing&&matching&&!resetForMatch)match(false);
       if (data.playing && !playing) { pref(current.id).played=Date.now();save('prefs',prefs); }
       if(playing!==data.playing)playbackTimer(data.playing);

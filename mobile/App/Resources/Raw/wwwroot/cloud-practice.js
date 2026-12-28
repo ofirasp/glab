@@ -2,7 +2,8 @@
 window.cloudPractice=(()=>{
  const plans='guitar.saved-routines.v1', scores='guitar.practice-scores.v1', patterns='guitar.routine.patterns.v1';
  const lists=new Map([[plans,Infinity],[scores,300],[patterns,Infinity],['practice.minuteHistory',Infinity],['guitar-bar-change-results',100]]);
- const maps=new Set(['songs.prefs','guitar-guess-chord-progress','guitar-strumming-timing-progress']);
+ const progress=window.GuitarProgress;
+ const maps=new Set([progress.storage,'songs.prefs','guitar-guess-chord-progress','guitar-strumming-timing-progress']);
  const keys=[...lists.keys(),...maps,'guitar.free.songs','guitar.free.routines','practice.roomNoise','practice.practiceClicks','songs.count','songs.order',
   'songs.pdfZoom','songs.lyricPaper','guitar-bar-strumming-patterns-v1','guitar-recent-chord-pairs','strumPreset','guitar-warmup-exercise','guitar-practice-focus'];
  const storage='cloud.records.v1';
@@ -54,6 +55,7 @@ window.cloudPractice=(()=>{
     if(!(v===null&&key===plans)&&recordId(key,v)!==id)continue;
    }else if(maps.has(key)){
     if(!v||typeof v!=='object'||Array.isArray(v))continue;
+    if(key===progress.storage&&!progress.valid(id,v))continue;
    }else if(id!=='-'||typeof v!=='string')continue;
    if(old&&(old[0]>time||old[0]===time&&json(old)>=json(pair))){
     if(['guitar-guess-chord-progress','guitar-strumming-timing-progress'].includes(key)&&Number.isFinite(v.best)&&v.best>old[1]?.best){
@@ -95,6 +97,7 @@ window.cloudPractice=(()=>{
  function sync(force=false){
   if(!library||pending)return;
   try{
+   if(force&&!progress.flush())throw Error('Could not save local progress');
    const before=snapshot();
    if(!force&&last===before)return;
    let writer=localStorage.getItem('cloud.writer');
@@ -113,7 +116,7 @@ window.cloudPractice=(()=>{
  window.addEventListener('storage',e=>{if(keys.includes(e.key))schedule()});
  window.addEventListener('change',schedule);
  window.addEventListener('click',schedule);
- document.addEventListener('visibilitychange',()=>sync(!document.hidden));
+ document.addEventListener('visibilitychange',()=>sync(true));
  window.addEventListener('pagehide',()=>sync());
  setInterval(()=>{if(!document.hidden)sync()},5000);
  return {
@@ -123,6 +126,8 @@ window.cloudPractice=(()=>{
    if(!pending||data.library!==pending)return;
    pending='';
    try{
+    // Practice may continue while the folder provider is reading files.
+    if(!progress.flush())throw Error('Could not save local progress');
     const edited=last!==snapshot();
     merge(data.files);
     if(!edited)last=snapshot();else schedule();

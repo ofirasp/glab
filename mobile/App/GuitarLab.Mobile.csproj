@@ -9,13 +9,14 @@
     <ApplicationTitle>Guitar Lab</ApplicationTitle>
     <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
     <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
-    <ApplicationVersion>69</ApplicationVersion>
+    <ApplicationVersion>71</ApplicationVersion>
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
     <WebRoot>../../src/GuitarPracticeLab.Web/wwwroot</WebRoot>
   </PropertyGroup>
   <PropertyGroup>
     <ProcessingLib>$(MSBuildProjectDirectory)/obj/$(Configuration)/$(RuntimeIdentifier)/libSongProcessing.a</ProcessingLib>
     <DefineConstants Condition="'$(RuntimeIdentifier)'=='iossimulator-x64'">$(DefineConstants);INTEL_IOS_SIMULATOR</DefineConstants>
+    <DefineConstants Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">$(DefineConstants);IOS_SIMULATOR</DefineConstants>
     <ProcessingSdk>iphoneos</ProcessingSdk>
     <ProcessingArch>arm64</ProcessingArch>
     <ProcessingSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">iphonesimulator</ProcessingSdk>

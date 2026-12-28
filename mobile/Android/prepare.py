@@ -20,7 +20,7 @@ source = source[:start] + """
 <p>Sharing, opening shared routine links and files, connecting storage and opening lesson links require adult approval. The date of birth check runs locally and is never saved or uploaded. Only share with trusted people. Keep personal details out of routine and song names. Parents can decline each request and disconnect sync in Settings.</p>
 <p>Guitar Lab uses the microphone with your permission for tuning and practice feedback.
 Google Play processes subscriptions. Payment details and subscription status stay out of your synced library. When you share a routine link, Guitar Lab sends the routine to bna.co.il. Anyone with the link can read it.
-Audio is analyzed on this device. If you connect a shared folder, songs, notes, practice data and settings are copied there. Anyone with folder access can read them.
+Audio is analyzed on this device. If you connect a shared folder, songs, notes, practice data (including My Progress) and settings are copied there. Anyone with folder access can read them.
 You can choose images or use the camera to add a photo or scan a riff. Images and riffs are included in folder sync. Lesson links open outside Guitar Lab. Clearing app storage removes local copies and unsynced changes.</p>
 """ + source[end:]
 # Reuse the standard licence texts, without advertising iOS-only models.
@@ -57,6 +57,11 @@ Copyright (c) Microsoft Corporation
 source = source.replace('Apple charges your account when you confirm.', 'Google Play charges your account when you confirm.').replace('at least 24 hours before renewal in App Store subscriptions.', 'before renewal in Google Play subscriptions.')
 plans = Path('../App/Resources/Raw/wwwroot/plans.js').read_text()
 plans = plans.replace('Checking with Apple', 'Checking with Google Play').replace('https://apps.apple.com/account/subscriptions','https://play.google.com/store/account/subscriptions?package=com.ofirasp.guitarlab').replace('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/', 'https://play.google.com/about/play-terms/')
+import sys
+if sys.argv[1:2] == ['true']:
+    anchor = "    $('planStatus').textContent="
+    assert plans.count(anchor) == 1
+    plans = plans.replace(anchor, Path('Preview/plan-switch.js').read_text() + '\n    return;\n' + anchor)
 Path('obj/plans.js').write_text(plans)
 source = source.replace('Audio is analyzed on this device.', 'Google Drive sync is optional. Sync uses files created by Guitar Lab. For imports, Android Files gives Guitar Lab access only to files you select. Disconnect in Settings to stop syncing. Your files stay in Drive. Audio is analyzed on this device.')
 source = source.replace('Choose the same private cloud folder on each device. Guitar Lab creates a <strong>GuitarLab</strong> folder inside it or opens your existing library.', 'Connect the same Google account on each device to sync in <strong>My Drive / GuitarLab</strong>. Or choose a writable folder in Files.')
@@ -113,7 +118,7 @@ def patch_song(anchor, replacement):
     songs=songs.replace(anchor,replacement)
 patch_song("let choosingCloud=false,cloudFolder='';", "let choosingCloud=false,cloudFolder='';\n"+Path('drive.js').read_text())
 patch_song("['cloudChoose','cloudLater']", "['cloudDrive','driveDisconnect','cloudChoose','cloudLater']")
-patch_song("if(linked)cloudPractice.connect(data.library);", "driveState(data);cloudPractice.connect(linked?data.library:'');")
+patch_song("cloudPractice.connect(linked?data.library:'');", "driveState(data);cloudPractice.connect(linked?data.library:'');")
 patch_song("el('addPhoneName').textContent='On this '+AddSong.device;", "el('linkedImport').hidden=!linked||data.drive;")
 patch_song("Choose a cloud folder you can also open on your computer.", "Choose a writable folder in Android Files.")
 patch_song("if(type==='cloudState'){", """if(type==='fileLoading'||type==='fileFailure'){

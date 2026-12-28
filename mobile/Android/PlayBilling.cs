@@ -68,6 +68,16 @@ public sealed partial class MainActivity : IPurchasesUpdatedListener
 
     async void RefreshPlans(string action="planStatus")
     {
+#if PHONE_PREVIEW
+        if(PackageName=="com.ofirasp.guitarlab.preview"){
+            var prefs=GetSharedPreferences("phone-preview",Android.Content.FileCreationMode.Private)!;
+            if(action is "previewFree" or "previewPro")
+                prefs.Edit()!.PutBoolean("pro",action=="previewPro")!.Apply();
+            activePlan=prefs.GetBoolean("pro",false)?"yearly":"";
+            PublishPlan();
+            return;
+        }
+#endif
         if(refreshing){if(action=="updated")refreshAgain=true;return;}
         if(checkout||IsDestroyed)return;
         var buy=action switch {"planMonthly"=>"monthly","planYearly"=>"yearly",_=>""};

@@ -91,6 +91,8 @@ window.PracticeScore=(()=>{
   store.save(s);
   const items=rows(s),past=sessions(s.plan);
   if(!items.length)return;
+  // Award only once, before any optional self-rating redraws.
+  if(items.every(item=>item.time===item.seconds))window.GuitarProgress?.log({kind:'routine'});
   const d=add(doc.body,'dialog','');
   d.style.cssText='box-sizing:border-box;width:min(94%,450px);height:fit-content;max-height:90dvh;overflow:auto;background:#15263a;color:#edf4ff;border:1px solid #52708e;border-radius:20px;padding:20px;font:16px/1.5 system-ui;text-align:center';
   const name=s.plan.name||doc.defaultView.GuitarRoutinePlan.goals[s.plan.goal]?.label||'Practice routine';

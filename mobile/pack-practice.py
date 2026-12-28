@@ -27,6 +27,7 @@ def read(name):
         text = text.replace('#source{font-size:11px}', '')
     # Instrument mobile copies only. Fail the build if a shared controller changes.
     hooks = {
+        'warmup-fitness.js': [('function drawTimer(){', 'window.trackActivity(deadline!==null);')],
         'routine-session.js': [('function move(s,delta){', 'if(s.complete)return s;parent.PracticeScore.leave(s,left(s));')],
         'routines.js': [
             ('function render(){', 'parent.PracticeScore.summary(document,session);'),
@@ -283,7 +284,13 @@ updateScale();setMode(mode);''')
             hook("if(value==='file'&&!fileUrl)el('audioFile').click();", "message(el('trackInfo').textContent);")
             hook("el('chooseAudio').hidden=false;", "el('chooseAudio').hidden=true;")
             hook("fileName=file.name;", "fileName=file.name;message('Ready · '+fileName);")
+            hook('let scale,progression,', 'let passNotes=0;let scale,progression,')
+            hook('index=i;if(shownIndex', 'index=i;creditNote();if(shownIndex')
+            hook('consecutive=0;lastAccepted=target;', 'consecutive=0;lastAccepted=target;creditNote();')
             hook('function schedule(){', '''
+function creditNote(){
+ if(++passNotes===sequence.length){window.completeScale(el('scaleKey').value);passNotes=0;}
+}
 function finishFollow(){
  stop('Scale complete. Tap Start to play again.');
  index=0;draw();
@@ -300,8 +307,8 @@ function schedule(){''')
     if(!el('followLoop').checked){finishFollow();return;}
     index=0;draw();message('Correct. Start the next pass.');return;
    }''')
-            hook('function lock(){','function lock(){window.followRoutineTimer(running);')
-            hook('function stop(text){', 'function stop(text){stopBand();')
+            hook('function lock(){',"""function lock(){window.followRoutineTimer(running,running&&mode==='along'?el('scaleKey').value:null);""")
+            hook('function stop(text){', 'function stop(text){passNotes=0;stopBand();')
             # iOS can interrupt playback without hiding the exercise iframe.
             hook('async function start(){', '''
 window.pauseScalePlayback=()=>{

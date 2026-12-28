@@ -4,6 +4,7 @@ function GuitarPlans(send) {
   const active=()=>['yearly','monthly'].includes(state.active);
   const periods=['monthly','yearly'];
   const practiceReasons={
+    progress:'Unlock full practice history, skill trends and personal practice tips.',
     lockedSong:'Free includes two active personal songs. Remove an active song to choose another, or upgrade to unlock all your songs.',
     lockedRoutine:'Free includes one active saved routine. Delete it to choose another, or upgrade to unlock all your routines.',
     pdf:'Upgrade to Pro to share the current sheet as a PDF file.',

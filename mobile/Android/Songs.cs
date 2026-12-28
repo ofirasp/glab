@@ -24,6 +24,9 @@ public sealed partial class MainActivity
                 }else Emit("error","Choose an HTTPS lesson link.");
                 break;
             case "background": MoveTaskToBack(true);break;
+#if PHONE_PREVIEW
+            case "previewFree":case "previewPro":RefreshPlans(action);break;
+#endif
             case "planStatus":case "planPrices":case "planRestore":case "planMonthly":case "planYearly":RefreshPlans(action);break;
             case "list":
                 if(demos.Count==0)foreach(var id in Assets!.List("DemoSongs")!){

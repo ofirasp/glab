@@ -88,6 +88,10 @@ sealed partial class SongBridge : NSObject, IWKScriptMessageHandler
             }
             switch ((string?)cmd["action"])
             {
+#if IOS_SIMULATOR
+                case "previewFree": SetPreviewPlan(false); break;
+                case "previewPro": SetPreviewPlan(true); break;
+#endif
                 case "planStatus": RefreshPlan(); break;
                 case "planPrices": GLPlanCommand(1); break;
                 case "planMonthly": GLPlanCommand(2); break;

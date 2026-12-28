@@ -217,8 +217,18 @@
   const doc=w.document,owner=life.signal;
   w.practiceSearch=params.toString();
   window.addEventListener('plan-changed',()=>w.dispatchEvent(new w.Event('plan-changed')),{signal:owner});
+  let scaleSum=0,scaleNotes=0;
+  w.completeScale=key=>{
+   if(owner.aborted)return;
+   GuitarProgress.log({kind:'scales',setting:key,score:scaleNotes?scaleSum/scaleNotes:null});
+   scaleSum=scaleNotes=0;
+  };
   w.scorePractice=(...args)=>{
-   if(!owner.aborted&&params.get('from')==='routine')PracticeScore.record(...args);
+   if(owner.aborted)return;
+   const [kind,score]=args;
+   if(kind==='scales'){scaleSum+=score;scaleNotes++;}
+   else if(['clean','changes','bar','strum'].includes(kind))GuitarProgress.log({kind,score});
+   if(params.get('from')==='routine')PracticeScore.record(...args);
   };
   window.addEventListener('routine-library',()=>w.libraryUpdated?.(),{signal:owner});
   doc.addEventListener('click',e=>{
@@ -253,7 +263,10 @@
   }
   // Follow exercise transitions only. Repeated draws must respect a manual timer pause.
   let following=false,stepIndex;
-  w.followRoutineTimer=running=>{
+  w.trackActivity=(running,key=null)=>{if(!owner.aborted)GuitarProgress.activity(running,key);};
+  owner.addEventListener('abort',()=>GuitarProgress.activity(false),{once:true});
+  w.followRoutineTimer=(running,key=null)=>{
+   w.trackActivity(running,key);
    if(owner.aborted||following===running)return;
    const store=w.GuitarRoutineSession,state=store?.read();
    if(!store?.inExercise(state))return;
