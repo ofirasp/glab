@@ -9,7 +9,7 @@
     <ApplicationTitle>Guitar Lab</ApplicationTitle>
     <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
     <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
-    <ApplicationVersion>71</ApplicationVersion>
+    <ApplicationVersion>72</ApplicationVersion>
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
     <WebRoot>../../src/GuitarPracticeLab.Web/wwwroot</WebRoot>
   </PropertyGroup>

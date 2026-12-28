@@ -74,6 +74,39 @@
   return {rows,overall:total?Math.round(sum/total):null};
  }
  // Count natural playback only. Seeking or repeating a short loop cannot finish a song.
+ // Scores are end-of-day ratings. A day without a measurement is not a zero.
+ function series(days,now,span,metric){
+  return Array.from({length:span},(_,i)=>{
+   const d=days[now-span+1+i];
+   if(metric==='minutes')return (d?.seconds||0)/60;
+   if(metric==='xp')return d?.xp||0;
+   return d?.skills?.[metric]??null;
+  });
+ }
+ function personalPlan(rows,minutes){
+  if(![10,15,30].includes(minutes))return null;
+  const focus=rows.filter(r=>r.value!==null).sort((a,b)=>a.value-b.value).slice(0,2);
+  if(!focus.length)return null;
+  const [first,second]=focus;
+  const names={warmup:'Warm up',clean:'Chord Clean Check',changes:'1 Minute Changes',strum:'Strumming timing',
+   bar:'Change After a Bar',scales:'Scales',find:'Find the Notes',match:'Song chord match',song:'Play a song',rest:'Recovery break'};
+  const drills={changes:['changes','bar'],clean:['clean','changes'],rhythm:['strum','bar'],scales:['scales','find'],match:['match','song']};
+  const steps=[];
+  const add=(kind,min)=>steps.push({kind,seconds:min*60,title:names[kind]});
+  const [warm,main,support,apply]=minutes===10?[1,4,3,2]:minutes===15?[1,6,4,4]:[2,12,8,7];
+  add('warmup',warm);
+  const [primary,related]=drills[first.id];
+  const secondary=second?drills[second.id][0]:first.id==='match'?'changes':related;
+  // Split longer practice into two passes with a recovery break.
+  const passes=minutes===30?2:1;
+  for(let i=0;i<passes;i++){
+   if(i)add('rest',1);
+   add(primary,main/passes);
+   add(secondary,support/passes);
+  }
+  add(related===secondary?'song':related,apply);
+  return {name:first.name+' practice',steps,focus};
+ }
  function songTracker(emit){
   let last=null,covered=0,furthest=0;
   const matches=new Map();
@@ -195,7 +228,7 @@
   return book;
  }
  if(typeof module!=='undefined'&&module.exports){
-  module.exports={fresh,day,record,streak,rating,songTracker,blank,valid,append,combine,migrate};return;
+  module.exports={series,personalPlan,fresh,day,record,streak,rating,songTracker,blank,valid,append,combine,migrate};return;
  }
  const $=id=>document.getElementById(id);
  const today=()=>day(new Date());
@@ -376,7 +409,96 @@
   button.type='button';button.setAttribute('aria-controls',body.id);
   button.onclick=()=>select(i);
  }
+ let span=7,metric='minutes',minutes=15,planning=false,pendingPlan=null;
+ window.GuitarProgress.takePlan=()=>{
+  const draft=pendingPlan;pendingPlan=null;
+  return window.hasPro?.()?draft:null;
+ };
+ function choices(parent,label,options,current,suffix,choose){
+  const group=row(parent,'div','','pg-options');
+  group.setAttribute('role','group');group.setAttribute('aria-label',label);
+  for(const n of options){
+   const b=row(group,'button',n+suffix);
+   b.setAttribute('aria-pressed',String(n===current));
+   b.onclick=()=>{if(window.hasPro?.())choose(n);};
+  }
+ }
+ function planView(rows){
+  const plan=personalPlan(rows,minutes);
+  if(!plan){planning=false;return render();}
+  const card=row(body,'div','','pg-feature');
+  const head=row(card,'div','','pg-line');
+  row(head,'strong','Your practice plan');
+  row(head,'span','PRO','pg-label');
+  row(card,'p',plan.focus.length===1?'Based on your first assessed skill.':'More time for your two lowest-rated skills.');
+  for(const r of plan.focus){
+   const line=row(card,'div','','pg-line pg-focus');
+   row(line,'span',r.name);row(line,'b',r.value+' / 100');
+  }
+  choices(card,'Plan duration',[10,15,30],minutes,' min',n=>{minutes=n;render();});
+  plan.steps.forEach((s,i)=>{
+   const line=row(card,'div','','pg-line pg-drill');
+   row(line,'small',String(i+1).padStart(2,'0'));row(line,'span',s.title);
+   row(line,'b',s.seconds/60+' min');
+  });
+  const edit=row(card,'button','Edit & save routine','pg-action');
+  edit.onclick=()=>{
+   if(!window.hasPro?.())return render();
+   pendingPlan={name:plan.name,steps:plan.steps.map(({kind,seconds})=>({kind,seconds}))};
+   panel.close();window.practiceGo('/routines.html?mine=1&personal=1');
+  };
+  row(body,'button','Back to skills','pg-back').onclick=()=>select(1);
+ }
+ function chart(now){
+  const card=row(body,'div','','pg-feature');
+  const head=row(card,'div','','pg-line');
+  const picker=row(head,'select','','pg-metric');
+  picker.setAttribute('aria-label','Chart metric');
+  for(const [id,label] of [['minutes','Practice time'],['xp','XP earned'],...Object.entries(skills).map(([id,s])=>[id,s[0]])]){
+   row(picker,'option',label).value=id;
+  }
+  picker.value=metric;
+  picker.onchange=()=>{metric=picker.value;render();};
+  row(head,'span','PRO','pg-label');
+  choices(card,'Chart period',[7,30,90],span,' days',n=>{span=n;render();});
+  const values=series(data.days,now,span,metric),rated=values.filter(v=>v!==null);
+  const score=Object.hasOwn(skills,metric),total=rated.reduce((a,b)=>a+b,0);
+  if(!rated.length||(!score&&!total)){
+   row(card,'p',score?'No scores for this skill in this period.':'No activity in this period yet.');return;
+  }
+  const diff=rated.at(-1)-rated[0],summary=row(card,'div','','pg-line pg-total');
+  row(summary,'strong',score?rated.at(-1)+' / 100':metric==='minutes'?fmt(Math.max(1,Math.round(total*60))):total+' XP');
+  const days=values.filter(v=>v>0).length;
+  row(summary,'span',score?(rated.length===1?'First score':(diff>0?'+':'')+diff+' pts since first score'):days+' day'+(days===1?'':'s'));
+  const svg=(parent,tag,attrs)=>{
+   const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+   parent.append(el);return el;
+  };
+  const max=score?100:Math.max(2,Math.ceil(Math.max(...rated)/2)*2);
+  const graph=svg(card,'svg',{viewBox:'0 0 320 116',role:'img','aria-label':score?'Daily scores from '+rated[0]+' to '+rated.at(-1):'Daily totals, peak '+Number(Math.max(...rated).toFixed(1))+' '+metric});
+  for(const n of [0,.5,1]){
+   const y=104-n*96;
+   svg(graph,'line',{x1:30,y1:y,x2:318,y2:y,stroke:'#3a5368','stroke-dasharray':n?'3 4':'none'});
+   svg(graph,'text',{x:25,y:y+4,fill:'#aac3d8','font-size':11,'text-anchor':'end'}).textContent=max*n;
+  }
+  const stride=288/span,points=[];
+  values.forEach((v,i)=>{
+   if(v===null)return;
+   const x=30+(i+.5)*stride,h=v/max*96;
+   if(score)points.push([x,104-h]);
+   else if(v>0)svg(graph,'rect',{x:x-stride*.36,y:104-Math.max(1,h),width:stride*.72,height:Math.max(1,h),rx:Math.min(4,stride*.24),fill:i===span-1?'#ffdc8a':'#82dec5'});
+  });
+  if(score){
+   svg(graph,'polyline',{points:points.map(p=>p.join(',')).join(' '),stroke:'#85e3ca','stroke-width':2.5,fill:'none'});
+   points.forEach(([cx,cy],i)=>svg(graph,'circle',{cx,cy,r:i===points.length-1?4:span===90?1.6:3,fill:i===points.length-1?'#ffdc8a':'#85e3ca'}));
+  }
+  const dates=row(card,'div','','pg-line pg-dates');
+  const format=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',timeZone:'UTC'});
+  for(const ago of [span-1,Math.floor((span-1)/2),0])row(dates,'span',ago?format.format((now-ago)*86400000):'Today');
+ }
  function select(i){
+  planning=false;
   view=i;limit=14;
   for(const [j,b] of [...tabs.children].entries())b.setAttribute('aria-pressed',String(i===j));
   body.setAttribute('aria-label',tabs.children[i].textContent);
@@ -470,6 +592,7 @@
    return;
   }
   if(view===1){
+   if(pro&&planning)return planView(rows);
    const assessed=rows.filter(r=>r.value!==null).length;
    const coverage=row(body,'div','','pg-coverage');
    const heading=row(coverage,'div','','pg-line');
@@ -484,7 +607,7 @@
 
    const toggle=row(heading,'button','?','pg-help-toggle');
    toggle.type='button';
-   toggle.setAttribute('aria-label','How scoring works and practice tips');
+   toggle.setAttribute('aria-label','How scoring works');
    toggle.setAttribute('aria-controls','pgScoreHelp');
    toggle.setAttribute('aria-expanded','false');
    const help=row(coverage,'div','','pg-score-help');
@@ -494,11 +617,6 @@
     toggle.setAttribute('aria-expanded',String(!help.hidden));
    };
    row(help,'p','Your score uses up to 10 recent attempts per skill. Newer attempts count more. Unrated skills are excluded.');
-   if(pro){
-    const focus=rows.filter(r=>r.value!==null).sort((a,b)=>a.value-b.value)[0];
-    row(help,'h3','Next practice');
-    row(help,'p',focus?'Work on '+focus.name.toLowerCase()+' with '+focus.exercise+'. Try to beat '+focus.value+' / 100.':'Start with Chord Clean Check to get your first score.');
-   }
    row(help,'p','Score weights · Chords 25%, changes 20%, rhythm 20%, scales 15%, songs 20%.');
    for(const {name,value,count,delta} of rows){
     const line=row(body,'div','','pg-line pg-skill');
@@ -509,12 +627,23 @@
      if(pro)row(body,'small',count+' measured attempt'+(count===1?'':'s'));
     }
    }
-   if(!pro){
-    const upgrade=row(body,'button','See trends & practice tips · Pro','pg-upgrade');
+   if(pro){
+    const focus=rows.filter(r=>r.value!==null).sort((a,b)=>a.value-b.value)[0];
+    const tip=row(body,'aside','','pg-pro-tip');
+    row(tip,'h3','Pro tip');
+    row(tip,'p',focus?'Work on '+focus.name.toLowerCase()+' with '+focus.exercise+'. Try to beat '+focus.value+' / 100.':'Start with Chord Clean Check to get your first score.');
+    if(focus)row(tip,'button','Build my practice plan','pg-action').onclick=()=>{
+     if(!window.hasPro?.())return render();
+     planning=true;render();body.scrollTop=0;
+    };
+   }else{
+    const upgrade=row(body,'button','Unlock trends & practice plans · Pro','pg-upgrade');
     upgrade.onclick=()=>window.practiceAccess.restrict('progress',render);
    }
    return;
   }
+  if(pro)chart(now);
+  else row(body,'button','Unlock progress charts · Pro','pg-upgrade').onclick=()=>window.practiceAccess.restrict('progress',render);
   row(body,'h3',pro?'Practice history':'Last 7 days');
   const dates=Object.keys(data.days).map(Number).filter(d=>pro||d>=now-6).sort((a,b)=>b-a);
   if(!dates.length)row(body,'p','Your first practice will appear here.');

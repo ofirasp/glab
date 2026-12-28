@@ -44,7 +44,15 @@ function verifyCoverage(n){
  toggle.onclick();
  assert.equal(help.hidden,false);
  assert.equal(toggle['aria-expanded'],'true');
- assert.equal(help.children.some(el=>el.textContent==='Next practice'),pro);
+ assert.equal(help.children.length,2);
+ assert.equal(rows('pg-upgrade').length,pro?0:1);
+ assert.equal(rows('pg-pro-tip').length,pro?1:0);
+ if(pro){
+  const tip=body.children.at(-1);
+  assert.equal(tip.className,'pg-pro-tip');
+  assert.equal(tip.children[0].textContent,'Pro tip');
+  assert.match(tip.children[1].textContent,n?/Try to beat/:/first score/);
+ }
  assert(help.children.some(el=>el.textContent.startsWith('Score weights')));
  toggle.onclick();
  assert.equal(help.hidden,true);
@@ -65,3 +73,39 @@ verifyCoverage(3);
 attempt('clean',0);attempt('scales',85);
 verifyCoverage(5);
 console.log('All views, awards, Free limits and Pro paging passed with a year of history.');
+const {series,personalPlan,rating,fresh}=require(file);
+const sparse={1:{seconds:60},3:{skills:{clean:0}},4:{skills:{clean:75}}};
+assert.deepEqual(series(sparse,4,3,'clean'),[null,0,75]);
+assert.deepEqual(series(sparse,4,3,'minutes'),[0,0,0]);
+const unrated=rating(fresh()).rows;
+assert.equal(personalPlan(unrated,15),null);
+for(const main of unrated)for(const other of unrated)for(const minutes of [10,15,30]){
+ const input=unrated.map(r=>({...r,value:r===main?0:r===other?72:null}));
+ const plan=personalPlan(input,minutes);
+ assert.equal(plan.focus[0].id,main.id);
+ assert.equal(plan.steps.reduce((sum,s)=>sum+s.seconds,0),minutes*60);
+ assert(plan.steps.every(s=>s.seconds>0&&s.title));
+ assert.equal(plan.steps.at(-1).kind==='song'||plan.steps.at(-1).kind==='bar'||plan.steps.at(-1).kind==='find'||plan.steps.at(-1).kind==='changes',true);
+}
+tabs[2].onclick();
+assert.equal(rows('pg-feature').length,0);
+pro=true;tabs[2].onclick();
+const chart=()=>rows('pg-feature')[0];
+const selectMetric=chart().children[0].children[0];
+selectMetric.value='clean';selectMetric.onchange();
+for(const [index,span] of [7,30,90].entries()){
+ chart().children[1].children[index].onclick();
+ assert.equal(chart().children[1].children[index]['aria-pressed'],'true');
+ assert.equal(chart().children[1].children[index].textContent,span+' days');
+}
+tabs[1].onclick();
+rows('pg-pro-tip')[0].children.at(-1).onclick();
+chart().children.find(e=>e.className==='pg-options').children[2].onclick();
+let route;
+get('progressPanel').close=()=>get('progressPanel').open=false;
+app.practiceGo=url=>route=url;
+chart().children.at(-1).onclick();
+assert.equal(route,'/routines.html?mine=1&personal=1');
+assert.equal(app.GuitarProgress.takePlan().steps.reduce((sum,s)=>sum+s.seconds,0),1800);
+assert.equal(app.GuitarProgress.takePlan(),null);
+console.log('Pro charts, skill selection, plan durations and one-time routine handoff passed.');

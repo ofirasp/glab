@@ -48,8 +48,14 @@
 .pg-segments span{flex:1;height:7px;background:#385962;border-radius:5px}
 .pg-segments .pg-assessed{background:#90e4c9}
 .pg-skill,.pg-day{padding:9px 0;border-top:1px solid #253951}
+.pg-skill{padding:clamp(4px,calc(4dvh - 24px),9px) 0}
+#progressDetails>.pg-skill+.pg-bar+small{margin:3px 0 5px}
 .pg-skill b,.pg-day b{color:#97e7d0}
 #progressDetails>small{display:block;margin:6px 0}
+.pg-pro-tip{margin:12px 0 0;padding:12px 15px;border-radius:14px;background:linear-gradient(110deg,#372e24,#22283a);border:1px solid #786344}
+#progressPanel .pg-pro-tip h3{display:flex;align-items:center;gap:8px;margin:0;color:#ffdc8a;font-size:16px}
+.pg-pro-tip h3::before{content:"";width:17px;height:17px;background:currentColor;clip-path:polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%)}
+#progressPanel .pg-pro-tip p{margin:4px 0 0;color:#fff3dc;line-height:1.45;font-size:15px}
 .pg-upgrade{width:100%;color:#ffdf94;background:#202e40;border:1px solid #786546;font-weight:650}
 .pg-badges{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pg-badges div{display:grid;align-content:center;justify-items:center;background:#182b42;color:#b8cee3;padding:10px 4px;border-radius:12px;font-size:12px;text-align:center}
@@ -161,3 +167,29 @@ dialog.pg-win::backdrop{background:#020a16dc}
 .pg-reset-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:18px}
 .pg-reset-actions button{min-height:48px;border-radius:12px;font-size:16px;font-weight:650;background:#263c55;color:#eff6ff;border:1px solid #54708c;padding:8px}
 #confirmProgressReset{background:#a73543;color:white;border-color:#d65d67}
+.pg-feature{background:linear-gradient(135deg,#1b334c,#122638 75%);padding:14px;border:1px solid #3e607d;border-radius:17px;font-variant-numeric:tabular-nums}
+.pg-feature strong{font-size:18px}
+.pg-feature .pg-label{font-size:11px;font-weight:800;letter-spacing:1px;color:#ffdf94;border-radius:6px;padding:4px 7px;background:#493c29}
+#progressPanel .pg-metric{width:auto;max-width:80%;border:none;background:transparent;color:#eef6ff;padding:0 5px 0 0;font:700 17px system-ui;min-height:40px;color-scheme:dark}
+.pg-options{display:grid;grid-template-columns:repeat(3,1fr);background:#0d1e31;border-radius:12px;padding:3px;margin:12px 0}
+#progressPanel .pg-options button{font:650 14px system-ui;background:transparent;color:#c2d6e7;border:0;border-radius:9px;min-width:0;min-height:44px;padding:0}
+#progressPanel .pg-options [aria-pressed=true]{color:#102634;background:#93e6ce}
+.pg-total strong{font-size:22px;color:#94ead1}
+.pg-total span,.pg-dates{color:#b7cfe3;font-size:13px}
+.pg-dates{margin-left:9%}
+#progressDetails .pg-feature svg{width:100%;height:auto;display:block;stroke:none;margin-top:12px}
+#progressPanel .pg-action,#progressPanel .pg-back{width:100%;min-height:46px;border-radius:12px;margin-top:14px;font:700 15px system-ui;border:0;color:#102634;background:#93e6ce}
+#progressPanel .pg-back{background:#1a3047;color:#dbeaff}
+.pg-drill,.pg-focus{font-size:15px;min-height:44px}
+.pg-focus{color:#a5efd7;min-height:30px}
+.pg-drill{border-bottom:1px solid #34506a;gap:10px}
+.pg-drill small{color:#8fb4d4}
+.pg-drill span{flex:1}
+.pg-drill b{color:#bcd2e5;font-size:14px}
+#progressPanel .pg-pro-tip .pg-action{margin-top:10px}
+@media(max-height:735px){
+ .pg-coverage{padding:8px 12px;margin-bottom:6px}
+ .pg-skill{padding:4px 0}
+ .pg-pro-tip{margin-top:8px;padding:10px 12px}
+ #progressPanel .pg-pro-tip p{line-height:1.3}
+}

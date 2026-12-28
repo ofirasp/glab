@@ -187,6 +187,11 @@
   if(parent.androidBack)tools.append(tool('Import routine link',()=>parent.receiveRoutine('')));
   tools.append(tool('Routines tour',()=>parent.routinesTour(document,true)),tool('New routine',()=>edit({name:'',steps:[]}),'primary'));
   header.append(tools);
+  if(params.has('personal')){
+   params.delete('personal');
+   const generated=parent.GuitarProgress.takePlan();
+   if(generated)return edit({name:generated.name,steps:generated.steps.map(step=>project(step,false))});
+  }
   if(params.has('newSong')){
    params.delete('newSong');
    const generated=parent.SongPractice.takeDraft();
