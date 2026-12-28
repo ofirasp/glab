@@ -208,7 +208,8 @@
   }
   currentPage='exercise';$('homeMenu').hidden=true;host.hidden=false;
   life=new AbortController();
-  frame=document.createElement('iframe');frame.title=key;frame.srcdoc=practicePages[key];
+  frame=document.createElement('iframe');frame.title=key;frame.addEventListener('load',e=>window.GuitarI18n?.attach(e.target.contentDocument));
+  frame.srcdoc=practicePages[key];
   host.append(frame);fit();wake();
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)capture?.stop('Practice paused. Start again when ready.');});

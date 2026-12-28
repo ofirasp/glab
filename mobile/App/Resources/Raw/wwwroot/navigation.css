@@ -1,0 +1,38 @@
+/* Shared by the app shell and the standalone exercise documents. */
+:is(#menuBack,#songBack,#addBack,#metroBack,#mapBack,#backToMap,
+    #progressPanel form button,#guide-back,#changesBack,#scaleBack,a#back,
+    .ui-nav-back,header a.icon,.gl-back):not([hidden]) {
+  display:inline-grid!important;place-items:center;box-sizing:border-box;
+  flex:none!important;width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;padding:0!important;
+  border-radius:11px!important;border:1px solid #526e89!important;
+  background:#24384f!important;color:#e3efff!important;font-size:0!important;
+}
+:is(#menuBack,#songBack,#addBack,#metroBack,#mapBack,#backToMap,
+    #progressPanel form button,#guide-back,#changesBack,#scaleBack,a#back,
+    .ui-nav-back,header a.icon,.gl-back) {
+  & > svg {display:none!important}
+  &::before {
+    content:"";display:block;width:24px;height:24px;background:currentColor;
+    mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12H4M11 5l-7 7 7 7' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  }
+  &:dir(rtl)::before {transform:scaleX(-1)}
+  &:active {background:#36536e!important}
+}
+
+/* Close settings at the reading direction's trailing edge. */
+html body button.settings-close:not([hidden]) {
+  display:inline-grid;place-items:center;box-sizing:border-box;flex:none;
+  width:44px!important;height:44px;min-height:44px!important;min-width:44px;
+  padding:0!important;margin-inline-start:auto;
+  background:#24384f;border:1px solid #526e89;border-radius:11px;
+  color:#e3efff;font:600 24px/1 system-ui!important;
+}
+button.settings-close:active {background:#36536e}
+#tuner:not(.settings-open) #tunerExit,
+#tuner.settings-open header #backToMap {display:none!important}
+/* Keep the scale dialog's automatic close icon in the header flow. */
+#scaleSettings .scale-panel-head button.settings-close {
+  position:static!important;margin-inline-start:auto!important;
+  min-width:44px!important;height:44px!important;
+}

@@ -555,22 +555,37 @@
     el('manageTitle').textContent=song.title;
     const editable=!song.demo&&song.revision&&(linked||libraryKey===phoneKey);
     const practice=SongPractice.savedFor(song.id);
-    el('manageHint').textContent=!editable?'Create a routine from this song’s chords.':AddSong.device==='Android device'?
-      'Recheck chords and tempo on this device. Existing vocal and backing tracks are kept.':
-      'Update vocals, chords, lyrics and PDF timing in place. A supplied backing track is kept.';
     const access=songSlots().status(song.id);
     const action=el('songPracticeAction');
-    action.hidden=false;
+    const reprocess=el('reprocessSong'),confirm=el('confirmReprocess');
+    const cancel=dialog.querySelector('[value=cancel]');
+    const canReprocess=editable&&song.audio&&access==='open';
+    function showActions(){
+      el('manageHint').textContent='';
+      action.hidden=false;
+      el('chooseSong').hidden=access!=='choose';
+      reprocess.hidden=!canReprocess;
+      el('removeSong').hidden=!editable;
+      confirm.hidden=el('confirmRemove').hidden=true;
+    }
+    showActions();
     action.disabled=access!=='open'||!!songStep();
     action.textContent=practice?'Open Practice':'Generate Practice';
-    if(songStep())el('manageHint').textContent='Return to Songs to open or generate practice.';
-    else if(practice)el('manageHint').textContent='Saved routine · '+practice.name;
-    el('chooseSong').hidden=access!=='choose';
-    if(access==='choose')el('manageHint').textContent='Choose which two songs to keep active on Free.';
-    if(access==='locked')el('manageHint').textContent='This song is saved. Upgrade to Pro to open it, or remove it below.';
-    el('reprocessSong').hidden=!editable||!song.audio||access!=='open';
-    el('removeSong').hidden=!editable;
-    el('confirmRemove').hidden=true;
+    reprocess.onclick=()=>{
+      if(!canReprocess)return;
+      el('manageHint').textContent=window.androidBack||AddSong.device==='Android device'?
+        'Recheck chords and tempo on this device. Existing vocal and backing tracks are kept.':
+        'Update vocals, chords, lyrics and PDF timing in place. A supplied backing track is kept.';
+      action.hidden=reprocess.hidden=el('removeSong').hidden=true;
+      confirm.hidden=false;
+      cancel.focus();
+    };
+    cancel.onclick=dialog.oncancel=event=>{
+      if(confirm.hidden)return;
+      event.preventDefault();
+      showActions();
+      reprocess.focus();
+    };
     el('removeSong').onclick=()=>{
       el('manageHint').textContent=!linked?'Remove this song from this '+AddSong.device+'? This can’t be undone. Your original files stay unchanged.':'Remove this song from the shared library on all synced devices? A copy stays in Guitar Lab → Recovery. Your source files stay unchanged.';
       action.hidden=el('chooseSong').hidden=el('reprocessSong').hidden=el('removeSong').hidden=true;
@@ -596,6 +611,7 @@
         return;
       }
       if(!editable||!['remove','reprocess'].includes(dialog.returnValue))return;
+      if(dialog.returnValue==='reprocess'&&(!canReprocess||confirm.hidden))return;
       if(syncing)return status('Wait for sync to finish.');
       busy(true);
       if(dialog.returnValue==='reprocess')showWork();
@@ -650,7 +666,7 @@
     current=null;mainLines=null;sheet=null;
     el('songPlayer').hidden=true;
     el('library').hidden=false;
-    el('songTitle').textContent='Songs';
+    el('songTitle').translate=true;el('songTitle').textContent='Songs';
     el('extra').hidden=true;el('songMeter').textContent='';finishCount(false);
     el('songImport').hidden=false;
     for(const id of ['focus','sheetMode','songGuide','notesButton']) el(id).hidden=true;
@@ -950,7 +966,7 @@
     el('extra').hidden=false;setTools(false);
     updateSongMeter();
     countSetting();
-    el('songTitle').textContent=song.title;
+    el('songTitle').translate=false;el('songTitle').textContent=song.title;
     el('songImport').hidden=el('library').hidden=true;
     el('songGuide').hidden=el('songPlayer').hidden=el('notesButton').hidden=false;
     const listed=items.find(s=>s.id===song.id);
@@ -1006,7 +1022,6 @@
     el('cloudCurrent').textContent=linked?'Current folder · '+cloudFolder:'';
     el('cloudChange').hidden=!linked;el('cloudKeep').hidden=linked;
     el('cloudChoose').textContent=linked?'Change cloud folder':'Choose cloud folder';
-    el('cloudLater').textContent='Close';
     if(!cloud.open)cloud.showModal();
     cloud.scrollTop=0;
   }

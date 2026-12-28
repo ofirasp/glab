@@ -47,10 +47,13 @@
 <link rel="stylesheet" href="map-mobile.css">
 <script defer src="map-mobile.js"></script>
 <script defer src="mic-timing.js"></script>
+<link rel="stylesheet" href="language.css">
+<link rel="stylesheet" href="navigation.css">
+<script defer src="language.js"></script>
 </head>
 <body>
 <dialog id="progressPanel" aria-labelledby="progressTitle">
- <form method="dialog"><button type="submit" aria-label="Back to main menu" autofocus>‹ Back</button><h2 id="progressTitle">My Progress</h2></form>
+ <form method="dialog"><button type="submit" aria-label="Back to main menu" autofocus></button><h2 id="progressTitle">My Progress</h2></form>
  <div id="progressHero"></div>
  <div id="progressDetails"></div>
 </dialog>
@@ -66,7 +69,7 @@
   </div>
 </dialog>
 <section id="homeMenu" aria-label="Main menu">
-  <div class="home-title"><button id="menuBack" hidden>‹ Back</button><h1 id="menuTitle">Guitar Lab</h1>
+  <div class="home-title"><button id="menuBack" aria-label="Back" hidden></button><h1 id="menuTitle">Guitar Lab</h1>
     <button id="practiceGuide" hidden aria-label="Practice tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v1"/></svg></button>
     <button id="timingSettings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9L19 4.2 21.8 7l-1.3 2.4.9 2L24 12v3l-2.6.6-.9 2 1.3 2.4-2.8 2.8-2.4-1.3-2 .9L14 25h-4l-.6-2.6-2-.9L5 22.8 2.2 20l1.3-2.4-.9-2L0 15v-3l2.6-.6.9-2L2.2 7 5 4.2l2.4 1.3 2-.9z" transform="translate(2 1) scale(.83)"/><circle cx="12" cy="12" r="3.6"/></svg></button></div>
   <div id="mainTiles" class="menu-grid">
@@ -87,7 +90,7 @@
     </div>
   </div>
 </section>
-<dialog id="privacyDialog" aria-label="Privacy policy"><form method="dialog"><button>Close</button></form>
+<dialog id="privacyDialog" aria-label="Privacy policy"><form method="dialog"><button class="settings-close" aria-label="Close">×</button></form>
 <h2>Guitar Lab by Bina</h2>
 <p>Privacy policy · December 22, 2026</p>
 <p>The app has no account system, advertising or third-party analytics.</p>
@@ -107,7 +110,7 @@
 <h3>Support</h3>
 <p>If you contact Bina, we use your message and reply address to respond and resolve the issue. We retain them only as needed for support or legal obligations. For privacy or deletion requests, use the App Support link on the App Store listing.</p>
 </dialog>
-<dialog id="licencesDialog" aria-labelledby="licencesHeading"><form method="dialog"><button>Close</button></form>
+<dialog id="licencesDialog" aria-labelledby="licencesHeading"><form method="dialog"><button class="settings-close" aria-label="Close">×</button></form>
 <h2 id="licencesHeading">Licences</h2>
 <button type="button" id="openPlans">Plans &amp; purchases <span id="planLabel">Free</span></button>
 <p>These models run on your device. Select a model to read its full licence.</p>
@@ -390,7 +393,7 @@ SOFTWARE.</pre>
  <div class="pickActions"><button id="pickLater">Not now</button><button id="pickConfirm" aria-live="polite"></button></div>
 </dialog>
 <dialog id="plans" class="practicePrefs" aria-labelledby="planTitle">
- <div class="timingHead"><h2 id="planTitle">Guitar Lab <span>Pro</span></h2><button id="planClose" aria-label="Close plans">×</button></div>
+ <div class="timingHead"><h2 id="planTitle">Guitar Lab <span>Pro</span></h2><button class="settings-close" id="planClose" aria-label="Close plans">×</button></div>
  <div id="planBody">
   <strong id="planCurrent">Current plan · Free</strong>
   <p id="planIntro"></p>
@@ -403,7 +406,10 @@ SOFTWARE.</pre>
     <tr><th scope="row">Strumming</th><td>Presets</td><td>+ Custom</td></tr>
     <tr><th scope="row">Auto routines</th><td>10 min</td><td>5–60 min</td></tr>
     <tr><th scope="row">Saved routines</th><td>1</td><td>Unlimited</td></tr>
-    <tr><th scope="row">Score history</th><td>7 days</td><td>All saved</td></tr>
+    <tr><th scope="row">Skill scores</th><td>✓</td><td>✓</td></tr>
+    <tr><th scope="row">Practice history</th><td>7 days</td><td>Full history</td></tr>
+    <tr><th scope="row">Charts &amp; trends</th><td>—</td><td>✓</td></tr>
+    <tr><th scope="row">Personalized practice plans</th><td>—</td><td>✓</td></tr>
     <tr><th scope="row">Share PDFs &amp; routines, import routines</th><td>—</td><td>✓</td></tr>
    </tbody>
   </table>
@@ -422,7 +428,18 @@ SOFTWARE.</pre>
  </div>
 </dialog>
 <dialog class="practicePrefs" id="globalSettings" aria-labelledby="settingsTitle">
- <div class="timingHead"><h2 id="settingsTitle">Settings</h2><button id="settingsExit" aria-label="Close settings">×</button></div>
+ <div class="timingHead"><h2 id="settingsTitle">Settings</h2><button class="settings-close" id="settingsExit" aria-label="Close settings">×</button></div>
+ <label class="language-picker" for="appLanguage">Language
+  <select id="appLanguage">
+   <option value="">Device language</option>
+   <option value="en" translate="no">English</option>
+   <option value="es" translate="no">Español</option>
+   <option value="pt" translate="no">Português (Brasil)</option>
+   <option value="de" translate="no">Deutsch</option>
+   <option value="fr" translate="no">Français</option>
+   <option value="he" translate="no">עברית</option>
+  </select>
+ </label>
  <button id="openCloud">Sync between devices</button>
  <button id="openCalibration">Mic timing calibration</button>
  <button id="openAudio">Audio settings</button>
@@ -444,7 +461,7 @@ SOFTWARE.</pre>
  </div>
 </dialog>
 <dialog class="practicePrefs" id="cloudSetup" aria-labelledby="cloudTitle">
- <div class="timingHead"><h2 id="cloudTitle">Sync across devices</h2></div>
+ <div class="timingHead"><h2 id="cloudTitle">Sync across devices</h2><button class="settings-close" id="cloudLater" aria-label="Close settings">×</button></div>
  <p id="cloudCurrent" dir="auto"></p>
  <p>Choose the same private cloud folder on each device. Guitar Lab creates a <strong>GuitarLab</strong> folder inside it or opens your existing library.</p>
  <p>My Progress combines practice time, XP, streaks, skill scores and achievements across devices.</p>
@@ -454,22 +471,21 @@ SOFTWARE.</pre>
  <p id="cloudStatus" role="status"></p>
  <div class="cloudActions">
   <button id="cloudChoose">Choose cloud folder</button>
-  <button id="cloudLater">Not now</button>
  </div>
 </dialog>
 <dialog class="practicePrefs" id="audioSettings" aria-labelledby="audioTitle">
- <div class="timingHead"><h2 id="audioTitle">Audio settings</h2><button id="audioExit" aria-label="Back to settings">×</button></div>
+ <div class="timingHead"><h2 id="audioTitle">Audio settings</h2><button class="settings-close" id="audioExit" aria-label="Close settings">×</button></div>
  <p>Input · Device microphone</p>
  <label>Room noise<select id="roomNoise"><option value="0.0015">Quiet</option><option value="0.003" selected>Normal</option><option value="0.007">Noisy</option></select></label>
  <p>Room noise adjusts chord and strum detection.</p>
 </dialog>
 <dialog class="practicePrefs" id="metroPrefs" aria-labelledby="metroTitle">
- <div class="timingHead"><h2 id="metroTitle">Metronome settings</h2><button id="metroExit" aria-label="Close settings">×</button></div>
+ <div class="timingHead"><h2 id="metroTitle">Metronome settings</h2><button class="settings-close" id="metroExit" aria-label="Close settings">×</button></div>
  <label>Practice beats<select id="practiceClicks"><option value="off">Visual only</option><option value="on">Visual + clicks</option></select></label>
  <p>Applies to Change after a Bar and Strumming Timing. Use headphones for clicks.</p>
 </dialog>
 <dialog id="micTiming" aria-labelledby="micHeading">
-  <div class="timingHead"><h2 id="micHeading">Microphone timing</h2><button id="timingExit" aria-label="Close settings">×</button></div>
+  <div class="timingHead"><h2 id="micHeading">Microphone timing</h2><button class="settings-close" id="timingExit" aria-label="Close settings">×</button></div>
   <div class="timingBody">
     <div class="timingGuide">
       <strong id="timingDevice">Device microphone</strong>
@@ -488,7 +504,7 @@ SOFTWARE.</pre>
 <section id="exerciseHost" hidden></section>
 <section id="songs" hidden aria-label="Songs">
   <div class="song-top">
-    <button id="songBack">‹ Back</button><button id="notesButton" hidden>Notes</button><h1 id="songTitle" dir="auto">Songs</h1>
+    <button id="songBack" aria-label="Back"></button><button id="notesButton" hidden>Notes</button><h1 id="songTitle" dir="auto">Songs</h1>
     <div id="songMeter"></div>
     <button id="songImport" aria-label="Add song"></button>
     <select id="sheetMode" aria-label="PDF version" hidden></select><button id="focus" hidden>Chord Focus</button><button id="songGuide" hidden></button>
@@ -521,7 +537,8 @@ SOFTWARE.</pre>
       <p id="manageHint"></p>
       <button value="practice" id="songPracticeAction">Generate Practice</button>
       <button value="choose" id="chooseSong" hidden>Choose songs</button>
-      <button value="reprocess" id="reprocessSong">Reprocess</button>
+      <button type="button" id="reprocessSong">Reprocess</button>
+      <button value="reprocess" id="confirmReprocess" aria-describedby="manageHint" hidden>Confirm reprocessing</button>
       <button type="button" id="removeSong">Remove song…</button>
       <button value="remove" id="confirmRemove" hidden>Remove everywhere</button>
       <button value="cancel" autofocus>Cancel</button>
@@ -792,7 +809,7 @@ My Song.txt</pre></div>
   </dialog>
 </section>
 <section id="metro" hidden aria-label="Metronome">
-  <header><button id="metroBack">‹ Back</button><h1>Metronome</h1><button id="metroSettings" aria-label="Metronome settings"></button></header>
+  <header><button id="metroBack" aria-label="Back"></button><h1>Metronome</h1><button id="metroSettings" aria-label="Metronome settings"></button></header>
   <div class="metro-panel">
     <div id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="bpm"><output id="tempo" for="slider">80</output> BPM</div>
@@ -803,7 +820,7 @@ My Song.txt</pre></div>
 </section>
 <main hidden>
 <header>
-<button id="mapBack" aria-label="Back">‹ Back</button>
+<button id="mapBack" aria-label="Back"></button>
 <h1>Fretboard Map</h1>
 <button id="mapHelp">Help</button>
 </header>
@@ -856,7 +873,7 @@ My Song.txt</pre></div>
 <p id="mapMessage" role="status">Tap any note to hear it. Use the arrows to explore frets 0–24.</p>
 </main>
 <section id="tuner" hidden>
-<header><button id="backToMap">‹ Back</button><h1>Guitar tuner</h1>
+<header><button id="backToMap" aria-label="Back"></button><h1>Guitar tuner</h1><button class="settings-close" id="tunerExit" aria-label="Close settings">×</button>
 </header>
 <div class="tuner-instrument"><svg id="tunerNeck" aria-hidden="true" preserveAspectRatio="none"></svg><div id="strings" class="strings tuner-neck" aria-label="Guitar strings, high E at the top and low E at the bottom"></div></div>
 <div class="tuner-readout">

@@ -30,6 +30,7 @@
 #progressPanel h3{margin:22px 0 8px;font-size:18px}
 #progressPanel p{color:#b8cee3;font-size:14px;margin:10px 0 14px}
 .pg-week,.pg-badges{display:grid;gap:6px}
+html:lang(he) .pg-week{direction:rtl}
 .pg-week{grid-template-columns:repeat(7,1fr);color:#b8cee3;text-align:center;font-size:12px}
 .pg-week b{display:grid;place-items:center;margin-top:6px;border-radius:11px;background:#1c2f46;height:37px;font-size:18px}
 .pg-week .pg-hit,.pg-badges .pg-won{background:#20413f;color:#96e8ce}

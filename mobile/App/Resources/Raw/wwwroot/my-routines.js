@@ -90,7 +90,7 @@
  error.setAttribute('role','alert');main.replaceChildren(header,content,error,footer);
  function screen(title,back){
   selectedStep=null;error.textContent='';content.replaceChildren();footer.replaceChildren();
-  header.replaceChildren(button('‹',back,'icon','Back'),el('h1',title));content.scrollTop=0;
+  header.replaceChildren(button('',back,'icon gl-back','Back'),el('h1',title));content.scrollTop=0;
  }
  function write(next){
   try{
@@ -101,9 +101,9 @@
   }
   return true;
  }
- function confirmAction(title,action,label,style='danger'){
+ function confirmAction(title,action,label,style='danger',cancelLabel='Cancel'){
   const d=el('dialog'),row=el('div','','mr-actions');
-  row.append(button('Cancel',()=>d.close()),button(label,()=>{d.close();action()},style));
+  row.append(button(cancelLabel,()=>d.close()),button(label,()=>{d.close();action()},style));
   d.append(el('h2',title),row);main.append(d);d.onclose=()=>{d.remove();checkInbox()};d.showModal();
  }
  const total=steps=>steps.reduce((n,s)=>n+s.seconds,0);
@@ -138,7 +138,7 @@
  }
  window.addEventListener('practice-restored',()=>{
   plans=JSON.parse(localStorage.getItem(key)||'[]');
-  if(header.querySelector('h1')?.textContent==='My Routines'&&!main.querySelector('dialog[open]'))list();
+  if(header.querySelector('.mr-header-tools')&&!main.querySelector('dialog[open]'))list();
  });
  window.addEventListener('plan-changed',()=>{
   if(header.querySelector('.mr-header-tools')&&!main.querySelector('dialog[open]'))list();
@@ -167,7 +167,18 @@
   for(const plan of plans){
    const card=el('div','','mr-card'),row=el('div','','mr-actions');
    const resume=current?.plan.id===plan.id&&!current.complete&&current.plan.updated===plan.updated;
-   card.append(el('h2',plan.name),el('small',describe(plan.steps)),el('p',plan.steps.map(s=>s.title).join('  ›  ')));
+   const summary=el('p','','mr-summary');
+   for(const step of plan.steps){
+    const item=el('span');
+    const pair=/^(1 min|Bar changes) · (.+ ↔ .+)$/.exec(step.title);
+    if(pair){
+     const chords=el('bdi',pair[2]);
+     chords.dir='ltr';
+     item.append(el('span',pair[1]),' · ',chords);
+    }else item.textContent=step.title||'';
+    summary.append(item);
+   }
+   card.append(Object.assign(el('h2',plan.name),{translate:false}),el('small',describe(plan.steps)),summary);
    const mode=slots.status(plan.id);
    if(mode!=='open'){
     row.append(mode==='choose'?button('Choose routine',()=>routinePicker.present(plan.id),'primary'):
@@ -185,7 +196,7 @@
   if(current&&!current.plan.id)content.append(button('Copy current plan',()=>edit({name:'',steps:current.plan.steps})));
   const tools=el('div','','mr-tools mr-header-tools');
   if(parent.androidBack)tools.append(tool('Import routine link',()=>parent.receiveRoutine('')));
-  tools.append(tool('Routines tour',()=>parent.routinesTour(document,true)),tool('New routine',()=>edit({name:'',steps:[]}),'primary'));
+  tools.append(tool('Routines tour',()=>parent.routinesTour(document,true),'mr-info'),tool('New routine',()=>edit({name:'',steps:[]}),'primary'));
   header.append(tools);
   if(params.has('personal')){
    params.delete('personal');
@@ -204,7 +215,7 @@
   draft=JSON.parse(JSON.stringify(plan));draft.steps.forEach(parent.resolveSuggestions);editor();
  }
  function editor(){
-  screen(draft.id?'Edit routine':'New routine',()=>confirmAction('Discard changes?',list,'Discard'));
+  screen(draft.id?'Edit routine':'New routine',()=>confirmAction('Discard changes?',list,'Discard','danger','Keep editing'));
   const name=el('input'),label=el('label','Routine name'),blocks=el('div','','mr-blocks'),summary=el('strong');
   name.value=draft.name;name.placeholder='e.g. Morning practice';name.maxLength=70;name.oninput=()=>draft.name=name.value;
   label.append(name);content.append(label,summary,blocks);
@@ -355,7 +366,7 @@
  }
  window.shareStatus=message=>{error.style.color='#a6daca';error.textContent=message};
  window.shareDone=()=>{
-  if(error.textContent==='Creating link…')error.textContent='';
+  if(error.textContent===(parent.GuitarI18n?.text('Creating link…')||'Creating link…'))error.textContent='';
   error.style.color='';
   for(const b of main.querySelectorAll('.mr-tools [aria-label="Share"]'))b.disabled=false;
  };
@@ -385,7 +396,7 @@
     patterns.set(s.meter+s.pattern.join(''),{meter:s.meter,slots:s.pattern});
    const existing=plans.find(p=>p.id===data.id);
    function render(){
-    body.replaceChildren(el('h2',data.name),el('small',describe(steps)));
+    body.replaceChildren(Object.assign(el('h2',data.name),{translate:false}),el('small',describe(steps)));
     if(existing)body.append(el('p','Update “'+existing.name+'” or keep both copies.'));
     if(patterns.size)body.append(el('p','＋ '+patterns.size+' new strumming pattern'+(patterns.size===1?'':'s'),'mr-new'));
     const ids=new Set(parent.routineSongs().map(s=>s.id));

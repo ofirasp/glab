@@ -1,0 +1,15 @@
+#globalSettings .language-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+#appLanguage{width:auto;max-width:65%;min-height:44px;font:inherit;padding:6px 10px;background:#20354c;border:1px solid #526e89;color:#edf4ff;border-radius:10px}
+html:not(:lang(en)) :is(.menu-grid button,#globalSettings button,#progressPanel button,#plans button){white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+html:not(:lang(en)) #globalSettings{max-height:90dvh;overflow-y:auto}
+html[dir=rtl] :is(.menu-grid button,#progressEntry,#progressPanel,.practicePrefs,#practiceExercises button,#featureTour,.song-row){text-align:start}
+html[dir=rtl] :is(canvas,svg,.fretboard,.neck,.strings,.chord-diagram,input[type=range],.timeline,#songNeck,#chordNow,#chordNext,.pg-xp,.pg-skill b,.pg-stats b){direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] .pg-stats b{unicode-bidi:plaintext}
+/* The scaled iframe has a physical top-left origin. Its document owns text direction. */
+#exerciseHost {direction:ltr}
+html[dir=rtl] #songs .song-top:has(#songImport:not([hidden])) #songTitle {text-align:right}
+html[dir=rtl] :is(#licencesDialog,#privacyDialog,#licencesDialog #openPlans) {text-align:right}
+html[dir=rtl] :is(#licencesDialog,#privacyDialog) form {text-align:left}
+html[dir=rtl] #licencesDialog summary span {margin:0 20px 0 0}
+html[dir=rtl] #licencesDialog pre {direction:ltr;text-align:left}
+html[dir=rtl] #planLabel {margin-inline: auto 10px}

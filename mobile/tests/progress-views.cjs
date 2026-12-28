@@ -28,6 +28,14 @@ for(const id of ['progressEntry','progressHero']){
 const tabs=get('progressHero').nav.children,body=get('progressDetails');
 const rows=cls=>body.children.filter(n=>n.className===cls);
 assert.equal(rows('pg-badges')[0].children.length,6);
+document.documentElement={lang:'he'};
+tabs[0].onclick();
+const heWeek=rows('pg-week')[0].children;
+assert.deepEqual(heWeek.map(d=>d.textContent),['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
+assert.equal(heWeek[new Date().getDay()].className,'pg-now');
+document.documentElement.lang='en';
+tabs[0].onclick();
+assert.equal(rows('pg-week')[0].children[0].textContent,'Mon');
 tabs[1].onclick();assert.equal(rows('pg-upgrade').length,1);
 tabs[2].onclick();assert.equal(rows('pg-line pg-day').length,7);
 pro=true;

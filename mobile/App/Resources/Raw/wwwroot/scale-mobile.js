@@ -11,7 +11,7 @@
  const panel=document.createElement('dialog');
  panel.id='scaleSettings';
  panel.setAttribute('aria-label','Scale settings');
- panel.innerHTML='<div class="scale-panel-head"><strong>Scale settings</strong><button class="primary">Done</button></div><div class="scale-options"></div>';
+ panel.innerHTML='<div class="scale-panel-head"><strong>Scale settings</strong><button class="settings-close" aria-label="Close settings">×</button></div><div class="scale-options"></div>';
  const options=panel.lastElementChild;
  const open=document.createElement('button');
  open.id='editScale';

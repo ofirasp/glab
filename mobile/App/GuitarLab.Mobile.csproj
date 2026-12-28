@@ -9,7 +9,7 @@
     <ApplicationTitle>Guitar Lab</ApplicationTitle>
     <ApplicationId>com.ofirasp.guitarlab</ApplicationId>
     <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
-    <ApplicationVersion>72</ApplicationVersion>
+    <ApplicationVersion>73</ApplicationVersion>
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
     <WebRoot>../../src/GuitarPracticeLab.Web/wwwroot</WebRoot>
   </PropertyGroup>
@@ -44,6 +44,7 @@
   </Target>
   <ItemGroup>
     <BundleResource Include="Models/**/*" Exclude="Models/Separate.mlmodelc/**/*;Models/Hebrew.mlmodelc/**/*" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="Platforms/iOS/**/*.strings" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
     <BundleResource Include="Platforms/iOS/PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
     <MauiIcon Include="Resources/AppIcon/appicon.svg" Color="#13243a" />
     <MauiAsset Include="DemoSongs/**/*" LogicalName="DemoSongs/%(RecursiveDir)%(Filename)%(Extension)" />

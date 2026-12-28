@@ -31,7 +31,7 @@
  const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
  const button=(label,action,cls='')=>{const e=node('button',cls,label);e.type='button';e.onclick=action;return e;};
  const shell=node('section','mx-shell'),head=node('header','mx-header'),heading=node('h1','',title);
- const back=button('‹',goBack,'mx-icon');back.setAttribute('aria-label','Back');
+ const back=button('',goBack,'mx-icon gl-back');back.setAttribute('aria-label','Back');
  const help=button('ⓘ',()=>show('help'),'mx-icon');help.setAttribute('aria-label','Exercise guidance');
  head.append(back,heading,help);shell.append(head);
  const pages=new Map();

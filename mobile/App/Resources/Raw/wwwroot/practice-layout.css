@@ -279,7 +279,12 @@ body.saved-plan header h1{font-size:18px}
 #myRoutines .mr-missing{color:#a9b8cb}
 #myRoutines .mr-actions.mr-tools button{display:grid;place-items:center;flex:1 0 44px;min-width:44px;height:46px;padding:0}
 #myRoutines .mr-tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
-#myRoutines .mr-header-tools{display:flex;gap:7px;margin-left:auto}
+#myRoutines .mr-header-tools{display:flex;gap:7px;margin-inline-start:auto}
+html[dir=rtl] #myRoutines .mr-info{order:1}
+#myRoutines .mr-summary{display:flex;flex-wrap:wrap;gap:4px 8px}
+#myRoutines .mr-summary>span{max-width:100%;unicode-bidi:isolate}
+#myRoutines .mr-summary>span:not(:last-child)::after{content:" ›";color:#91acc6}
+#myRoutines .mr-summary bdi{white-space:nowrap}
 #myRoutines .mr-header-tools button{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0}
 #myRoutines .mr-foot:empty{display:none}
 @media(max-width:415px){
@@ -353,3 +358,19 @@ body.clean-playing main:has(#cleanPanel) .settings{display:none}
  .clean-playing #cleanPrompt{font-size:min(5vw,22px);min-height:1.3em}
 }
 #cleanTuning button{margin-left:10px;background:#28415a;border:1px solid #63819c;color:#def1ff;border-radius:9px;padding:5px 12px;font-size:15px}
+
+/* Mirror directional controls only. Diagrams and demonstration photos stay as drawn. */
+html[dir=rtl] :is(#previous,#next,#previousStep,#nextStep) > svg {transform:scaleX(-1)}
+html[dir=rtl] :is(#exercisePanel #next,#nextStep,#planTotal,#bestScore,#guidance) {margin-left:0;margin-right:auto}
+html[dir=rtl] #exerciseBrowser #exerciseList button {text-align:right}
+html[dir=rtl] #exerciseBrowser #exerciseList button[aria-current=true] {box-shadow:inset -4px 0 #8ccaff}
+html[dir=rtl] #steps {padding:0 24px 0 0}
+html[dir=rtl] #technique {border-left:none;border-right:3px solid #73d6be;padding:0 10px 0 0}
+html[dir=rtl] .frame-labels {direction:ltr}
+html[dir=rtl] .frame-labels span {direction:rtl;white-space:normal}
+html[dir=rtl] :is(.time-pick,#routineClock,#time,#answers,#compareChoices,#plan li>span) {direction:ltr}
+html[dir=rtl] #plan li strong {text-align:right}
+html[dir=rtl] :is(#roundProgress,#planTotal,#exerciseCount) {letter-spacing:normal}
+html[dir=rtl] #questionText {min-width:0}
+html[dir=rtl] #planTotal {flex-shrink:0}
+html[dir=rtl] header:has(#planTotal) h1 {font-size:clamp(16px,4.3vw,24px);min-width:0}

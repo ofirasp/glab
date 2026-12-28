@@ -10,8 +10,8 @@
 #planCurrent{color:#93e3cb;font-size:14px}
 #plans p{margin:8px 0 12px}
 #plans table{border-collapse:collapse;font-size:14px;width:100%;line-height:1.25}
-#plans :is(th,td){padding:7px 4px;border-bottom:1px solid #344961;text-align:center}
-#plans th:first-child{text-align:left;padding-left:0}
+#plans :is(th,td){overflow-wrap:anywhere;padding:7px 4px;border-bottom:1px solid #344961;text-align:center}
+#plans th:first-child{text-align:start;padding-inline-start:0}
 #plans tbody th{font-weight:500}
 #plans td{font-weight:700;color:#b5cce1}
 #plans :is(td,th):last-child{background:#ffdc8a09;width:26%}

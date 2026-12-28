@@ -12,7 +12,10 @@
  const header=main.querySelector('header'),title=header.querySelector('h1'),back=get('mapBack'),leave=back.onclick;
  back.textContent='‹';back.classList.add('mm-icon');
  const settings=button('',()=>show('settings'),'mm-icon');settings.id='mapSettings';settings.setAttribute('aria-label','Settings');settings.append(svgIcon);
- header.append(settings);
+ const closeSettings=button('×',()=>show('main'),'settings-close');
+ closeSettings.setAttribute('aria-label','Close settings');
+ closeSettings.hidden=true;
+ header.append(settings,closeSettings);
  const stash=make('div');stash.hidden=true;stash.id='mapLegacy';
  const nav=main.querySelector('nav');nav.replaceWith(stash);
  for(const id of ['explore','quiz','labels','tunerTab','mapHelp'])stash.append(nav.querySelector('#'+id)||get(id));
@@ -49,6 +52,8 @@
   if(page==='main'&&next!=='main'){resumeMic=get('mapMic').checked;if(resumeMic)setMic(false);}
   page=next;view.hidden=next!=='main';for(const [key,p]of panes)p.hidden=key!==next;
   settings.hidden=next!=='main';
+  back.hidden=next==='settings';
+  closeSettings.hidden=next==='main';
   if(next==='main'&&resumeMic){resumeMic=false;if(quiz())setMic(true);}
   sync();fitBoard();
  }

@@ -8,6 +8,21 @@ namespace GuitarLab.Mobile;
 public sealed partial class MainActivity
 {
     bool checkingAdult;
+    string uiLanguage = "en";
+    JsonObject? safetyLabels;
+
+    string SafetyLabel(string english)
+    {
+        if (uiLanguage == "en") return english;
+        if (safetyLabels == null) {
+            try {
+                using var stream = Assets!.Open($"wwwroot/safety-{uiLanguage}.json");
+                safetyLabels = JsonNode.Parse(stream)!.AsObject();
+            } catch (Exception) { safetyLabels = new JsonObject(); }
+        }
+        return safetyLabels[english]?.GetValue<string>() ?? english;
+    }
+
 
     static void FormatBirthDate(EditText field)
     {
@@ -41,6 +56,12 @@ public sealed partial class MainActivity
     // No verification token or birth date is persisted or sent to the WebView.
     void CheckAction(string action, JsonNode? value, Action? approved=null)
     {
+        if (action == "uiLanguage") {
+            string? language = value?.ToString();
+            uiLanguage = language is "he" or "es" or "pt" or "fr" or "de" ? language : "en";
+            safetyLabels = null;
+            return;
+        }
         var notice = action switch {
             "routineLink" => "Create a routine link? Anyone with the link can read the routine, including its name and song titles. A copy goes to bna.co.il for 90 days even if you cancel the share sheet.",
             "scoreShare" when HasPro && value?["routine"] != null => "Share this score? A routine copy with its name and song titles goes to bna.co.il for 90 days even if you cancel the share sheet. Anyone with the link can read it.",
@@ -67,16 +88,16 @@ public sealed partial class MainActivity
         };
         FormatBirthDate(date);
         var prompt=new AlertDialog.Builder(this);
-        prompt.SetTitle("Online safety");
-        prompt.SetMessage(notice+"\n\nKeep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.\n\nEnter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored.");
+        prompt.SetTitle(SafetyLabel("Online safety"));
+        prompt.SetMessage(SafetyLabel(notice)+"\n\n"+SafetyLabel("Keep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.")+"\n\n"+SafetyLabel("Enter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored."));
         prompt.SetView(date);
-        prompt.SetNegativeButton("Cancel",(_,_)=>Stop());
-        prompt.SetPositiveButton("Continue",(_,_)=>{
+        prompt.SetNegativeButton(SafetyLabel("Cancel"),(_,_)=>Stop());
+        prompt.SetPositiveButton(SafetyLabel("Continue"),(_,_)=>{
             bool valid=DateTime.TryParseExact(date.Text?.Trim(),"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var dob);
             date.Text="";
             if (!valid || dob>DateTime.Today.AddYears(-18) || dob<DateTime.Today.AddYears(-120)) {
                 Stop();
-                Toast.MakeText(this,valid?"Ask a parent or guardian to approve this action.":"Enter 8 digits for a valid date (YYYYMMDD).",ToastLength.Long)?.Show();
+                Toast.MakeText(this,valid?SafetyLabel("Ask a parent or guardian to approve this action."):SafetyLabel("Enter 8 digits for a valid date (YYYYMMDD)."),ToastLength.Long)?.Show();
                 return;
             }
             if (!IsDestroyed && !IsFinishing) { if(approved!=null)approved();else Command(action,value); }

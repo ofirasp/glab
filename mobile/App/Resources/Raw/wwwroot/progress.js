@@ -290,7 +290,7 @@
   const medal=row(card,'div','','pg-medal');
   shield(medal,n);
   row(card,'h2','Level '+n+' · '+levels[n-1]).id='pg-win-title';
-  const format=v=>v.toLocaleString('en-US');
+  const format=v=>v.toLocaleString(document.documentElement?.lang || 'en-US');
   row(card,'p','You’ve earned '+format(xp)+' XP.');
   if(n<levels.length){
    const next=row(card,'div','','pg-next');
@@ -494,7 +494,7 @@
    points.forEach(([cx,cy],i)=>svg(graph,'circle',{cx,cy,r:i===points.length-1?4:span===90?1.6:3,fill:i===points.length-1?'#ffdc8a':'#85e3ca'}));
   }
   const dates=row(card,'div','','pg-line pg-dates');
-  const format=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',timeZone:'UTC'});
+  const format=new Intl.DateTimeFormat(document.documentElement?.lang || undefined,{day:'numeric',month:'short',timeZone:'UTC'});
   for(const ago of [span-1,Math.floor((span-1)/2),0])row(dates,'span',ago?format.format((now-ago)*86400000):'Today');
  }
  function select(i){
@@ -545,11 +545,13 @@
  }
  function render(){
   const now=today(),level=floors.findLastIndex(n=>data.xp>=n),next=floors[level+1];
-  const monday=now-(new Date().getDay()+6)%7;
-  const week=Array.from({length:7},(_,i)=>data.days[monday+i]);
+  const firstDay=document.documentElement?.lang==='he'?0:1;
+  const weekStart=now-(new Date().getDay()-firstDay+7)%7;
+  const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const week=Array.from({length:7},(_,i)=>data.days[weekStart+i]);
   const goal=week.filter(d=>d?.active).length;
   const count=streak(data,now),{overall,rows}=rating(data);
-  const points=data.xp.toLocaleString('en-US')+(next?' / '+next.toLocaleString('en-US'):'')+' XP';
+  const points=data.xp.toLocaleString(document.documentElement?.lang || 'en-US')+(next?' / '+next.toLocaleString(document.documentElement?.lang || 'en-US'):'')+' XP';
   const title='Level '+(level+1)+' · '+levels[level];
   const percent=next?(data.xp-floors[level])/(next-floors[level])*100:100;
   const score=overall===null?'Unrated':overall+' / 100';
@@ -579,7 +581,7 @@
    row(body,'h3','This week');
    const calendar=row(body,'div','','pg-week');
    week.forEach((item,i)=>{
-    const cell=row(calendar,'span',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],monday+i===now?'pg-now':'');
+    const cell=row(calendar,'span',weekdays[(firstDay+i)%7],weekStart+i===now?'pg-now':'');
     row(cell,'b',item?.active?'✓':'·',item?.active?'pg-hit':'');
    });
    row(body,'p','Practice for a minute or finish a scored attempt to mark a day. Aim for five days each week.');
@@ -647,7 +649,7 @@
   row(body,'h3',pro?'Practice history':'Last 7 days');
   const dates=Object.keys(data.days).map(Number).filter(d=>pro||d>=now-6).sort((a,b)=>b-a);
   if(!dates.length)row(body,'p','Your first practice will appear here.');
-  const format=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const format=new Intl.DateTimeFormat(document.documentElement?.lang || undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
   for(const date of dates.slice(0,limit)){
    const d=data.days[date],line=row(body,'div','','pg-line pg-day');
    row(line,'span',date===now?'Today':format.format(date*86400000));

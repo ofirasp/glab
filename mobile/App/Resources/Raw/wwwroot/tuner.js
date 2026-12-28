@@ -85,6 +85,7 @@ $('tunerTab').onclick = () => {
     setListening(true);
     document.dispatchEvent(new Event('guitar-page-change'));
 };
+$('tunerExit').onclick=()=>$('backToMap').click();
 $('backToMap').onclick = () => {
     if($('tuner').classList.contains('settings-open')){
         stopTone();$('tuner').classList.remove('settings-open');

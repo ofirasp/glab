@@ -18,6 +18,12 @@ module.exports=async function plans(browser,url){
   assert.equal(await page.locator('#globalSettings #openPlans').count(),0);
   await page.click('#openLicences');
   await page.click('#licencesDialog #openPlans');
+  assert.deepEqual(await page.locator('#plans tbody tr').evaluateAll(rows =>
+   rows.filter(r=>['Skill scores','Practice history','Charts & trends','Personalized practice plans'].includes(r.cells[0].textContent))
+    .map(r=>Array.from(r.cells,c=>c.textContent))),[
+   ['Skill scores','✓','✓'],['Practice history','7 days','Full history'],
+   ['Charts & trends','—','✓'],['Personalized practice plans','—','✓']
+  ]);
   assert.equal(await page.innerText('#planBuy'),'Checking trial eligibility…');
   assert(await page.isDisabled('#planBuy'));
   await emit({});

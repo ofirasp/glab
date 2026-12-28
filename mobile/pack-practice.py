@@ -61,7 +61,7 @@ def changes():
     placeholders = ''.join(f'<button hidden id="{i}"></button>' for i in
         'menuBack practiceTab tunerTab metroTab practice tuner metro oneMinuteChanges'.split())
     return ('<!doctype html><html><head><link href="/scale-practice.css"><link href="/one-minute-changes.css">'
-            '</head><body><main><header><button id="changesBack">‹ Back</button><h1>Chord changes</h1></header>'
+            '</head><body><main><header><button id="changesBack" aria-label="Back"></button><h1>Chord changes</h1></header>'
             + placeholders + section + '<p id="status"></p></main>'
             + ''.join(f'<script src="/{name}.js"></script>' for name in
                       ['chord-shapes','chord-diagram','one-minute-changes','routine-session','routine-badge'])
@@ -383,7 +383,7 @@ function setMode(value){stop();mode=value;tempo(speeds[value]);""")
      more.hidden=list.scrollHeight<=list.clientHeight+1;
      more.textContent=list.scrollTop+list.clientHeight>=list.scrollHeight-2?'Top ↑':'More ↓';
     }
-    more.onclick=()=>list.scrollTo({top:more.textContent.startsWith('Top')?0:list.scrollTop+list.clientHeight*.85,behavior:'smooth'});
+    more.onclick=()=>list.scrollTo({top:list.scrollTop+list.clientHeight>=list.scrollHeight-2?0:list.scrollTop+list.clientHeight*.85,behavior:'smooth'});
     list.addEventListener('scroll',update);
     new ResizeObserver(update).observe(list);
    }
@@ -478,7 +478,7 @@ function setMode(value){stop();mode=value;tempo(speeds[value]);""")
     </style>"""
     if responsive:
         styles += '<style>'+(mobile_web/'exercise-mobile.css').read_text()+'</style>'
-    styles += '<style>'+(mobile_web/'practice-layout.css').read_text()+'</style>'
+    styles += '<style>'+(mobile_web/'practice-layout.css').read_text() + (mobile_web/'navigation.css').read_text()+'</style>'
     pages[name] = html.replace('</head>',styles+'</head>').replace('</body>',
         ''.join('<script>'+code+'\n</script>' for code in scripts)+'</body>')
 art = {p.stem:'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode()

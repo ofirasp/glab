@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
+  <key>CFBundleLocalizations</key>
+  <array><string>en</string><string>es</string><string>pt-BR</string><string>de</string><string>fr</string><string>he</string></array>
   <key>LSSupportsOpeningDocumentsInPlace</key><true/>
   <key>CFBundleDocumentTypes</key><array><dict>
     <key>CFBundleTypeName</key><string>Guitar Lab Routine</string>

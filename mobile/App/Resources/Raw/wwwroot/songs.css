@@ -79,8 +79,6 @@
 }
 #songs .song-top:has(#songImport:not([hidden])) {gap:8px;margin-bottom:8px}
 #songs .song-top:has(#songImport:not([hidden])) #songTitle {text-align:left}
-#songs .song-top:has(#songImport:not([hidden])) #songBack svg {display:none}
-#songs .song-top:has(#songImport:not([hidden])) #songBack::after {content:"‹ Back"}
 #songs #songImport {width:44px;min-height:44px;padding:0}
 @media (orientation:landscape) and (max-height:600px) {
   #songs:has(#songImport:not([hidden])) {padding-top:8px}
@@ -361,6 +359,7 @@
 #songs #importConfirm {background:#2766ab}
 #songs .manage-song {min-width:44px;color:#b5ccde;letter-spacing:2px}
 #manageSong {background:#19293e;color:#edf3ff;border:1px solid #526784;border-radius:16px;width:min(390px,90vw);max-height:88svh;overflow:auto;padding:18px;line-height:1.4}
+#manageHint:empty {display:none}
 #manageSong::backdrop {background:#060d19bb}
 #manageTitle {margin:0;overflow-wrap:anywhere}
 #songs #manageSong button {width:100%;min-height:48px;margin-top:10px}
