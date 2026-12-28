@@ -81,8 +81,11 @@
    if(matches.size)emit({kind:'match',score:100*[...matches.values()].filter(Boolean).length/matches.size});
    matches.clear();
   }
+  function discard(){
+   matches.clear();last=null;covered=furthest=0;
+  }
   function reset(){
-   finishMatch();last=null;covered=furthest=0;
+   finishMatch();discard();
   }
   function clock(position,playing,length){
    if(!(length>0))return;
@@ -102,7 +105,7 @@
    if(playing&&position<.3&&furthest>length*.95)reset();
    last=playing?position:null;
   }
-  return {clock,reset,finishMatch,match:(index,ok)=>matches.set(index,ok||matches.get(index)||false)};
+  return {clock,reset,discard,finishMatch,match:(index,ok)=>matches.set(index,ok||matches.get(index)||false)};
  }
  // Keep completion XP separate. Time, streak and personal-best bonuses are
  // recalculated in calendar order, even when an older offline day arrives.
@@ -111,6 +114,8 @@
  const blank=()=>({seconds:0,rounds:0,points:0,keys:[],song:false,samples:[]});
  const integer=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
  function valid(id,b){
+  if(b?.epoch!==undefined&&!integer(b.epoch,Date.now()+86400000))return false;
+  if(id==='reset')return b?.epoch>0&&Object.keys(b).length===1;
   if(!/^[a-f0-9]{32}:[0-9]{1,6}$/.test(id)||!b||typeof b!=='object')return false;
   if(!Number.isFinite(b.seconds)||b.seconds<0||b.seconds>100000||!integer(b.points,1e7)||!integer(b.rounds,1e6)||typeof b.song!=='boolean')return false;
   if(!Array.isArray(b.keys)||b.keys.length>12||!b.keys.every(k=>typeof k==='string'&&/^(?:[0-9]|1[01])$/.test(k)))return false;
@@ -142,7 +147,7 @@
   const data=fresh(),days=new Map();
   for(const id of Object.keys(book).sort()){
    const b=book[id];
-   if(!valid(id,b))continue;
+   if(id==='reset'||!valid(id,b)||(b.epoch||0)!==(book.reset?.epoch||0))continue;
    const date=Number(id.split(':')[1]);
    if(!days.has(date))days.set(date,[]);
    days.get(date).push(b);
@@ -286,7 +291,9 @@
  function log(event){
   const before=data.xp,owned=Object.keys(data.badges);
   const date=today(),id=writer+':'+date;
-  append(book[id]??=blank(),event,Date.now());
+  const bucket=book[id]??=blank();
+  if(book.reset)bucket.epoch=book.reset.epoch;
+  append(bucket,event,Date.now());
   record(data,date,event);dirty=true;
   const unlocked=floors.findLastIndex(x=>x>before&&x<=data.xp);
   if(unlocked>0)pending.level=unlocked+1;
@@ -298,7 +305,9 @@
  }
  window.addEventListener('practice-restored',e=>{
   if(!e.detail?.has?.(storage))return;
-  book=JSON.parse(localStorage.getItem(storage));
+  const restored=JSON.parse(localStorage.getItem(storage));
+  if(restored.reset?.epoch!==book.reset?.epoch)clearSession();
+  book=restored;
   data=combine(book);render();
  });
  const song=songTracker(log);
@@ -328,6 +337,30 @@
  window.addEventListener('plan-changed',render);
  window.GuitarProgress={log,activity,song,storage,valid,flush:()=>{save();return !dirty;}};
  const panel=$('progressPanel'),entry=$('progressEntry');
+ function clearSession(){
+  pending.level=0;pending.badges.length=0;
+  clearTimeout(timer);timer=0;
+  song.discard();alongTime=0;previous=performance.now();limit=14;
+  document.querySelector('.pg-earned')?.remove();
+ }
+ const resetDialog=$('progressReset'),resetStatus=$('progressResetStatus');
+ $('openProgressReset').onclick=()=>{
+  resetStatus.hidden=true;
+  $('progressResetError').hidden=true;
+  resetDialog.showModal();
+ };
+ $('cancelProgressReset').onclick=()=>resetDialog.close();
+ $('confirmProgressReset').onclick=()=>{
+  // Persist the reset boundary even when offline or a sync is in flight.
+  const next={reset:{epoch:Math.max(Date.now(),(book.reset?.epoch||0)+1)}};
+  try{localStorage.setItem(storage,JSON.stringify(next));}
+  catch{$('progressResetError').hidden=false;return;}
+  book=next;data=fresh();dirty=failed=false;lastSave=Date.now();
+  clearSession();render();resetDialog.close();
+  resetStatus.textContent='Progress reset. You’re back at Level 1.';
+  resetStatus.hidden=false;
+  window.cloudPractice?.sync(true);
+ };
  const fmt=s=>s>=60?Math.floor(s/60)+' min':Math.floor(s)+' sec';
  const row=(parent,tag,text,cls='')=>{
   const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node;
@@ -437,7 +470,36 @@
    return;
   }
   if(view===1){
-   row(body,'h3','Playing skills');
+   const assessed=rows.filter(r=>r.value!==null).length;
+   const coverage=row(body,'div','','pg-coverage');
+   const heading=row(coverage,'div','','pg-line');
+   row(heading,'strong','Playing score');
+   row(heading,'b',score);
+   const summary=row(coverage,'div','','pg-line');
+   row(summary,'span','Skill coverage');
+   row(summary,'span',assessed+' of '+rows.length+' assessed');
+   const meter=row(coverage,'div','','pg-segments');
+   meter.setAttribute('aria-hidden','true');
+   rows.forEach((_,i)=>row(meter,'span','',i<assessed?'pg-assessed':''));
+
+   const toggle=row(heading,'button','?','pg-help-toggle');
+   toggle.type='button';
+   toggle.setAttribute('aria-label','How scoring works and practice tips');
+   toggle.setAttribute('aria-controls','pgScoreHelp');
+   toggle.setAttribute('aria-expanded','false');
+   const help=row(coverage,'div','','pg-score-help');
+   help.id='pgScoreHelp';help.hidden=true;
+   toggle.onclick=()=>{
+    help.hidden=!help.hidden;
+    toggle.setAttribute('aria-expanded',String(!help.hidden));
+   };
+   row(help,'p','Your score uses up to 10 recent attempts per skill. Newer attempts count more. Unrated skills are excluded.');
+   if(pro){
+    const focus=rows.filter(r=>r.value!==null).sort((a,b)=>a.value-b.value)[0];
+    row(help,'h3','Next practice');
+    row(help,'p',focus?'Work on '+focus.name.toLowerCase()+' with '+focus.exercise+'. Try to beat '+focus.value+' / 100.':'Start with Chord Clean Check to get your first score.');
+   }
+   row(help,'p','Score weights · Chords 25%, changes 20%, rhythm 20%, scales 15%, songs 20%.');
    for(const {name,value,count,delta} of rows){
     const line=row(body,'div','','pg-line pg-skill');
     row(line,'span',name);
@@ -447,16 +509,10 @@
      if(pro)row(body,'small',count+' measured attempt'+(count===1?'':'s'));
     }
    }
-   row(body,'p','Your score uses up to 10 recent attempts per skill. Newer attempts count more. Unrated skills are excluded.');
-   if(pro){
-    const focus=rows.filter(r=>r.value!==null).sort((a,b)=>a.value-b.value)[0];
-    row(body,'h3','Next practice');
-    row(body,'p',focus?'Work on '+focus.name.toLowerCase()+' with '+focus.exercise+'. Try to beat '+focus.value+' / 100.':'Start with Chord Clean Check to get your first score.');
-   }else{
+   if(!pro){
     const upgrade=row(body,'button','See trends & practice tips · Pro','pg-upgrade');
     upgrade.onclick=()=>window.practiceAccess.restrict('progress',render);
    }
-   row(body,'p','Score weights · Chords 25%, changes 20%, rhythm 20%, scales 15%, songs 20%.');
    return;
   }
   row(body,'h3',pro?'Practice history':'Last 7 days');
@@ -475,6 +531,7 @@
   }
   row(body,'p','Connect the same private folder in Settings to sync My Progress across devices.');
  }
+ $('globalSettings').onclose=()=>{resetStatus.hidden=true;};
  entry.onclick=()=>{window.cloudPractice?.sync(true);panel.showModal();select(0);};
  window.addEventListener('plan-changed',()=>{if(panel.open)render();});
  new MutationObserver(()=>{if(!$('homeMenu').hidden){save();render();}}).observe($('homeMenu'),{attributes:true,attributeFilter:['hidden']});

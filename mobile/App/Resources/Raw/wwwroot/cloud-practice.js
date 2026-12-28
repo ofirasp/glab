@@ -57,7 +57,9 @@ window.cloudPractice=(()=>{
     if(!v||typeof v!=='object'||Array.isArray(v))continue;
     if(key===progress.storage&&!progress.valid(id,v))continue;
    }else if(id!=='-'||typeof v!=='string')continue;
-   if(old&&(old[0]>time||old[0]===time&&json(old)>=json(pair))){
+   // A later upload from an offline device must not undo a reset.
+   const generation=key===progress.storage?(v.epoch||0)-(old?.[1]?.epoch||0):0;
+   if(old&&(generation<0||generation===0&&(old[0]>time||old[0]===time&&json(old)>=json(pair)))){
     if(['guitar-guess-chord-progress','guitar-strumming-timing-progress'].includes(key)&&Number.isFinite(v.best)&&v.best>old[1]?.best){
      old[1].best=v.best;changed.add(key);
     }
@@ -68,6 +70,12 @@ window.cloudPractice=(()=>{
    }
    rows[k]=pair;
    changed.add(key);
+  }
+  const epoch=rows[json([progress.storage,'reset'])]?.[1]?.epoch||0;
+  if(changed.has(progress.storage)){
+   for(const [k,[,v]] of Object.entries(rows)){
+    if(JSON.parse(k)[0]===progress.storage&&(v.epoch||0)!==epoch)delete rows[k];
+   }
   }
   for(const key of changed){
    const entries=[];

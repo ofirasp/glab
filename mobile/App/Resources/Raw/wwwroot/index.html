@@ -428,6 +428,20 @@ SOFTWARE.</pre>
  <button id="openAudio">Audio settings</button>
  <button id="openPrivacy">Privacy policy</button>
  <button id="openLicences">Licences</button>
+ <button id="openProgressReset">Reset My Progress</button>
+ <p id="progressResetStatus" role="status" hidden></p>
+</dialog>
+<dialog class="practicePrefs" id="progressReset" aria-labelledby="progressResetTitle" aria-describedby="progressResetInfo">
+ <h2 id="progressResetTitle">Reset My Progress?</h2>
+ <div id="progressResetInfo">
+  <p>You’ll start again at Level 1 with 0 XP. This clears your streak, weekly progress, skill scores, achievements and practice history.</p>
+  <p>This can’t be undone. It applies to synced devices when they reconnect. Songs, routines, individual exercise results and settings stay unchanged.</p>
+ </div>
+ <p id="progressResetError" role="alert" hidden>Couldn’t save the reset. Please check device storage and try again.</p>
+ <div class="pg-reset-actions">
+  <button id="cancelProgressReset" autofocus>Cancel</button>
+  <button id="confirmProgressReset">Reset progress</button>
+ </div>
 </dialog>
 <dialog class="practicePrefs" id="cloudSetup" aria-labelledby="cloudTitle">
  <div class="timingHead"><h2 id="cloudTitle">Sync across devices</h2></div>

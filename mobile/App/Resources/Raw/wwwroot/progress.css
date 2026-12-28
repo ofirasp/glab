@@ -34,6 +34,19 @@
 .pg-week b{display:grid;place-items:center;margin-top:6px;border-radius:11px;background:#1c2f46;height:37px;font-size:18px}
 .pg-week .pg-hit,.pg-badges .pg-won{background:#20413f;color:#96e8ce}
 .pg-now b{outline:1.5px solid #ffda90}
+.pg-coverage{padding:13px 15px;margin-bottom:10px;background:linear-gradient(115deg,#143e42,#102a34 82%);border:1px solid #529e94;border-radius:16px;font-variant-numeric:tabular-nums}
+.pg-coverage strong{font-size:17px;margin-right:auto}
+#progressPanel .pg-help-toggle{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;margin:-10px -10px -10px 0;border:0;background:radial-gradient(circle,#235254 12px,#8dd7c7 12px 13px,transparent 13.5px);color:#cbfff2;font:750 16px/1 system-ui}
+#progressPanel .pg-help-toggle[aria-expanded=true]{background:radial-gradient(circle,#99e8ce 13px,transparent 13.5px);color:#0a2930}
+.pg-score-help{margin-top:13px;border-top:1px solid #487073}
+#progressPanel .pg-score-help p{color:#d2e6ec}
+#progressPanel .pg-score-help p:last-child{margin-bottom:0}
+.pg-coverage b{font-size:20px;color:#ffdf94}
+.pg-coverage .pg-line+.pg-line{margin:6px 0 8px;font-size:14px;color:#c1dfdd}
+.pg-coverage .pg-line span:last-child{font-weight:700;color:#a2f0d5}
+.pg-segments{display:flex;gap:5px}
+.pg-segments span{flex:1;height:7px;background:#385962;border-radius:5px}
+.pg-segments .pg-assessed{background:#90e4c9}
 .pg-skill,.pg-day{padding:9px 0;border-top:1px solid #253951}
 .pg-skill b,.pg-day b{color:#97e7d0}
 #progressDetails>small{display:block;margin:6px 0}
@@ -141,3 +154,10 @@ dialog.pg-win::backdrop{background:#020a16dc}
  .pg-win p{margin-bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){.pg-medal,.pg-sparks i{animation:none}}
+
+#openProgressReset,#progressResetError{color:#ffaba9}
+#progressResetStatus{color:#96e6cd}
+#progressReset h2{font-size:21px;margin:0 0 10px}
+.pg-reset-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:18px}
+.pg-reset-actions button{min-height:48px;border-radius:12px;font-size:16px;font-weight:650;background:#263c55;color:#eff6ff;border:1px solid #54708c;padding:8px}
+#confirmProgressReset{background:#a73543;color:white;border-color:#d65d67}
