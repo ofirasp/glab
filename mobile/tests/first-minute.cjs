@@ -21,6 +21,11 @@ module.exports=async(browser,url)=>{
   assert.equal(await popup.locator('.fm-choice').count(),3);
   assert(await popup.evaluate(d=>d.scrollWidth<=d.clientWidth));
   if(lang!=='en')assert(!/Play a song|Improve my playing|Explore on my own/.test(await popup.innerText()),lang);
+  assert.equal(await p.locator('#globalSettings > #replayWelcome + #openProgressReset').count(),1);
+  const guide=await p.textContent('#replayWelcome');
+  if(lang==='en')assert.equal(guide,'Getting Started');
+  else assert.notEqual(guide,'Getting Started',lang);
+  if(lang==='he')assert.equal(guide,'מדריך להתחלה');
   const exercise=async()=>{
    if(lang==='en'){
     await p.click('[data-path=song]');
@@ -76,15 +81,6 @@ module.exports=async(browser,url)=>{
    await p.click('.fm-primary');
    await p.reload();
    await p.waitForSelector('#fm-next');
-   assert.equal(await p.locator('#replayWelcome').count(),0);
-   // Stand in for the native preview plan renderer on this shared page.
-   await p.evaluate(()=>{
-    const toggle=document.createElement('button');
-    toggle.id='previewSwitch';
-    document.getElementById('planCurrent').after(toggle);
-    firstMinute.enableReplay();
-    firstMinute.enableReplay();
-   });
    const snapshot=()=>p.evaluate(()=>[GuitarProgress.rank().xp,localStorage.getItem('guitar.firstMinute'),localStorage.getItem(GuitarProgress.storage)]);
    const before=await snapshot();
    for(let run=0;run<2;run++){
@@ -94,7 +90,7 @@ module.exports=async(browser,url)=>{
     assert.equal(await p.locator('#globalSettings[open]').count(),0);
     await exercise();
     await p.waitForSelector('.fm-star');
-    assert.match(await p.innerText('.fm-xp'),/0 XP/);
+    assert.equal(await popup.locator('.fm-xp').count(),0);
     await p.click('.fm-primary');
     assert.deepEqual(await snapshot(),before);
     assert.equal(await p.locator('#fm-next').count(),1);

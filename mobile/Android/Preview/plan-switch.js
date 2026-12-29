@@ -10,4 +10,3 @@
     }
     $('previewSwitch').textContent=pro?'Switch to Free':'Switch to Pro';
     $('previewSwitch').onclick=()=>send(pro?'previewFree':'previewPro');
-    window.firstMinute?.enableReplay();

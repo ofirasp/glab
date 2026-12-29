@@ -163,7 +163,7 @@
   }
   screen('First practice complete!');
   node(dialog,'div','★','fm-star');
-  node(dialog,'strong',replay?'Preview · +0 XP':'+20 XP','fm-xp');
+  if(!replay)node(dialog,'strong','+20 XP','fm-xp');
   const rank=GuitarProgress.rank();
   node(dialog,'p',rank.title);
   const bar=node(dialog,'progress');
@@ -198,21 +198,11 @@
   window.addEventListener('pagehide',stop);
   welcome();
  }
- // Only the simulator and PhonePreview inject the Free/Pro switch.
- function enableReplay(){
-  if(!$('previewSwitch')||$('replayWelcome'))return;
-  const entry=document.createElement('button');
-  entry.id='replayWelcome';
-  entry.type='button';
-  entry.textContent='Replay Welcome Screen';
-  entry.onclick=()=>{
-   if(!$('previewSwitch'))return;
-   $('globalSettings').close();
-   menu('main');
-   replay=true;
-   openWelcome();
-  };
-  $('openCloud').before(entry);
- }
- window.firstMinute={init,enableReplay,played,finish,completedStep,interrupt:dismiss,noDemo:()=>$('songImport').focus()};
+ $('replayWelcome').onclick=()=>{
+  $('globalSettings').close();
+  menu('main');
+  replay=true;
+  openWelcome();
+ };
+ window.firstMinute={init,played,finish,completedStep,interrupt:dismiss,noDemo:()=>$('songImport').focus()};
 })();
