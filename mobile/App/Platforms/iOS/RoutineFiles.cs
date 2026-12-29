@@ -76,7 +76,7 @@ static class RoutineFiles
             if(string.IsNullOrEmpty(png)||png.Length>4000000)throw new InvalidDataException();
             using var data=NSData.FromArray(Convert.FromBase64String(png));
             var image=UIImage.LoadFromData(data)??throw new InvalidDataException();
-            if((bool?)request["progress"]==true)url="https://guitar-lab-by-bina.ofiras411975.chatgpt.site/";
+            if((bool?)request["progress"]==true)url="https://guitar-lab.ofiras411975.chatgpt.site/";
             else if((string?)request["routine"] is string json){
                 try{url=await RoutineLinks.CreateAsync(json);}
                 catch(Exception){ /* The image is still shareable offline. */ }

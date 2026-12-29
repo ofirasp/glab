@@ -31,7 +31,7 @@ public sealed partial class MainActivity
                     var image=Convert.FromBase64String((string)value!["png"]!);
                     await File.WriteAllBytesAsync(path,image);
                     intent.SetType("image/png");
-                    if((bool?)value["progress"]==true)link="https://guitar-lab-by-bina.ofiras411975.chatgpt.site/";
+                    if((bool?)value["progress"]==true)link="https://guitar-lab.ofiras411975.chatgpt.site/";
                     else if(HasPro&&(string?)value["routine"] is string routine){
                         try{link=await RoutineLinks.CreateAsync(routine);}catch(System.Exception){ /* Share just the score. */ }
                     }
