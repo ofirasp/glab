@@ -1,0 +1,18 @@
+{
+  "Create a routine link? Anyone with the link can read the routine, including its name and song titles. A copy goes to bna.co.il for 90 days even if you cancel the share sheet.": "リンクを作成しますか？リンクを知る人は誰でもプラン名と曲名を含む内容を閲覧できます。共有を取り消してもコピーは bna.co.il に送信され、90日間保存されます。",
+  "Share this score? A routine copy with its name and song titles goes to bna.co.il for 90 days even if you cancel the share sheet. Anyone with the link can read it.": "スコアを共有しますか？共有を取り消してもプラン名と曲名を含むコピーは bna.co.il に送信され90日間保存されます。リンクを知る人は誰でも閲覧できます。",
+  "Share the practice score image with another app?": "練習スコアの画像を別のアプリと共有しますか？",
+  "Share the entire chord PDF, including any lyrics or notes on its pages?": "歌詞やメモを含むコード譜のPDF全体を共有しますか？",
+  "Open a shared routine file? Only open files from people you know. The sender chooses the routine and song names.": "共有プランのファイルを開きますか？知人からのファイルだけを開いてください。プラン名と曲名は送信者が指定します。",
+  "Open a shared routine? Only open links from people you know. The sender chooses the routine and song names.": "共有プランを開きますか？知人からのリンクだけを開いてください。プラン名と曲名は送信者が指定します。",
+  "Connect storage? Songs, photos, notes, practice data and settings will sync automatically until disconnected in Settings. Other people with folder access can read them.": "ストレージに接続しますか？設定で解除するまで曲、写真、メモ、練習データ、設定が自動同期されます。フォルダにアクセスできる人は閲覧できます。",
+  "Open a lesson outside Guitar Lab? Only visit links from people you trust.": "Guitar Labの外でレッスンを開きますか？信頼できるリンクだけを開いてください。",
+  "Online safety": "オンラインの安全",
+  "Ask a parent or guardian to approve this action.": "保護者の承認を得てください。",
+  "Enter 8 digits for a valid date (YYYYMMDD).": "正しい日付を8桁（年月日）で入力してください。",
+  "Keep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.": "個人情報は公開せず、信頼できる人だけと共有してください。お子様は保護者に確認してもらってください。",
+  "Enter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored.": "生年月日を8桁（西暦年月日）で入力してください。ハイフンは自動で入ります。端末内でのみ確認し、保存しません。",
+  "Cancel": "キャンセル",
+  "Continue": "続ける",
+  "Share this progress card with another app?": "進捗カードを別のアプリと共有しますか？"
+}

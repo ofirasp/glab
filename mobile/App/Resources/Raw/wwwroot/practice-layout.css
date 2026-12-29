@@ -374,3 +374,20 @@ html[dir=rtl] :is(#roundProgress,#planTotal,#exerciseCount) {letter-spacing:norm
 html[dir=rtl] #questionText {min-width:0}
 html[dir=rtl] #planTotal {flex-shrink:0}
 html[dir=rtl] header:has(#planTotal) h1 {font-size:clamp(16px,4.3vw,24px);min-width:0}
+#myRoutines .mr-choice,#myRoutines .mr-pick{
+ display:flex;align-items:center;gap:14px;text-align:start;white-space:normal;
+ height:auto;width:100%;padding:16px 14px;border:1px solid #385675;border-radius:16px;
+ background:#192d44;color:#edf4ff;line-height:1.35;overflow-wrap:anywhere;
+}
+#myRoutines .mr-choice:active,#myRoutines .mr-pick:active{background:#264567}
+#myRoutines .mr-choice-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:13px;background:#243f60;color:#a6d5ff}
+#myRoutines .mr-choice-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#myRoutines .mr-choice strong{display:block;font-size:18px;margin-bottom:4px}
+#myRoutines .mr-choice span span{display:block;color:#bdd0e6;font-size:14px;font-weight:450}
+#myRoutines [data-create=song] .mr-choice-icon{background:#1a484c;color:#92ebce}
+#myRoutines [data-create=skills]{border-color:#836944;background:#272b38}
+#myRoutines [data-create=skills] .mr-choice-icon{background:#453c32;color:#ffda83}
+#myRoutines .mr-choice b{flex:none;white-space:nowrap;margin-inline-start:auto;background:#ffda83;color:#172436;padding:3px 9px;font-size:13px;border-radius:12px}
+#myRoutines .mr-pick-list{display:grid;gap:10px}
+#myRoutines .mr-pick{flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:16px}
+#myRoutines .mr-pick span{font-size:14px;color:#95ebd2}

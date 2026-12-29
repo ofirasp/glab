@@ -1,6 +1,6 @@
 /* Shared by the app shell and the standalone exercise documents. */
 :is(#menuBack,#songBack,#addBack,#metroBack,#mapBack,#backToMap,
-    #progressPanel form button,#guide-back,#changesBack,#scaleBack,a#back,
+    #progressPanel form button[type=submit],#guide-back,#changesBack,#scaleBack,a#back,
     .ui-nav-back,header a.icon,.gl-back):not([hidden]) {
   display:inline-grid!important;place-items:center;box-sizing:border-box;
   flex:none!important;width:44px!important;height:44px!important;
@@ -9,7 +9,7 @@
   background:#24384f!important;color:#e3efff!important;font-size:0!important;
 }
 :is(#menuBack,#songBack,#addBack,#metroBack,#mapBack,#backToMap,
-    #progressPanel form button,#guide-back,#changesBack,#scaleBack,a#back,
+    #progressPanel form button[type=submit],#guide-back,#changesBack,#scaleBack,a#back,
     .ui-nav-back,header a.icon,.gl-back) {
   & > svg {display:none!important}
   &::before {
@@ -29,6 +29,15 @@ html body button.settings-close:not([hidden]) {
   color:#e3efff;font:600 24px/1 system-ui!important;
 }
 button.settings-close:active {background:#36536e}
+/* Warm-up and fitness dialogs already have a flex header. Keep the close
+   button in that row so it reserves space on either side of a wrapped title. */
+:is(#guidanceDialog,#imageDialog) .dialog-heading h2 {
+  min-width:0;overflow-wrap:anywhere;text-align:start;
+}
+:is(#guidanceDialog,#imageDialog) .dialog-heading button {
+  position:static!important;margin:0;margin-inline-start:auto;
+  flex:0 0 44px;width:44px;height:44px;
+}
 #tuner:not(.settings-open) #tunerExit,
 #tuner.settings-open header #backToMap {display:none!important}
 /* Keep the scale dialog's automatic close icon in the header flow. */

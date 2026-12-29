@@ -534,10 +534,37 @@
     });
   }
   let practiceRequest=null;
+  function requestPractice(song,picker=null){
+    const selected=pref(song.id).sheet;
+    const sheet=selected==='simple'||(song.auto&&selected===song.auto)?selected:'main';
+    practiceRequest={song,picker};
+    if(!picker)status('Reading song chords…');
+    send('practiceSource',{id:song.id,sheet});
+  }
+  window.practiceSongs=()=>{
+    const slots=songSlots();
+    return items.map(({id,title})=>({id,title,locked:slots.status(id)!=='open',saved:!!SongPractice.savedFor(id)}));
+  };
+  window.choosePracticeSong=(id,picker)=>{
+    const song=songFor(id);
+    if(!song)return picker.finish('Unavailable song');
+    if(syncing)return picker.finish('Wait for sync to finish.');
+    if(!availableSong(id))return picker.finish();
+    const saved=SongPractice.savedFor(id);
+    if(saved){
+      if(SongPractice.openSaved(saved,false)===false)picker.finish('Unable to open this routine. Check device storage.');
+      return;
+    }
+    requestPractice(song,picker);
+  };
   function preparePractice(data){
-    const song=practiceRequest;
+    if(practiceRequest?.song.id!==data.id)return;
+    const {song,picker}=practiceRequest;
     practiceRequest=null;
-    if(!song||song.id!==data.id||!active||current||!availableSong(song.id))return;
+    if(picker){
+      if(!picker.visible())return;
+      if(!songFor(song.id)||songSlots().status(song.id)!=='open')return picker.finish('Unavailable song');
+    }else if(!active||current||!availableSong(song.id))return;
     const audio=String(data.audio||'').toLowerCase();
     const rhythm=edits.timeline(song.id,'rhythm',audio,data.rhythmClock)||data.rhythm;
     const rows=edits.timeline(data.owner,data.simple?'simpleTimeline':'mainTimeline',
@@ -545,7 +572,10 @@
     const chords=rows.filter(c=>c.name);
     GuitarChordViewer.setSheet(song.id,[],chords);
     const selected=chords.map(c=>({name:GuitarChordViewer.alternate(c.name)}));
-    status('');
+    if(picker){
+      if(!SongPractice.analyse(selected).chords.length)return picker.finish('No playable chords on this sheet.',true);
+      picker.finish();
+    }else status('');
     SongPractice.show(song,selected,songCapo(song.id),rhythm);
   }
   function manage(song){
@@ -603,11 +633,7 @@
           if(SongPractice.openSaved(practice)===false)status('Unable to open this routine. Check device storage.');
           return;
         }
-        const selected=pref(song.id).sheet;
-        const sheet=selected==='simple'||(song.auto&&selected===song.auto)?selected:'main';
-        practiceRequest=song;
-        status('Reading song chords…');
-        send('practiceSource',{id:song.id,sheet});
+        requestPractice(song);
         return;
       }
       if(!editable||!['remove','reprocess'].includes(dialog.returnValue))return;
@@ -1081,7 +1107,10 @@
       }
     }
     if(type==='practiceSource')return preparePractice(data);
-    if(type==='error'||type==='cancel')practiceRequest=null;
+    if(type==='error'||type==='cancel'){
+      practiceRequest?.picker?.finish(type==='error'?'Unable to read song chords.':'');
+      practiceRequest=null;
+    }
     if(type==='add')return adding.receive(data);
     if(type==='progress' && work.open)el('songStep').textContent=data;
     if(type==='imports'){

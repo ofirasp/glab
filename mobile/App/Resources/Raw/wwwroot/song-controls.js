@@ -66,8 +66,7 @@
     }
   }
   group('Song & notes',[
-    ['info','Open this guide. Some tools depend on the song.'],
-    ['back','Return to the library.'],['notes','Open notes, images and riffs. In Riffs, tap the view button to cycle views, the pencil to edit, or + to add a tab or image.'],
+    ['notes','Open notes, images and riffs. In Riffs, tap the view button to cycle views, the pencil to edit, or + to add a tab or image.'],
     ['done','Finish editing or confirm a saved bar.'],['edit','Edit chords and timing.'],
     ['neck','Show Chord Focus.'],['sheet','Return to the PDF. Use the title dropdown to switch available versions.'],
     ['expand','Tap the handle at the top of the PDF or lyrics to show timing and sheet tools.'],['collapse','Hide the tools.'],['close','Close the panel or cancel the countdown.']

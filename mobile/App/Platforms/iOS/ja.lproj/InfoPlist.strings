@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "コード譜やタブ譜を撮影し、曲と一緒に保存したりリフを作成したりするために使います。";
+"NSMicrophoneUsageDescription" = "練習、コードや音の認識、チューニングのためにギターの音を聴き取ります。音声はこの端末で処理されます。";

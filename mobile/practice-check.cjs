@@ -19,6 +19,7 @@ const { pathToFileURL } = require('node:url');
     browser = await chromium.launch({channel:'chrome'});
     await require("./tests/scale-wake.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require('./tests/song-practice.cjs')(browser,pathToFileURL(path.join(dir,'index.html')).href);
+    await require("./tests/create-routine.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require('./tests/capo-match.cjs')(browser,pathToFileURL(path.join(dir,'index.html')).href);
     await require("./tests/import-notes.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require("./tests/blank-sheet.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
@@ -68,7 +69,7 @@ const { pathToFileURL } = require('node:url');
       await page.click('#practiceTab');
       assert(!await page.isVisible('#featureTour'));
       assert.equal(await page.locator('#practiceTiles nav button[aria-selected=true]').textContent(),'Warm-up & fitness');
-      for(const tab of await page.locator('#practiceTiles nav button').all()){
+      for(const tab of await page.locator('#practiceTiles nav button:not(:last-child)').all()){
         await tab.click();
         assert(await page.evaluate(()=>document.body.scrollHeight<=innerHeight+1),await tab.textContent()+' overflow '+width);
       }
@@ -83,7 +84,7 @@ const { pathToFileURL } = require('node:url');
         const key=JSON.stringify([plan.id,[['warmup',60,null,null,null]]]);
         localStorage.setItem('guitar.practice-scores.v1',JSON.stringify([{key,id:Date.now(),score:90,items:[]}]));
       });
-      await page.click('#practiceExercises button:first-child');
+      await page.click('#practiceCategory4');
       await walk('MY ROUTINES');
       const list=page.frameLocator('#exerciseHost iframe');
       await page.evaluate(()=>songEvent({type:'plan',data:{active:'monthly'}}));
@@ -95,7 +96,7 @@ const { pathToFileURL } = require('node:url');
       await list.locator('[title="Routines tour"]').click();
       await page.click('#tourSkip');
       await list.locator('[aria-label="Back"]').click();
-      await page.click('#practiceExercises button:first-child');
+      await page.click('#practiceCategory4');
       await list.locator('[title="New routine"]').waitFor();
       assert(!await page.isVisible('#featureTour'));
       await list.locator('[aria-label="Back"]').click();

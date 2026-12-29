@@ -7,11 +7,12 @@
   "Open a shared routine? Only open links from people you know. The sender chooses the routine and song names.": "Ouvrir la routine partagée ? N’ouvrez que les liens de personnes connues. L’expéditeur choisit les noms de la routine et des morceaux.",
   "Connect storage? Songs, photos, notes, practice data and settings will sync automatically until disconnected in Settings. Other people with folder access can read them.": "Connecter le stockage ? Morceaux, photos, notes, données d’exercice et réglages seront synchronisés automatiquement jusqu’à la déconnexion dans les réglages. Toute personne ayant accès au dossier pourra les lire.",
   "Open a lesson outside Guitar Lab? Only visit links from people you trust.": "Ouvrir un cours hors de Guitar Lab ? Ne suivez que les liens de personnes de confiance.",
-  "Online safety": "Photographiez une grille d’accords ou une tablature pour l’enregistrer avec un morceau ou créer un riff.",
-  "Ask a parent or guardian to approve this action.": "Écoute votre guitare pour les exercices, la reconnaissance des accords et des notes et l’accordage. Le son est traité sur cet appareil.",
+  "Online safety": "Sécurité en ligne",
+  "Ask a parent or guardian to approve this action.": "Demandez l’autorisation d’un parent ou responsable légal.",
   "Enter 8 digits for a valid date (YYYYMMDD).": "Saisissez une date valide à 8 chiffres (AAAAMMJJ).",
   "Keep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.": "Gardez vos données personnelles privées. Ne partagez qu’avec des personnes de confiance. Les enfants doivent demander à un parent ou tuteur de vérifier cette action.",
   "Enter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored.": "Saisissez votre date de naissance à 8 chiffres (AAAAMMJJ). Les tirets sont automatiques. La date est vérifiée uniquement sur cet appareil et jamais enregistrée.",
   "Cancel": "Annuler",
-  "Continue": "Continuer"
+  "Continue": "Continuer",
+  "Share this progress card with another app?": "Partager cette carte de progression avec une autre application ?"
 }

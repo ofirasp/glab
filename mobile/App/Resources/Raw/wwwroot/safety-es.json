@@ -7,11 +7,12 @@
   "Open a shared routine? Only open links from people you know. The sender chooses the routine and song names.": "¿Abrir la rutina compartida? Abre solo enlaces de personas conocidas. El remitente elige los nombres de la rutina y las canciones.",
   "Connect storage? Songs, photos, notes, practice data and settings will sync automatically until disconnected in Settings. Other people with folder access can read them.": "¿Conectar almacenamiento? Las canciones, fotos, notas, datos de práctica y ajustes se sincronizarán hasta desconectar en Ajustes. Quien tenga acceso a la carpeta podrá leerlos.",
   "Open a lesson outside Guitar Lab? Only visit links from people you trust.": "¿Abrir una clase fuera de Guitar Lab? Visita solo enlaces de personas de confianza.",
-  "Online safety": "Fotografía una tabla de acordes o tablatura para guardarla con una canción o crear un riff.",
-  "Ask a parent or guardian to approve this action.": "Escucha tu guitarra durante los ejercicios, el reconocimiento de acordes y notas y la afinación. El audio se procesa en este dispositivo.",
+  "Online safety": "Seguridad en línea",
+  "Ask a parent or guardian to approve this action.": "Pide autorización a tu madre, padre o tutor.",
   "Enter 8 digits for a valid date (YYYYMMDD).": "Introduce 8 dígitos de una fecha válida (AAAAMMDD).",
   "Keep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.": "Protege tus datos personales. Comparte solo con personas de confianza. Los niños deben pedir a un padre o tutor que revise esta acción.",
   "Enter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored.": "Introduce tu fecha de nacimiento con 8 dígitos (AAAAMMDD). Los guiones se añaden automáticamente. Solo se verifica en este dispositivo y nunca se guarda.",
   "Cancel": "Cancelar",
-  "Continue": "Continuar"
+  "Continue": "Continuar",
+  "Share this progress card with another app?": "¿Compartir esta tarjeta de progreso con otra aplicación?"
 }

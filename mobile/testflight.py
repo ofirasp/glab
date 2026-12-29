@@ -9,6 +9,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
+import time
 import xml.etree.ElementTree as ET
 
 mobile = Path(__file__).resolve().parent
@@ -25,6 +27,31 @@ def require(ok, message):
 
 def run(*args, cwd=None):
     subprocess.run(args, check=True, cwd=cwd)
+
+
+def copy_build_folder(source, destination):
+    started = time.monotonic()
+    finished = threading.Event()
+    status = 'Scanning files'
+
+    def report():
+        while not finished.wait(10):
+            print(f'  {status} ({int(time.monotonic()-started)}s elapsed)', flush=True)
+
+    def copy_file(src, dst):
+        nonlocal status
+        status = f'Copying {Path(src).relative_to(source)}'
+        return shutil.copy2(src, dst)
+
+    print(f'Copying {source.name}…', flush=True)
+    reporter = threading.Thread(target=report, daemon=True)
+    reporter.start()
+    try:
+        shutil.copytree(source, destination, copy_function=copy_file,
+                        ignore=shutil.ignore_patterns('bin','obj','.DS_Store','Separate.mlmodelc','Hebrew.mlmodelc'))
+    finally:
+        finished.set()
+        reporter.join()
 
 
 def uuid(binary):
@@ -101,13 +128,13 @@ def main():
         web = Path('src/GuitarPracticeLab.Web')
         print('Preparing a clean build folder…')
         for folder in [Path('mobile/App'), Path('mobile/backing'), web/'wwwroot']:
-            shutil.copytree(mobile.parent/folder, root/folder,
-                            ignore=shutil.ignore_patterns('bin','obj','.DS_Store','Separate.mlmodelc','Hebrew.mlmodelc'))
+            copy_build_folder(mobile.parent/folder, root/folder)
         for f in (mobile.parent/web).glob('*.cs'):
             shutil.copy2(f, root/web/f.name)
         shutil.copy2(mobile/'pack-practice.py', app.parent)
         shutil.copy2(mobile/'viewer-tail.js', app.parent)
         (app/project.name).write_bytes(updated)
+        print('Packaging practice exercises…', flush=True)
         run('python3','../pack-practice.py','obj/practice-pack.js',cwd=app)
         options = root/'upload.plist'
         options.write_bytes(plistlib.dumps(dict(destination='upload', method='app-store-connect',
@@ -117,6 +144,7 @@ def main():
             print('Dry run complete. No build or upload.')
             return
         before = set(archives.glob('*/*.xcarchive'))
+        print(f'Building and archiving Guitar Lab {version} ({number})…', flush=True)
         run('dotnet','publish','-c','Release','-f','net10.0-ios','-r','ios-arm64',
             '-p:ArchiveOnBuild=true',cwd=app)
         matches = [a for a in set(archives.glob('*/*.xcarchive'))-before
@@ -126,6 +154,7 @@ def main():
         print(archive)
         verify(archive, app, version, number)
         require(project.read_bytes()==original, 'Project changed during build. Upload stopped.')
+        print(f'Uploading build {number} to TestFlight…', flush=True)
         run('xcodebuild','-exportArchive','-archivePath',archive,'-exportOptionsPlist',options,
             '-allowProvisioningUpdates','-exportPath',root/'export')
         print(f'Uploaded Guitar Lab {version} ({number}). Check TestFlight for processing status.')

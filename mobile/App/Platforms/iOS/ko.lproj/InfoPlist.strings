@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "코드 악보나 타브 악보를 촬영해 곡과 함께 저장하거나 리프를 만듭니다.";
+"NSMicrophoneUsageDescription" = "연습, 코드와 음 인식, 튜닝을 위해 기타 소리를 듣습니다. 오디오는 이 기기에서 처리됩니다.";

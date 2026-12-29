@@ -195,6 +195,8 @@ module.exports=async function plans(browser,url){
   assert(!await frame.locator('.mr-preview').isVisible());
   await page.click('#planClose');
   await frame.locator('[title="New routine"]').click();
+  assert.equal(await frame.locator('[data-create]').count(),4);
+  await frame.locator('[data-create=manual]').click();
   await frame.locator('[placeholder="e.g. Morning practice"]').fill('First');
   await frame.locator('[aria-label="Add Exercise"]').selectOption('warmup');
   await frame.getByRole('button',{name:'Save',exact:true}).click();
@@ -208,11 +210,15 @@ module.exports=async function plans(browser,url){
   await frame.locator('dialog[open]').getByRole('button',{name:'Delete',exact:true}).click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage['guitar.saved-routines.v1']).length),0);
   await frame.locator('[title="New routine"]').click();
+  assert.equal(await frame.locator('[data-create]').count(),4);
+  await frame.locator('[data-create=manual]').click();
   await frame.locator('[placeholder="e.g. Morning practice"]').fill('Replacement');
   await frame.locator('[aria-label="Add Exercise"]').selectOption('warmup');
   await frame.getByRole('button',{name:'Save',exact:true}).click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage['guitar.saved-routines.v1']).length),1);
   await frame.locator('[title="New routine"]').click();
+  assert.equal(await frame.locator('[data-create]').count(),4);
+  await frame.locator('[data-create=manual]').click();
   assert.match(await page.innerText('#planIntro'),/one saved routine/);
   await page.click('#planClose');
   await page.evaluate(()=>receiveRoutine(JSON.stringify({

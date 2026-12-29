@@ -1,6 +1,9 @@
 (()=>{
  'use strict';
  const access=parent.practiceAccess;
+ const ui=key=>parent.GuitarI18n?.text(key)||key;
+ // Song names stay verbatim in bdi. Translate only the library status.
+ const missingTitle=title=>(title||ui('Unavailable song'))+' · '+ui('Not in library');
  const store=GuitarRoutineSession,key='guitar.saved-routines.v1',main=document.querySelector('main');
  const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
  function button(text,action,cls='',label){
@@ -70,7 +73,8 @@
  if(!params.has('mine')){
   const back=main.querySelector('header a');
   if(params.has('auto')){
-   main.querySelector('header h1').textContent='Auto Generate Routine';
+   back.href='/routines.html?mine=1';
+   main.querySelector('header h1').textContent='Time and goal';
   }else if(store.read()?.fromSong){
    back.href='/song-library.html';
    back.setAttribute('aria-label','Songs');
@@ -128,6 +132,7 @@
  };
  function tool(label,action,cls){
   const b=button('',action,cls,label);
+  if(label==='Open' && ui('Open routine')!=='Open routine')b.setAttribute('aria-label',ui('Open routine'));
   b.title=label;
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
@@ -159,7 +164,7 @@
   const current=store.read();
   if(!plans.length){
    const intro=el('div','','mr-card');
-   intro.append(el('h2','Create your first routine'),el('p','Choose exercises, set the time for each and suggest songs for chord matching or playback.'));
+   intro.append(el('h2','Create your first routine'),el('p','Tap + to build manually, choose a time and goal, use a song or train based on your scores.'));
    content.append(intro);
   }
   const slots=access.slots('routines',plans);
@@ -196,12 +201,12 @@
   if(current&&!current.plan.id)content.append(button('Copy current plan',()=>edit({name:'',steps:current.plan.steps})));
   const tools=el('div','','mr-tools mr-header-tools');
   if(parent.androidBack)tools.append(tool('Import routine link',()=>parent.receiveRoutine('')));
-  tools.append(tool('Routines tour',()=>parent.routinesTour(document,true),'mr-info'),tool('New routine',()=>edit({name:'',steps:[]}),'primary'));
+  tools.append(tool('Routines tour',()=>parent.routinesTour(document,true),'mr-info'),tool('New routine',creationMenu,'primary'));
   header.append(tools);
   if(params.has('personal')){
    params.delete('personal');
    const generated=parent.GuitarProgress.takePlan();
-   if(generated)return edit({name:generated.name,steps:generated.steps.map(step=>project(step,false))});
+   if(generated)return edit({name:generated.name,starter:generated.starter,steps:generated.steps.map(step=>project(step,false))});
   }
   if(params.has('newSong')){
    params.delete('newSong');
@@ -209,6 +214,60 @@
    if(generated)return edit(generated);
   }
   routinePicker.sync();
+ }
+ function creationMenu(){
+  screen('Create a routine',list);
+  const choices=[
+   ['manual','Build manually','Choose exercises and set their duration.','M4 16L16 4l4 4L8 20H4z M13 7l4 4',()=>edit({name:'',steps:[]})],
+   ['time','Time and goal','Choose your time and focus.','M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 7v5l4 2',()=>go('/routines.html?auto=1')],
+   ['song','From a song','Practice the chords and changes in a library song.','M9 17V5l11-2v12 M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M9 9l11-2',songPicker],
+   ['skills','Based on my scores','Focus on the skills that need the most work.','M4 20v-6m6 6V9m6 11V5 M3 9l6-5 4 1 7-3',()=>parent.GuitarProgress.openPlan()]
+  ];
+  for(const [id,title,detail,path,action] of choices){
+   const b=button('',action,'mr-choice');
+   b.dataset.create=id;
+   const icon=el('span','','mr-choice-icon');
+   icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+   const text=el('span');
+   text.append(el('strong',title),el('span',detail));
+   b.append(icon,text);
+   if(id==='skills')b.append(el('b','Pro'));
+   content.append(b);
+  }
+ }
+ function songPicker(){
+  screen('Choose a song',creationMenu);
+  const search=el('input'),rows=el('div','','mr-pick-list'),empty=new Set();
+  search.type='search';search.placeholder='Search songs';search.setAttribute('aria-label','Search songs');
+  content.append(search,rows);
+  let pending=null;
+  const visible=()=>rows.isConnected&&window.frameElement?.isConnected;
+  function draw(){
+   rows.replaceChildren();
+   const q=search.value.trim().toLocaleLowerCase();
+   const songs=parent.practiceSongs().filter(s=>s.title.toLocaleLowerCase().includes(q));
+   if(!songs.length)rows.append(el('p',q?'No matching songs.':'No songs available. Add songs in Songs first.'));
+   for(const {id,title,locked,saved} of songs){
+    const b=button('',()=>{
+     if(pending!==null)return;
+     pending=id;error.textContent='';draw();
+     parent.choosePracticeSong(id,{visible,finish(message='',noChords=false){
+      if(!visible())return;
+      pending=null;
+      if(noChords)empty.add(id);
+      else error.textContent=message;
+      draw();
+     }});
+    },'mr-pick');
+    b.disabled=pending!==null||locked||empty.has(id);
+    const label=locked?'Unavailable song':empty.has(id)?'No playable chords on this sheet.':
+     pending===id?'Reading song chords…':saved?'Open Practice':'Generate Practice';
+    b.append(el('bdi',title),el('span',label));
+    rows.append(b);
+   }
+  }
+  window.libraryUpdated=()=>{if(visible()){empty.clear();draw();}};
+  search.oninput=draw;draw();parent.refreshRoutineSongs();
  }
  function edit(plan){
   if(!parent.allowRoutine(plans,plan.id,()=>edit(plan)))return;
@@ -219,6 +278,7 @@
   const name=el('input'),label=el('label','Routine name'),blocks=el('div','','mr-blocks'),summary=el('strong');
   name.value=draft.name;name.placeholder='e.g. Morning practice';name.maxLength=70;name.oninput=()=>draft.name=name.value;
   label.append(name);content.append(label,summary,blocks);
+  if(draft.starter)summary.after(el('small','No scores yet. This starter plan will help you get your first scores.'));
   if(!draft.id&&!parent.hasPro())summary.after(el('small',freeNotice));
   const steps=draft.steps;
   function update(){summary.textContent=describe(steps)}
@@ -304,14 +364,14 @@
    for(const id of refs.songs)selected.add(id);
    const library=parent.routineSongs(),ids=new Set(library.map(s=>s.id));
    for(const s of library)titles.set(s.id,s.title);
-   for(const id of selected)if(!ids.has(id))library.push({id,title:titles.get(id)||'Unavailable song',missing:true});
+   for(const id of selected)if(!ids.has(id))library.push({id,title:titles.get(id)||ui('Unavailable song'),missing:true});
    const items=library.filter(s=>s.title.toLowerCase().includes(search.value.trim().toLowerCase())).sort((a,b)=>a.title.localeCompare(b.title));
    if(!items.length)rows.append(el('p',search.value?'No matching songs.':'No songs available. Add songs in Songs first.'));
    for(const song of items){
     const line=el('label'),box=el('input');box.type='checkbox';box.checked=selected.has(song.id);
     if(song.missing){
      box.disabled=true;
-     line.append(box,el('bdi',song.title+' · Not in library'),button('Remove',e=>{e.preventDefault();selected.delete(song.id);render()},'danger'));
+     line.append(box,el('bdi',missingTitle(song.title)),button('Remove',e=>{e.preventDefault();selected.delete(song.id);render()},'danger'));
      rows.append(line);continue;
     }
     box.onchange=()=>{if(box.checked)selected.add(song.id);else selected.delete(song.id);count()};
@@ -406,7 +466,7 @@
      if(step.pair)card.append(el('span',step.pair.join(' → ')));
      if(step.pattern)card.append(el('small',step.bpm+' BPM · '+step.meter),el('strong',StrumPatterns.label(step.pattern,step.meter),'mr-gold'));
      parent.resolveSuggestions(step);
-     for(const id of step.songs||[])card.append(el('bdi',step.songTitles[id]+(ids.has(id)?'':' · Not in library'),ids.has(id)?'':'mr-missing'));
+     for(const id of step.songs||[])card.append(el('bdi',ids.has(id)?step.songTitles[id]:missingTitle(step.songTitles[id]),ids.has(id)?'':'mr-missing'));
      body.append(card);
     }
     body.append(el('small','Songs are references only. Missing songs stay disabled until available in your library.'));

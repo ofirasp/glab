@@ -7,11 +7,12 @@
   "Open a shared routine? Only open links from people you know. The sender chooses the routine and song names.": "Geteilten Übungsplan öffnen? Öffne nur Links von Bekannten. Der Absender legt die Namen von Plan und Songs fest.",
   "Connect storage? Songs, photos, notes, practice data and settings will sync automatically until disconnected in Settings. Other people with folder access can read them.": "Speicher verbinden? Songs, Fotos, Notizen, Übungsdaten und Einstellungen werden automatisch synchronisiert, bis du die Verbindung in den Einstellungen trennst. Alle mit Ordnerzugriff können sie lesen.",
   "Open a lesson outside Guitar Lab? Only visit links from people you trust.": "Lektion außerhalb von Guitar Lab öffnen? Öffne nur Links von Personen, denen du vertraust.",
-  "Online safety": "Fotografiere Akkorde oder Tabulaturen, um sie mit einem Song zu speichern oder ein Riff zu erstellen.",
-  "Ask a parent or guardian to approve this action.": "Hört deine Gitarre bei Übungen, Akkord- und Notenerkennung und beim Stimmen. Die Verarbeitung erfolgt auf diesem Gerät.",
+  "Online safety": "Online-Sicherheit",
+  "Ask a parent or guardian to approve this action.": "Bitte einen Elternteil oder Erziehungsberechtigten um Erlaubnis.",
   "Enter 8 digits for a valid date (YYYYMMDD).": "Gib ein gültiges Datum mit 8 Ziffern ein (JJJJMMTT).",
   "Keep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.": "Halte persönliche Daten privat. Teile nur mit vertrauten Personen. Kinder sollten einen Elternteil oder Erziehungsberechtigten bitten, diese Aktion zu prüfen.",
   "Enter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored.": "Gib dein Geburtsdatum mit 8 Ziffern ein (JJJJMMTT). Bindestriche werden automatisch eingefügt. Die Prüfung erfolgt nur auf diesem Gerät. Das Datum wird nie gespeichert.",
   "Cancel": "Abbrechen",
-  "Continue": "Weiter"
+  "Continue": "Weiter",
+  "Share this progress card with another app?": "Diese Fortschrittskarte mit einer anderen App teilen?"
 }

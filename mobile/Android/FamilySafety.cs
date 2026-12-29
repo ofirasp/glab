@@ -58,13 +58,14 @@ public sealed partial class MainActivity
     {
         if (action == "uiLanguage") {
             string? language = value?.ToString();
-            uiLanguage = language is "he" or "es" or "pt" or "fr" or "de" ? language : "en";
+            uiLanguage = language is "he" or "es" or "pt" or "fr" or "de" or "ar" or "it" or "ru" or "ja" or "ko" or "pl" or "tr" ? language : "en";
             safetyLabels = null;
             return;
         }
         var notice = action switch {
             "routineLink" => "Create a routine link? Anyone with the link can read the routine, including its name and song titles. A copy goes to bna.co.il for 90 days even if you cancel the share sheet.",
             "scoreShare" when HasPro && value?["routine"] != null => "Share this score? A routine copy with its name and song titles goes to bna.co.il for 90 days even if you cancel the share sheet. Anyone with the link can read it.",
+            "scoreShare" when (bool?)value?["progress"] == true => "Share this progress card with another app?",
             "scoreShare" => "Share the practice score image with another app?",
             "sharePdf" => "Share the entire chord PDF, including any lyrics or notes on its pages?",
             "routineFile" => "Open a shared routine file? Only open files from people you know. The sender chooses the routine and song names.",

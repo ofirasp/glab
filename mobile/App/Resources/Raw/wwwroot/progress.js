@@ -297,6 +297,7 @@
    row(next,'span','Next level');
    row(next,'strong',levels[n]+' · '+format(floors[n])+' XP');
   }else row(card,'strong','You’ve reached the highest level!');
+  row(card,'button','Share','pg-win-share').onclick=()=>shareProgress('level');
   const done=row(card,'button','Continue');
   done.type='button';done.autofocus=true;
   done.onclick=()=>dialog.close();
@@ -319,7 +320,9 @@
   const label=row(toast,'div','');
   row(label,'small','Achievement unlocked');
   row(label,'strong',achievements[key]);
-  setTimeout(()=>{toast.remove();showing=false;schedule();},3400);
+  const dismiss=()=>{toast.remove();showing=false;schedule();};
+  const hide=setTimeout(dismiss,3400);
+  row(toast,'button','Share').onclick=()=>{clearTimeout(hide);dismiss();shareProgress(key);};
  }
  function log(event){
   const before=data.xp,owned=Object.keys(data.badges);
@@ -423,6 +426,15 @@
    b.onclick=()=>{if(window.hasPro?.())choose(n);};
   }
  }
+ function editPracticePlan(plan){
+  const translate=key=>window.GuitarI18n?.text(key)||key;
+  const name=plan.focus.length
+   ?translate('Practice plan')+' · '+plan.focus.map(r=>translate(r.name)).join(' / ')
+   :translate('Balanced practice');
+  pendingPlan={name:name.slice(0,70),starter:!plan.focus.length,steps:plan.steps.map(({kind,seconds})=>({kind,seconds}))};
+  if(panel.open)panel.close();
+  window.practiceGo('/routines.html?mine=1&personal=1');
+ }
  function planView(rows){
   const plan=personalPlan(rows,minutes);
   if(!plan){planning=false;return render();}
@@ -444,8 +456,7 @@
   const edit=row(card,'button','Edit & save routine','pg-action');
   edit.onclick=()=>{
    if(!window.hasPro?.())return render();
-   pendingPlan={name:plan.name,steps:plan.steps.map(({kind,seconds})=>({kind,seconds}))};
-   panel.close();window.practiceGo('/routines.html?mine=1&personal=1');
+   editPracticePlan(plan);
   };
   row(body,'button','Back to skills','pg-back').onclick=()=>select(1);
  }
@@ -543,9 +554,18 @@
    }
   }
  }
+ function shareProgress(milestone){
+  const now=today(),level=floors.findLastIndex(x=>data.xp>=x)+1;
+  window.progressCards.open({
+   level:'Level '+level+' · '+levels[level-1],xp:data.xp,streak:streak(data,now),
+   milestones:{level:level>1?'Level up!':'Level 1',...Object.fromEntries(Object.keys(data.badges).filter(k=>data.badges[k]&&achievements[k]).map(k=>[k,achievements[k]]))},
+   ...rating(data),days:Array.from({length:30},(_,i)=>data.days[now-29+i]||{})
+  },milestone);
+ }
+ window.progressCards?.mount($('progressTitle'),()=>shareProgress());
  function render(){
   const now=today(),level=floors.findLastIndex(n=>data.xp>=n),next=floors[level+1];
-  const firstDay=document.documentElement?.lang==='he'?0:1;
+  const firstDay=['he','ar'].includes(document.documentElement?.lang)?0:1;
   const weekStart=now-(new Date().getDay()-firstDay+7)%7;
   const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const week=Array.from({length:7},(_,i)=>data.days[weekStart+i]);
@@ -663,6 +683,16 @@
   row(body,'p','Connect the same private folder in Settings to sync My Progress across devices.');
  }
  $('globalSettings').onclose=()=>{resetStatus.hidden=true;};
+ window.GuitarProgress.openPlan=function openPlan(){
+  if(!window.hasPro?.())return window.practiceAccess.restrict('progress',openPlan);
+  window.cloudPractice?.sync(true);
+  // The creation menu opens a draft directly, even before the first assessment.
+  const plan=personalPlan(rating(data).rows,15);
+  editPracticePlan(plan||{focus:[],steps:[
+   {kind:'warmup',seconds:60},{kind:'clean',seconds:180},
+   {kind:'changes',seconds:180},{kind:'strum',seconds:240},{kind:'scales',seconds:240}
+  ]});
+ };
  entry.onclick=()=>{window.cloudPractice?.sync(true);panel.showModal();select(0);};
  window.addEventListener('plan-changed',()=>{if(panel.open)render();});
  new MutationObserver(()=>{if(!$('homeMenu').hidden){save();render();}}).observe($('homeMenu'),{attributes:true,attributeFilter:['hidden']});

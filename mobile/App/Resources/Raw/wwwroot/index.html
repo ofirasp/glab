@@ -31,6 +31,7 @@
 <script defer src="pinch.js"></script>
 <script defer src="song-notes.js"></script>
 <link rel="stylesheet" href="progress.css">
+<script defer src="progress-share.js"></script>
 <script defer src="progress.js"></script>
 <script defer src="practice-pack.js"></script>
 <script defer src="lyric-rows.js"></script>
@@ -438,6 +439,13 @@ SOFTWARE.</pre>
    <option value="de" translate="no">Deutsch</option>
    <option value="fr" translate="no">Français</option>
    <option value="he" translate="no">עברית</option>
+   <option value="ar" translate="no">العربية</option>
+   <option value="it" translate="no">Italiano</option>
+   <option value="ru" translate="no">Русский</option>
+   <option value="ja" translate="no">日本語</option>
+   <option value="ko" translate="no">한국어</option>
+   <option value="pl" translate="no">Polski</option>
+   <option value="tr" translate="no">Türkçe</option>
   </select>
  </label>
  <button id="openCloud">Sync between devices</button>
@@ -502,6 +510,19 @@ SOFTWARE.</pre>
   </div>
 </dialog>
 <section id="exerciseHost" hidden></section>
+  <dialog id="songPractice" aria-labelledby="practiceHeading">
+    <form method="dialog">
+      <header><h2 id="practiceHeading">Generate practice</h2><button aria-label="Close">×</button></header>
+      <strong id="practiceSongName" dir="auto"></strong>
+      <h3>Chord Clean Check</h3>
+      <div id="practiceChords"></div>
+      <p id="practiceDetails"></p>
+      <h3 id="practicePairHeading">Most frequent changes</h3>
+      <div id="practicePairs"></div>
+      <label>Practice time<select id="practiceMinutes"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label>
+      <button type="button" id="practiceStart">Edit routine ›</button>
+    </form>
+  </dialog>
 <section id="songs" hidden aria-label="Songs">
   <div class="song-top">
     <button id="songBack" aria-label="Back"></button><button id="notesButton" hidden>Notes</button><h1 id="songTitle" dir="auto">Songs</h1>
@@ -661,19 +682,6 @@ My Song.txt</pre></div>
     <div id="songListArea"><div id="songRows" tabindex="0"></div>
       </div>
   </div>
-  <dialog id="songPractice" aria-labelledby="practiceHeading">
-    <form method="dialog">
-      <header><h2 id="practiceHeading">Generate practice</h2><button aria-label="Close">×</button></header>
-      <strong id="practiceSongName" dir="auto"></strong>
-      <h3>Chord Clean Check</h3>
-      <div id="practiceChords"></div>
-      <p id="practiceDetails"></p>
-      <h3 id="practicePairHeading">Most frequent changes</h3>
-      <div id="practicePairs"></div>
-      <label>Practice time<select id="practiceMinutes"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label>
-      <button type="button" id="practiceStart">Edit routine ›</button>
-    </form>
-  </dialog>
   <div id="songPlayer" hidden>
     <div id="songReading">
     <button id="extra" hidden aria-controls="sheetBar" aria-expanded="false" aria-label="Show tools">⌄</button>

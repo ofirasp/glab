@@ -1,0 +1,18 @@
+{
+  "Create a routine link? Anyone with the link can read the routine, including its name and song titles. A copy goes to bna.co.il for 90 days even if you cancel the share sheet.": "링크를 만들까요? 링크가 있는 누구나 계획 이름과 곡 제목을 포함한 내용을 볼 수 있습니다. 공유를 취소해도 사본은 bna.co.il에 전송되어 90일간 보관됩니다.",
+  "Share this score? A routine copy with its name and song titles goes to bna.co.il for 90 days even if you cancel the share sheet. Anyone with the link can read it.": "점수를 공유할까요? 취소해도 계획 이름과 곡 제목이 포함된 사본이 bna.co.il에 전송되어 90일간 보관됩니다. 링크가 있는 누구나 볼 수 있습니다.",
+  "Share the practice score image with another app?": "연습 점수 이미지를 다른 앱과 공유할까요?",
+  "Share the entire chord PDF, including any lyrics or notes on its pages?": "가사와 메모가 포함된 코드 PDF 전체를 공유할까요?",
+  "Open a shared routine file? Only open files from people you know. The sender chooses the routine and song names.": "공유된 계획 파일을 열까요? 아는 사람이 보낸 파일만 여세요. 계획 이름과 곡 제목은 보낸 사람이 정합니다.",
+  "Open a shared routine? Only open links from people you know. The sender chooses the routine and song names.": "공유된 계획을 열까요? 아는 사람이 보낸 링크만 여세요. 계획 이름과 곡 제목은 보낸 사람이 정합니다.",
+  "Connect storage? Songs, photos, notes, practice data and settings will sync automatically until disconnected in Settings. Other people with folder access can read them.": "저장소를 연결할까요? 설정에서 연결을 해제할 때까지 곡, 사진, 메모, 연습 데이터와 설정이 자동 동기화됩니다. 폴더 접근 권한이 있는 사람은 볼 수 있습니다.",
+  "Open a lesson outside Guitar Lab? Only visit links from people you trust.": "Guitar Lab 외부에서 레슨을 열까요? 신뢰할 수 있는 링크만 여세요.",
+  "Online safety": "온라인 안전",
+  "Ask a parent or guardian to approve this action.": "부모님이나 보호자의 승인을 받으세요.",
+  "Enter 8 digits for a valid date (YYYYMMDD).": "올바른 날짜 8자리(YYYYMMDD)를 입력하세요.",
+  "Keep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.": "개인정보를 보호하세요. 신뢰하는 사람과만 공유하세요. 어린이는 부모님이나 보호자에게 확인을 요청하세요.",
+  "Enter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored.": "생년월일 8자리(YYYYMMDD)를 입력하세요. 하이픈이 자동으로 추가됩니다. 이 기기에서만 확인하며 저장하지 않습니다.",
+  "Cancel": "취소",
+  "Continue": "계속",
+  "Share this progress card with another app?": "진행 상황 카드를 다른 앱과 공유할까요?"
+}

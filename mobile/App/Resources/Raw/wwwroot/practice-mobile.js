@@ -11,11 +11,11 @@
    ['Find the Note','Play your guitar or tap a string','fretboard-map?mode=quiz']],
   'Rhythm':[['Change After a Bar','Change chords on the beat','bar-changes'],
    ['Strumming Timing','Practice with the click','mic-practice?mode=timing']],
-  'Routines':[['My Routines','Create, edit and play saved routines','routines?mine=1'],['Auto Generate Routine','Choose your time and focus','routines?auto=1']],
+  'Routines':null,
  };
  const icons={
   'Warm-up & fitness':['warmupBeforePlaying','fitnessWithoutWeights','fitnessWithWeights'],
-  'Routines':['routineBuilder','routineBuilder'],'Chords':['oneMinuteChanges','cleanChordPractice','guessChord'],
+  'Chords':['oneMinuteChanges','cleanChordPractice','guessChord'],
   'Notes & scales':['followNotes','findNotes'],'Rhythm':['barChanges','strummingPractice']
  };
  const nav=$('practiceTiles').querySelector('nav'), host=$('exerciseHost');
@@ -32,6 +32,7 @@
    tab.append(line);
   }
   tab.onclick=()=>{
+   if(label==='Routines')return practiceGo('/routines.html?mine=1');
    for(const b of nav.children){
     b.setAttribute('aria-selected',String(b===tab));
     b.tabIndex=b===tab?0:-1;
@@ -70,7 +71,7 @@
   const steps=[
    [nav,'Choose a category','Switch tabs to explore warm-ups, chords, notes and scales, rhythm, and routines.'],
    [first,'Open an exercise','Tap a card to open it. The short description tells you what you’ll practice.'],
-   [nav.lastElementChild,'Build a routine','Choose My Routines to pick exercises yourself, or Auto Generate Routine to build a plan based on your time and focus.']
+   [nav.lastElementChild,'Build a routine','In My Routines, tap + to create a routine.']
   ];
   guide('practice.tour','PRACTICE',steps,node=>node.getBoundingClientRect(),[nav,first],replay);
  }
@@ -81,7 +82,7 @@
   const body=doc.querySelector('.mr-body');
   body.scrollTop=0;
   const steps=[
-   ['[title="New routine"]','Create a routine','Tap + to name your routine, add exercises, set their duration and change the order.'],
+   ['[title="New routine"]','Create a routine','Tap + to build manually, choose a time and goal, use a song or train based on your scores.'],
    ['.mr-card','Track your progress','After you practice, each routine shows your latest score, personal best and session count. Repeat it to see your progress.'],
    doc.querySelector('[title="Share"]')
     ? ['[title="Share"]','Share a routine','With Pro, tap Share to send a link. Your friend also needs Pro to import the routine.']

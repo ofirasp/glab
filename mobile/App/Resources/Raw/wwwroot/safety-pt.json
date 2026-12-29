@@ -7,11 +7,12 @@
   "Open a shared routine? Only open links from people you know. The sender chooses the routine and song names.": "Abrir rotina compartilhada? Abra apenas links de conhecidos. Quem envia escolhe os nomes da rotina e das músicas.",
   "Connect storage? Songs, photos, notes, practice data and settings will sync automatically until disconnected in Settings. Other people with folder access can read them.": "Conectar armazenamento? Músicas, fotos, notas, dados de treino e ajustes serão sincronizados automaticamente até você desconectar em Configurações. Quem tiver acesso à pasta poderá lê-los.",
   "Open a lesson outside Guitar Lab? Only visit links from people you trust.": "Abrir aula fora do Guitar Lab? Acesse apenas links de pessoas de confiança.",
-  "Online safety": "Fotografe uma cifra ou tablatura para salvar com uma música ou criar um riff.",
-  "Ask a parent or guardian to approve this action.": "Ouve sua guitarra nos exercícios, no reconhecimento de acordes e notas e na afinação. O áudio é processado neste dispositivo.",
+  "Online safety": "Segurança online",
+  "Ask a parent or guardian to approve this action.": "Peça autorização a um dos pais ou responsável.",
   "Enter 8 digits for a valid date (YYYYMMDD).": "Digite 8 dígitos de uma data válida (AAAAMMDD).",
   "Keep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.": "Proteja seus dados pessoais. Compartilhe apenas com pessoas de confiança. Crianças devem pedir a um responsável que revise esta ação.",
   "Enter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored.": "Digite sua data de nascimento com 8 dígitos (AAAAMMDD). Os hífens são automáticos. A data só é verificada neste dispositivo e nunca é salva.",
   "Cancel": "Cancelar",
-  "Continue": "Continuar"
+  "Continue": "Continuar",
+  "Share this progress card with another app?": "Compartilhar este cartão de progresso com outro aplicativo?"
 }

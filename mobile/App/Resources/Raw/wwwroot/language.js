@@ -1,6 +1,6 @@
 // Shared by the two mobile clients and their same-origin exercise frames.
 (() => {
- const locales = {en:'en',es:'es',pt:'pt-BR',de:'de',fr:'fr',he:'he'};
+ const locales = {en:'en',es:'es',pt:'pt-BR',de:'de',fr:'fr',he:'he',ar:'ar',it:'it',ru:'ru',ja:'ja',ko:'ko',pl:'pl',tr:'tr'};
  const key = 'guitar.uiLanguage';
  const base = id => String(id).toLowerCase().split(/[-_]/)[0].replace(/^iw$/,'he');
  const supported = id => Object.hasOwn(locales,id);
@@ -11,7 +11,7 @@
  if(typeof GuitarLab!=='undefined')GuitarLab.send(JSON.stringify({action:'uiLanguage',value:lang}));
  const root = document.documentElement;
  root.lang = locales[lang];
- root.dir = lang==='he'?'rtl':'ltr';
+ root.dir = (lang==='he'||lang==='ar')?'rtl':'ltr';
  let dict = {};
  const lookup = s => Object.prototype.hasOwnProperty.call(dict,s)?dict[s]:s;
  function hebrewStatus(k){
@@ -64,7 +64,9 @@
  }
  function text(s){
   const k=s.trim().replace(/\s+/g,' ');
-  if(lang==='en' || !k || k.length>750 || !/[a-z]/i.test(k))return s;
+  if(lang==='en' || !k || !/[a-z]/i.test(k))return s;
+  // Long privacy paragraphs have exact translations. Don't parse them as status messages.
+  if(k.length>750)return Object.hasOwn(dict,k)?s.replace(s.trim(),()=>dict[k]):s;
   let v=(lang==='he' ? hebrewStatus(k) : practiceStatus(k)) || lookup(k), m;
   if(v===k){
    if((m=k.match(/^Pluck string ([1-6])(?: (\([A-G][#♯b♭]?\d\)))?$/)))v=(lang==='de'?'Saite '+m[1]+' anschlagen':lookup('Pluck string')+' '+m[1])+(m[2]?' '+m[2]:'');
@@ -72,6 +74,9 @@
    else if(lang==='he' && (m=k.match(/^(\d+) (notes(?: · drag arrows to adjust|\. Review pitches and timing before saving\.)?)$/)))v=(m[1]==='1'?'תו אחד':m[1]+' תווים')+lookup(m[2]).slice(lookup('notes').length);
    else if(lang==='he' && (m=k.match(/^Position updated for note (\d+)\.$/)))v=lookup('Position updated for note')+' '+m[1]+'.';
    else if(lang==='he' && (m=k.match(/^Check note (\d+) for invalid values or duplicate string and beat\.$/)))v='בדקו את תו '+m[1]+'. ייתכן שערך אינו תקין או שכבר יש תו באותו מיתר ובאותה פעימה.';
+   else if((m=k.match(/^(Next →|Then) ([A-G][#♯♭b]?[a-z0-9#♯♭/]*(?:\([^)]+\))?)$/)))
+    v=(m[1]==='Then'?lookup('Then'):lookup('Next')+(root.dir==='rtl'?' ←':' →'))+' '+m[2];
+   else if((m=k.match(/^([A-G][#♯♭b]?) (major|minor)$/)))v=m[1]+' '+lookup(m[2]==='major'?'Major':'Minor');
    else if(k.includes(' › '))v=k.split(' › ').map(text).join(' › ');
    else if((m=k.match(/^(Chord accuracy|Chord changes|Rhythm & timing|Scale accuracy|Song performance) (\d+)$/)))v=lookup(m[1])+' '+m[2];
    else if((m=k.match(/^Level (\d+)(?: · (.+))?$/)))v=lookup('Level')+' '+m[1]+(m[2]?' · '+lookup(m[2]):'');
@@ -129,7 +134,7 @@
      const t=label.textContent;
      if(t==='× muted · ○ open · bar = barre'){
       label.textContent=lang==='he'?'× מושתק · ○ פתוח · קו = בארה':lookup(t);
-      if(lang==='he')label.setAttribute('direction','rtl');
+      if(root.dir==='rtl')label.setAttribute('direction','rtl');
      }else if(t.endsWith(' · fingers 1–4'))label.textContent=t.replace('fingers 1–4',lang==='he'?'אצבעות 1–4':lookup('fingers 1–4'));
     }
    }
