@@ -9,6 +9,7 @@ module.exports=async function checkAddSong(browser,url){
       window.commands=[];
       window.webkit={messageHandlers:{songs:{postMessage:s=>commands.push(JSON.parse(s))}}};
     });
+    await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
     await page.goto(url);
     const send=(type,data)=>page.evaluate(e=>songEvent(e),{type,data});
     const sent=action=>page.evaluate(a=>commands.filter(c=>c.action===a).map(c=>c.value),action);

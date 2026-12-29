@@ -1838,5 +1838,20 @@ window.guitarStrings = {
   "Meta · omniASR CTC 300M, converted to ONNX by csukuangfj, then compressed for Guitar Lab": "Meta · omniASR CTC 300M · حُوّل إلى ONNX (csukuangfj) · ضُغط من أجل Guitar Lab",
   "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H, converted to Core ML for Guitar Lab": "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H · حُوّل إلى Core ML (Guitar Lab)",
   "e.g. Morning practice": "مثال: تدريب صباحي",
-  "Open routine": "فتح خطة التدريب"
+  "Open routine": "فتح خطة التدريب",
+  "Replay Welcome Screen": "عرض شاشة الترحيب مجددًا",
+  "Preview · +0 XP": "استعراض الحالة · +0 XP",
+  "What would you like to play?": "كيف تود أن تبدأ؟",
+  "Follow the demo chords · 30 sec": "تابع أكوردات الأغنية التجريبية · 30 ثانية",
+  "Improve my playing": "تحسين عزفي",
+  "Switch between Em and G · 30 sec": "بدّل بين Em وG لمدة 30 ثانية",
+  "I’m just starting": "أنا مبتدئ",
+  "Play Em one string at a time": "اعزف Em وترًا تلو الآخر",
+  "Import an MP3": "استيراد ملف MP3",
+  "Explore on my own": "استكشاف التطبيق بنفسي",
+  "Press strings 5 and 4 at fret 2. Start with the thickest string.": "اضغط على الوترين الخامس والرابع عند الحنق الثاني. ابدأ بالعزف على الوتر الأسمك.",
+  "Play the highlighted chord. Switch when the light moves.": "اعزف الأكورد المضيء وبدّله عند انتقال الإضاءة.",
+  "Your next step": "خطوتك التالية",
+  "First practice complete!": "أكملت تدريبك الأول!",
+  "Continue practicing": "متابعة التدريب"
 };

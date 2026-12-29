@@ -1746,5 +1746,20 @@ window.guitarStrings = {
   "Enter 8 digits for a valid date (YYYYMMDD).": "Introduce 8 dígitos de una fecha válida (AAAAMMDD).",
   "Keep personal details private. Only share with people you trust. Children should ask a parent or guardian to review this action.": "Protege tus datos personales. Comparte solo con personas de confianza. Los niños deben pedir a un padre o tutor que revise esta acción.",
   "Enter your birth date as 8 digits (YYYYMMDD). Hyphens are added automatically. Checked only on this device and never stored.": "Introduce tu fecha de nacimiento con 8 dígitos (AAAAMMDD). Los guiones se añaden automáticamente. Solo se verifica en este dispositivo y nunca se guarda.",
-  "Minutes in the last 7 days": "Minutos de práctica en los últimos 7 días"
+  "Minutes in the last 7 days": "Minutos de práctica en los últimos 7 días",
+  "Replay Welcome Screen": "Volver a ver la bienvenida",
+  "Preview · +0 XP": "Avance · +0 XP",
+  "What would you like to play?": "¿Cómo quieres empezar?",
+  "Follow the demo chords · 30 sec": "Sigue los acordes de la demo · 30 s",
+  "Improve my playing": "Mejorar mi técnica",
+  "Switch between Em and G · 30 sec": "Alterna entre Em y G · 30 s",
+  "I’m just starting": "Estoy empezando",
+  "Play Em one string at a time": "Toca Em cuerda por cuerda",
+  "Import an MP3": "Importar un MP3",
+  "Explore on my own": "Explorar por mi cuenta",
+  "Press strings 5 and 4 at fret 2. Start with the thickest string.": "Pisa las cuerdas 5 y 4 en el segundo traste. Empieza por la más gruesa.",
+  "Play the highlighted chord. Switch when the light moves.": "Toca el acorde iluminado. Cambia cuando se ilumine el otro.",
+  "Your next step": "Tu próximo paso",
+  "First practice complete!": "¡Primera práctica completada!",
+  "Continue practicing": "Seguir practicando"
 };

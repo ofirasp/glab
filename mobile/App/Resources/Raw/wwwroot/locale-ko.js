@@ -1838,5 +1838,20 @@ window.guitarStrings = {
   "Meta · omniASR CTC 300M, converted to ONNX by csukuangfj, then compressed for Guitar Lab": "Meta · omniASR CTC 300M · 변환 형식 ONNX (csukuangfj) · Guitar Lab용 압축",
   "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H, converted to Core ML for Guitar Lab": "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H · 변환 형식 Core ML (Guitar Lab)",
   "e.g. Morning practice": "예: 아침 연습",
-  "Open routine": "연습 계획 열기"
+  "Open routine": "연습 계획 열기",
+  "Replay Welcome Screen": "환영 화면 다시 보기",
+  "Preview · +0 XP": "팟캐스트 · +0 XP",
+  "What would you like to play?": "무엇부터 시작할까요?",
+  "Follow the demo chords · 30 sec": "데모곡의 코드를 따라 연주해요 · 30초",
+  "Improve my playing": "연주 실력 키우기",
+  "Switch between Em and G · 30 sec": "Em과 G를 번갈아 연주해요 · 30초",
+  "I’m just starting": "처음 시작해요",
+  "Play Em one string at a time": "Em 코드를 한 줄씩 연주해요",
+  "Import an MP3": "MP3 가져오기",
+  "Explore on my own": "직접 둘러보기",
+  "Press strings 5 and 4 at fret 2. Start with the thickest string.": "5번 줄과 4번 줄의 2프렛을 누르세요. 가장 굵은 줄부터 연주하세요.",
+  "Play the highlighted chord. Switch when the light moves.": "강조된 코드를 연주하세요. 표시가 이동하면 코드를 바꾸세요.",
+  "Your next step": "다음 단계",
+  "First practice complete!": "첫 연습을 마쳤어요!",
+  "Continue practicing": "계속 연습하기"
 };

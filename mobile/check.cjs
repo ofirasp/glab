@@ -36,6 +36,7 @@ const { pathToFileURL } = require('node:url');
       // Mirror the app's root-relative artwork URLs in the file-based preview.
       await page.route('file:///guitar-art/*', route =>
         route.fulfill({path:path.join(dir,new URL(route.request().url()).pathname)}));
+      await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
       await page.goto(pathToFileURL(path.join(dir,'index.html')).href);
       const checkScreen = async name => {
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&

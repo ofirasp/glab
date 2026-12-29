@@ -1838,5 +1838,20 @@ window.guitarStrings = {
   "Meta · omniASR CTC 300M, converted to ONNX by csukuangfj, then compressed for Guitar Lab": "Meta · omniASR CTC 300M · dönüştürülen biçim ONNX (csukuangfj) · Guitar Lab için sıkıştırıldı",
   "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H, converted to Core ML for Guitar Lab": "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H · dönüştürülen biçim Core ML (Guitar Lab)",
   "e.g. Morning practice": "Örn. sabah çalışması",
-  "Open routine": "Planı aç"
+  "Open routine": "Planı aç",
+  "Replay Welcome Screen": "Karşılama ekranını tekrar göster",
+  "Preview · +0 XP": "Ölçeği · +0 XP",
+  "What would you like to play?": "Nasıl başlamak istersin?",
+  "Follow the demo chords · 30 sec": "Demo şarkının akorlarını takip et · 30 sn",
+  "Improve my playing": "Tekniğimi geliştirmek",
+  "Switch between Em and G · 30 sec": "Em ve G arasında geçiş yap · 30 sn",
+  "I’m just starting": "Yeni başlıyorum",
+  "Play Em one string at a time": "Em akorunu tel tel çal",
+  "Import an MP3": "MP3 içe aktar",
+  "Explore on my own": "Kendim keşfetmek istiyorum",
+  "Press strings 5 and 4 at fret 2. Start with the thickest string.": "5. ve 4. tellere ikinci perdede bas. En kalın telden başlayarak çal.",
+  "Play the highlighted chord. Switch when the light moves.": "Vurgulanan akoru çal. Diğer akor yandığında geçiş yap.",
+  "Your next step": "Sıradaki adımın",
+  "First practice complete!": "İlk çalışmanı tamamladın!",
+  "Continue practicing": "Çalışmaya devam et"
 };

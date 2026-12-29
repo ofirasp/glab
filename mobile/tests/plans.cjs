@@ -9,6 +9,7 @@ module.exports=async function plans(browser,url){
    window.commands=[];
    window.webkit={messageHandlers:{songs:{postMessage:s=>commands.push(JSON.parse(s).action)}}};
   });
+  await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
   await page.goto(url);
   const emit=data=>page.evaluate(data=>songEvent({type:'plan',data}),data);
   const last=()=>page.evaluate(()=>commands.at(-1));

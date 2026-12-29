@@ -17,6 +17,7 @@ const { pathToFileURL } = require('node:url');
       fs.copyFileSync(path.join(__dirname,'../src/GuitarPracticeLab.Web/wwwroot',file),path.join(dir,file));
     }
     browser = await chromium.launch({channel:'chrome'});
+    await require("./tests/first-minute.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require("./tests/scale-wake.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
     await require('./tests/song-practice.cjs')(browser,pathToFileURL(path.join(dir,'index.html')).href);
     await require("./tests/create-routine.cjs")(browser,pathToFileURL(path.join(dir,"index.html")).href);
@@ -31,6 +32,7 @@ const { pathToFileURL } = require('node:url');
       const errors=[];
       page.on('pageerror',e=>{console.log(e.stack.slice(0,220));errors.push(e.message)});
       await page.addInitScript(()=>{window.webkit={messageHandlers:{songs:{postMessage(s){if(JSON.parse(s).action==="practice")window.command=JSON.parse(s)}},guitarMic:{postMessage(){}}}}});
+      await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
       await page.goto(pathToFileURL(path.join(dir,'index.html')).href);
       page.setDefaultTimeout(4000);
       await page.click('#practiceTab');

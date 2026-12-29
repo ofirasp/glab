@@ -10,6 +10,7 @@ module.exports=async(browser,url)=>{
    const bridge={messageHandlers:{songs:{postMessage:m=>messages.push(JSON.parse(m))}}};
    Object.defineProperty(window,'webkit',{get:()=>bridge,set:()=>{}});
   });
+  await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
   await page.goto(url);
   const result=await page.evaluate(()=>{
    featureTour.close();

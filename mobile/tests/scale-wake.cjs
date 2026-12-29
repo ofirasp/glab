@@ -11,6 +11,7 @@ module.exports = async (browser, url) => {
         scalePlayback:{postMessage(){window.activations++;}}
       }};
     });
+    await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
     await page.goto(url);
     await page.evaluate(() => {
       const fetchOriginal = window.fetch;

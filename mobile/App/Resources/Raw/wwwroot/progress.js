@@ -11,7 +11,7 @@
   scales:['Scale accuracy',15,'Follow notes with the mic on'],
   match:['Song performance',20,'Song chord match']
  };
- const awards={clean:10,changes:10,bar:10,scales:10,song:20,routine:30};
+ const awards={intro:20,clean:10,changes:10,bar:10,scales:10,song:20,routine:30};
  const day=date=>Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
  const fresh=()=>({days:{},xp:0,seconds:0,keys:[],badges:{},scores:{},best:{}});
  function streak(data,today){
@@ -235,7 +235,9 @@
  let book={},data=fresh(),failed=false,dirty=false,lastDay=today(),lastSave=0;
  let writer=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
  try{
-  writer=localStorage.getItem('guitar.progress.writer')||writer;
+  const previousWriter=localStorage.getItem('guitar.progress.writer');
+  if(previousWriter && !localStorage.getItem('guitar.firstMinute'))localStorage.setItem('guitar.firstMinute','done');
+  writer=previousWriter||writer;
   localStorage.setItem('guitar.progress.writer',writer);
   const saved=localStorage.getItem(storage);
   if(saved)book=JSON.parse(saved);
@@ -325,6 +327,7 @@
   row(toast,'button','Share').onclick=()=>{clearTimeout(hide);dismiss();shareProgress(key);};
  }
  function log(event){
+  if(event.kind==='changes'||event.kind==='clean')window.firstMinute?.completedStep(event.kind);
   const before=data.xp,owned=Object.keys(data.badges);
   const date=today(),id=writer+':'+date;
   const bucket=book[id]??=blank();
@@ -371,7 +374,10 @@
  document.addEventListener('visibilitychange',()=>{previous=performance.now();if(document.hidden)save();else{render();schedule();}});
  window.addEventListener('pagehide',save);
  window.addEventListener('plan-changed',render);
- window.GuitarProgress={log,activity,song,storage,valid,flush:()=>{save();return !dirty;}};
+ window.GuitarProgress={rank(){
+  const i=floors.findLastIndex(n=>data.xp>=n);
+  return {title:'Level '+(i+1)+' · '+levels[i],xp:data.xp,base:floors[i],next:floors[i+1]};
+ },log,activity,song,storage,valid,flush:()=>{save();return !dirty;}};
  const panel=$('progressPanel'),entry=$('progressEntry');
  function clearSession(){
   pending.level=0;pending.badges.length=0;

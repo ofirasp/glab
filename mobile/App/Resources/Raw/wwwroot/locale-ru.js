@@ -1838,5 +1838,20 @@ window.guitarStrings = {
   "Meta · omniASR CTC 300M, converted to ONNX by csukuangfj, then compressed for Guitar Lab": "Meta · omniASR CTC 300M · преобразовано в ONNX (csukuangfj) · сжато для Guitar Lab",
   "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H, converted to Core ML for Guitar Lab": "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H · преобразовано в Core ML (Guitar Lab)",
   "e.g. Morning practice": "Например, утренняя практика",
-  "Open routine": "Открыть план"
+  "Open routine": "Открыть план",
+  "Replay Welcome Screen": "Снова показать экран приветствия",
+  "Preview · +0 XP": "Предварительный просмотр · +0 XP",
+  "What would you like to play?": "С чего хотите начать?",
+  "Follow the demo chords · 30 sec": "Следите за аккордами демопесни · 30 с",
+  "Improve my playing": "Улучшить технику",
+  "Switch between Em and G · 30 sec": "Чередуйте Em и G · 30 с",
+  "I’m just starting": "Я только начинаю",
+  "Play Em one string at a time": "Сыграйте Em по одной струне",
+  "Import an MP3": "Импортировать MP3",
+  "Explore on my own": "Разобраться самостоятельно",
+  "Press strings 5 and 4 at fret 2. Start with the thickest string.": "Зажмите струны 5 и 4 на втором ладу. Начните с самой толстой струны.",
+  "Play the highlighted chord. Switch when the light moves.": "Играйте выделенный аккорд. Меняйте его вслед за подсветкой.",
+  "Your next step": "Следующий шаг",
+  "First practice complete!": "Первая тренировка завершена!",
+  "Continue practicing": "Продолжить тренировку"
 };

@@ -1,0 +1,43 @@
+#firstMinute{box-sizing:border-box;width:min(92vw,480px);max-width:none;height:fit-content;max-height:94dvh;margin:auto;padding:clamp(16px,4vw,26px);border:1px solid #48647e;border-radius:26px;color:#eef6ff;background:linear-gradient(150deg,#19324b,#0c192b 58%);text-align:center;overflow:auto}
+#firstMinute::backdrop{background:#060f1cf7}
+#firstMinute[open]{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+#firstMinute>*{flex:none;margin:0}
+#firstMinute h2{font-size:clamp(23px,6vw,30px);line-height:1.14;text-wrap:balance;margin-block:6px 10px}
+.fm-brand,.fm-board,.fm-choice,.fm-icon{display:flex;align-items:center;justify-content:center;gap:12px}
+.fm-brand img{width:42px;border-radius:12px}
+.fm-brand strong{font-size:20px;color:#ffdf91}
+.fm-choices{display:grid;gap:11px}
+#firstMinute button,#fm-next button{min-height:44px;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+#firstMinute .fm-choice{justify-content:flex-start;text-align:start;padding:16px 12px;border-radius:17px;background:#192f46;border:1px solid #385774;font-size:18px;color:inherit}
+#firstMinute .fm-choice:active{background:#23465c}
+.fm-choice small,#fm-next small{display:block;font-size:14px;font-weight:450;color:#bdd0e5;margin-top:4px}
+.fm-icon{width:46px;height:46px;flex:none;background:#164548;color:#90e5ce;border-radius:14px}
+.fm-icon svg{width:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-path=changes] .fm-icon{color:#a7d5ff;background:#244465}
+[data-path=clean] .fm-icon{color:#ffdb88;background:#453a30}
+#firstMinute :is(.fm-secondary,.fm-primary){background:#92e4cf;color:#102337;font-weight:750;font-size:17px;padding:13px;border:0;border-radius:14px}
+#firstMinute .fm-secondary{background:#163d44;color:#98ead5}
+#firstMinute .fm-skip,#fm-next button{background:none;border:0;color:#bfd1e6;font-size:16px}
+.fm-board{direction:ltr}
+.fm-board div{max-width:46%;padding:5px;border:2px solid transparent;border-radius:12px;opacity:.55}
+.fm-board .target{border-color:#90e5ce;opacity:1;color:#90e5ce}
+.fm-board svg{display:block;width:100%;max-height:28vh;border-radius:8px;margin-top:5px}
+#firstMinute p{line-height:1.4;font-size:17px}
+.fm-star{align-self:center;color:#ffda80;font-size:72px;width:110px;line-height:110px;border-radius:50%;border:3px solid #ffda80;background:#213c56}
+.fm-xp{font-size:26px;color:#93e8d2;direction:ltr}
+#firstMinute progress{width:100%;accent-color:#93e8d2}
+#homeMenu:has(#fm-next):has(#mainTiles:not([hidden])){grid-template-rows:auto auto minmax(min-content,1fr) auto;gap:10px}
+#fm-next{display:flex;align-items:center;width:min(100%,1100px);justify-self:center;background:#153844;border:1px solid #49887f;border-radius:15px;padding-inline:10px}
+#fm-next button:first-child{flex:1;text-align:start;color:#9debd6;padding:8px}
+#fm-next button:last-child{width:44px;font-size:24px}
+#homeMenu:has(#mainTiles[hidden]) #fm-next{display:none}
+@media(orientation:landscape) and (max-height:500px){
+ #firstMinute{width:94vw;padding:12px}
+ #firstMinute[open]{gap:6px}
+ #firstMinute h2{font-size:20px;margin:0}
+ .fm-brand img{width:28px}
+ .fm-choices{grid-template-columns:repeat(3,1fr)}
+ #firstMinute .fm-choice{font-size:16px;padding:8px}
+ .fm-icon{display:none}
+ .fm-board svg{max-height:23vh}
+}

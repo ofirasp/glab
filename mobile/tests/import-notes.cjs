@@ -7,6 +7,7 @@ module.exports=async function checkImportNotes(browser,url){
       window.commands=[];
       window.webkit={messageHandlers:{songs:{postMessage:s=>commands.push(JSON.parse(s))}}};
     });
+    await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
     await page.goto(url);
     page.setDefaultTimeout(3500);
     // The song tour can appear whenever the notes close.

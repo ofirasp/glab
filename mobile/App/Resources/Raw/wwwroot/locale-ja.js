@@ -1838,5 +1838,20 @@ window.guitarStrings = {
   "Meta · omniASR CTC 300M, converted to ONNX by csukuangfj, then compressed for Guitar Lab": "Meta · omniASR CTC 300M · 変換先 ONNX (csukuangfj) · Guitar Lab用に圧縮",
   "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H, converted to Core ML for Guitar Lab": "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H · 変換先 Core ML (Guitar Lab)",
   "e.g. Morning practice": "例：朝の練習",
-  "Open routine": "練習プランを開く"
+  "Open routine": "練習プランを開く",
+  "Replay Welcome Screen": "ようこそ画面をもう一度表示",
+  "Preview · +0 XP": "プレビュー · +0 XP",
+  "What would you like to play?": "何から始めますか？",
+  "Follow the demo chords · 30 sec": "デモ曲のコードに合わせて演奏 · 30秒",
+  "Improve my playing": "演奏を上達させたい",
+  "Switch between Em and G · 30 sec": "EmとGを交互に弾く · 30秒",
+  "I’m just starting": "初めてギターを弾く",
+  "Play Em one string at a time": "Emを1弦ずつ弾いてみよう",
+  "Import an MP3": "MP3を読み込む",
+  "Explore on my own": "自分で試してみる",
+  "Press strings 5 and 4 at fret 2. Start with the thickest string.": "5弦と4弦の2フレットを押さえます。一番太い弦から弾きましょう。",
+  "Play the highlighted chord. Switch when the light moves.": "光っているコードを弾き、光が移ったらコードを変えましょう。",
+  "Your next step": "次のステップ",
+  "First practice complete!": "初めての練習が完了しました！",
+  "Continue practicing": "練習を続ける"
 };

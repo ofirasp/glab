@@ -11,6 +11,7 @@ module.exports=async function checkCloud(browser,url){
    window.commands=[];
    window.webkit={messageHandlers:{songs:{postMessage:s=>commands.push(JSON.parse(s))}}};
   });
+  await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
   await page.goto(url);
   assert(await page.evaluate(()=>commands.some(c=>c.action==='cloudState')));
   return page;

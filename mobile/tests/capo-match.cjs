@@ -10,6 +10,7 @@ module.exports = async function checkCapo(browser,url){
         if(action==='match'&&value)shifts.push(value.shift);
       }}}};
     });
+    await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
     await page.goto(url);
     const result=await page.evaluate(()=>{
       const send=(type,data)=>songEvent({type,data});

@@ -149,6 +149,7 @@
    audioMode('auto');send('practice',{names,id,clean,threshold:threshold??(names.length?window.practiceAudio.threshold:undefined)});
   });
  }
+ window.introStream=(names,signal,receive,clean)=>stream(names,signal,receive,undefined,signal,clean);
  window.calibrationStream=(signal,receive)=>stream([],signal,receive,undefined,signal);
  function fit(){
   if(!frame)return;
@@ -164,6 +165,7 @@
  window.routineShareDone=()=>frame?.contentWindow?.shareDone?.();
  window.routineShareError=()=>frame?.contentWindow?.shareFailed?.();
  window.receiveRoutine=text=>{
+  window.firstMinute?.interrupt();
   featureTour.close();
   // Android can preview an approved incoming routine. Saving still checks Pro.
   if(!(window.androidBack && text) && practiceAccess.restrict('sharing',()=>window.receiveRoutine(text)))return true;

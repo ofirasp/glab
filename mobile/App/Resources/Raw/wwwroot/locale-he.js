@@ -1838,5 +1838,20 @@ window.guitarStrings = {
   "Meta · omniASR CTC 300M, converted to ONNX by csukuangfj, then compressed for Guitar Lab": "Meta · omniASR CTC 300M · הוסב ל־ ONNX (csukuangfj) · נדחס עבור Guitar Lab",
   "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H, converted to Core ML for Guitar Lab": "wav2vec 2.0 Base 960h · TorchAudio WAV2VEC2_ASR_BASE_960H · הוסב ל־ Core ML (Guitar Lab)",
   "e.g. Morning practice": "למשל, אימון בוקר",
-  "Open routine": "פתיחת האימון"
+  "Open routine": "פתיחת האימון",
+  "Replay Welcome Screen": "הצגה חוזרת של מסך הפתיחה",
+  "Preview · +0 XP": "תצוגה מקדימה · +0 XP",
+  "What would you like to play?": "איך תרצו להתחיל?",
+  "Follow the demo chords · 30 sec": "עקבו אחרי האקורדים בשיר לדוגמה · 30 שניות",
+  "Improve my playing": "לשפר את הנגינה",
+  "Switch between Em and G · 30 sec": "עברו בין Em ל־G במשך 30 שניות",
+  "I’m just starting": "אני רק מתחיל ללמוד",
+  "Play Em one string at a time": "נגנו Em מיתר אחר מיתר",
+  "Import an MP3": "ייבוא קובץ MP3",
+  "Explore on my own": "אעדיף לגלות לבד",
+  "Press strings 5 and 4 at fret 2. Start with the thickest string.": "לחצו על מיתרים 5 ו־4 בסריג השני. התחילו לפרוט במיתר העבה ביותר.",
+  "Play the highlighted chord. Switch when the light moves.": "נגנו את האקורד המודגש. כשהסימון עובר, החליפו אקורד.",
+  "Your next step": "הצעד הבא שלכם",
+  "First practice complete!": "סיימתם את האימון הראשון!",
+  "Continue practicing": "המשך לתרגול"
 };

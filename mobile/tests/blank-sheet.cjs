@@ -35,6 +35,7 @@ module.exports=async function checkBlankSheet(browser,url){
         return d.some((v,i)=>i%4===1&&v>150);
       });
     });
+    await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
     await page.goto(url);
     await page.evaluate(()=>songEvent({type:'cloudState',data:{linked:false,library:'p',phone:'p'}}));
     await page.click('#songsTab');

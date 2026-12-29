@@ -14,6 +14,7 @@ module.exports=async(browser,url)=>{
     }
     localStorage.setItem('guitar.progress.days.v2',JSON.stringify(book));
    });
+   await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
    await page.goto(url);
    await page.evaluate(()=>{
     featureTour.close();progressEntry.click();

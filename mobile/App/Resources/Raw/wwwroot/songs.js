@@ -218,7 +218,14 @@
     const state=songStep();
     if(state&&(state.deadline!==null)!==on)routine.toggle(state);
   }
+  // Wait for the native catalog instead of assuming a particular demo ID.
+  let intro=null;
+  window.introSongs=(mode,replay=false)=>{
+    intro={mode,replay};
+    el('songsTab').click();
+  };
   function leaveSongs(){
+    intro=null;
     practiceRequest=null;
     if(current){library();send('close');}
     scheduleSync();
@@ -1187,7 +1194,18 @@
       if(active&&!syncing)scheduleSync();
       if(current)refreshLocks();
       else if(active&&el('featureTour').open)render(); // Keep the current tip during sync.
-      else {library();offerLibraryTour();}
+      else if(active&&intro){
+        library();
+        if(intro.mode==='import'){
+          intro=null;
+          el('songImport').click();
+          if(adding.open)el('addPhone').click();
+        }else if(!intro.id){
+          const demo=items.find(s=>s.demo&&s.backing)||items.find(s=>s.demo);
+          if(demo){intro.id=demo.id;send('open',demo.id);}
+          else {intro=null;window.firstMinute.noDemo();}
+        }
+      }else {library();offerLibraryTour();}
       return;
     }
     if (!active) return;
@@ -1197,7 +1215,10 @@
       }
       return;
     }
-    if(type==='error'||type==='cancel')openingImport=null;
+    if(type==='error'||type==='cancel'){
+      openingImport=null;
+      if(intro&&!intro.started)intro=null;
+    }
     if(type==='song'){
       const imported=openingImport?.id===data.id ? openingImport?.source : null;
       openingImport=null;
@@ -1208,7 +1229,20 @@
       }
       if(songSlots().status(songFor(data.id)?.id||data.id)!=='open'){send('close');library();return;}
       open(data);
-      if(imported)importDone(imported);
+      if(imported){
+        window.firstMinute?.completedStep('song');
+        importDone(imported);
+      }else if(intro?.id===data.id){
+        intro.started=true;
+        focused(true);
+        if(innerHeight>innerWidth){
+          const tip='This practice view is designed for landscape.';
+          status(tip);
+          setTimeout(()=>{if(intro?.started&&el('songStatus').textContent===window.GuitarI18n.text(tip))status('');},3600);
+        }
+        if(data.backingFile)send('track','backing');
+        send('play');
+      }
       else offerTour();
     }
     if(type==='error')el('sheetMode').disabled=false;
@@ -1244,8 +1278,10 @@
       el('length').textContent=time(data.duration);
     }
     if (type==='clock') {
-      GuitarProgress.song.clock(data.t,data.playing,Number(el('seekSong').max)||current.duration);
-      if(playing!==data.playing)GuitarProgress.activity(data.playing);
+      if(!intro?.replay){
+        GuitarProgress.song.clock(data.t,data.playing,Number(el('seekSong').max)||current.duration);
+        if(playing!==data.playing)GuitarProgress.activity(data.playing);
+      }
       if(playing&&!data.playing&&matching&&!resetForMatch)match(false);
       if (data.playing && !playing) { pref(current.id).played=Date.now();save('prefs',prefs); }
       if(playing!==data.playing)playbackTimer(data.playing);
@@ -1253,6 +1289,10 @@
       if(playing&&el('songStatus').classList.contains('headphone-reminder'))status('');
       songIcon('playSong',playing?'pause':'play',playing?'Pause':'Play');
       displayTime(data.t);notebook.clock(data);
+      if(intro?.started&&window.firstMinute.played(data.t,playing)){
+        leaveSongs();showHome();window.firstMinute.finish('song');
+        return;
+      }
       if(resetForMatch&&!playing){
         resetForMatch=false;
         send('seek',0);
@@ -1373,6 +1413,7 @@
     if(id&&songFor(id)&&availableSong(id))send('open',id);
   };
   el('songBack').onclick=()=>{
+    if(intro){leaveSongs();showHome();return;}
     if (current) { send('close');status('');library();scheduleSync();return; }
     leaveSongs();showHome();
   };

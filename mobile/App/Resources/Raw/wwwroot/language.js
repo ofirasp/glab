@@ -160,6 +160,7 @@
     location.reload();
    }catch{picker.value=choice;}
   });
+  window.firstMinute?.init();
   attach(document);
   for(const frame of document.querySelectorAll('iframe'))attach(frame.contentDocument);
  }

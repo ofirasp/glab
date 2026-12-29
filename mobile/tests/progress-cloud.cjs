@@ -6,6 +6,7 @@ module.exports=async function progressCloud(browser,iosURL,androidURL){
   const p=await browser.newPage({offline:true,viewport:{width:390,height:844}});
   pages.push(p);
   p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
   await p.goto(url);
   await p.evaluate(()=>{
    window.packets=[];

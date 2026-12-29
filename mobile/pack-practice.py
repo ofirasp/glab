@@ -514,6 +514,8 @@ viewer=(viewer[:viewer.index('  function clearPage()')]
         +viewer[viewer.index('  function render()'):viewer.index('  window.GuitarChordViewer =')]
         +(Path(__file__).with_name('viewer-tail.js')).read_text()+'\n})();')
 bundle += read('chord-diagram.js')+'\n'
+# Use the identical string and strum detector for the first Em exercise.
+bundle += (mobile_web/'clean-check.js').read_text().split('function cleanNeck(')[0]+'\n'
 bundle += 'document.getElementById("songs").insertAdjacentHTML("beforeend",'+json.dumps(dialogs)+');\n'+viewer+'\n'
 bundle += '\n'+read('timing-adjustment.js')+'\n'+read('guitar-strum-timing.js')+'\n'
 output.parent.mkdir(parents=True,exist_ok=True)

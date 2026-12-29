@@ -9,6 +9,7 @@ module.exports=async(browser,url)=>{
    localStorage.setItem('practice.tour','1');
    localStorage.setItem('routines.tour','1');
   });
+  await page.addInitScript(()=>localStorage.setItem('guitar.firstMinute','done'));
   await page.goto(url);
   await page.evaluate(()=>{
    featureTour.close();practiceTab.click();practiceCategory4.click();
