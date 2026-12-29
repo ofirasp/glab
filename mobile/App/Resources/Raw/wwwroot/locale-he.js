@@ -1683,7 +1683,7 @@ window.guitarStrings = {
   "7 · Dominant": "7 · דומיננטי",
   "Applies to the whole song. Playback speed stays the same.": "השינוי חל על כל השיר. מהירות ההשמעה נשארת ללא שינוי.",
   "Apply": "החלה",
-  "Backing track ·": "ליווי ·",
+  "Backing track ·": "ליווי מוזיקלי ·",
   "Band": "להקה",
   "Band · 96 BPM": "להקה · 96 BPM",
   "Bar": "תיבה",

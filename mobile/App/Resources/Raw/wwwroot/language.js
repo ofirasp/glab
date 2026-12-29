@@ -41,6 +41,17 @@
   if((m=k.match(/^(\d+) changes$/)))return m[1]+' מעברים';
   if(k==='✓ Correct')return '✓ נכון';
  }
+ const noteRules = ['ru','pl','ar'].includes(lang) ? new Intl.PluralRules(lang) : null;
+ function noteCount(n){
+  if(!noteRules)return n+' '+lookup(n==='1'?'note':'notes');
+  const form=noteRules.select(Number(n.split('/').pop()));
+  const forms={
+   ru:{one:'нота',few:'ноты',many:'нот'},
+   pl:{one:'nuta',few:'nuty',many:'nut'},
+   ar:{one:'نغمة',two:'نغمتان',few:'نغمات',many:'نغمة',other:'نغمة'}
+  };
+  return n+' '+(forms[lang][form]||lookup('notes'));
+ }
  function practiceStatus(k){
   let m;
   if((m=k.match(/^(Exercise|Shape) (\d+) \/ (\d+)$/)))return lookup(m[1])+' '+m[2]+' / '+m[3];
@@ -49,12 +60,12 @@
    return lookup(m[1]==='fret'?'Fret':m[1])+' '+m[2];
   if((m=k.match(/^(\d+) correct \/ (\d+) taps$/)))return m[1]+' '+lookup('correct')+' / '+m[2]+' '+lookup('taps');
   if((m=k.match(/^(\d+) (notes(?: · drag arrows to adjust|\. Review pitches and timing before saving\.))$/)))
-   return m[1]+' '+(m[1]==='1'?lookup('note')+lookup(m[2]).slice(lookup('notes').length):lookup(m[2]));
+   return noteCount(m[1])+lookup(m[2]).slice(lookup('notes').length);
   if((m=k.match(/^Position updated for note (\d+)\.$/)))return lookup('Position updated for note')+' '+m[1]+'.';
   if((m=k.match(/^Check note (\d+) for invalid values or duplicate string and beat\.$/)))
    return lookup('Check note')+' '+m[1]+' '+lookup('for invalid values or duplicate string and beat.');
   if((m=k.match(/^(\d+) of (\d+) (notes matched|sequences correct)$/)))return m[1]+' / '+m[2]+' · '+lookup(m[3]);
-  if((m=k.match(/^([\d /]+) (clean|changes|answered|notes)$/)))return m[1]+' '+lookup(m[2]==='notes'&&m[1]==='1'?'note':m[2]);
+  if((m=k.match(/^([\d /]+) (clean|changes|answered|notes)$/)))return m[2]==='notes' ? noteCount(m[1]) : m[1]+' '+lookup(m[2]);
   if((m=k.match(/^(\d+) volume$/)))return lookup('Volume')+' '+m[1];
   if((m=k.match(/^(Playing|Hear|The chord was|✓ Correct|Find) ([A-G][a-z0-9#♯♭/]*)$/)))return lookup(m[1])+' '+m[2];
   if((m=k.match(/^Tap any ([A-G][#b♯♭]?) in this fret range\. Any octave counts\.$/)))
@@ -98,20 +109,23 @@
  function update(node){
   const el=node.nodeType===3?node.parentElement:node;
   if(!el?.closest || el.closest(ignore))return;
+  // Song annotations share the English label with musical notes.
+  const localize=value=>value==='Notes' && (el.id==='notesButton'||el.matches('#noteReading .noteTools small'))
+   ?lookup('Notes for song'):text(value);
   if(node.nodeType===3){
    if(translated.get(node)===node.data)return;
-   const value=el.id==='notesButton' && node.data==='Notes'?lookup('Notes for song'):text(node.data);
+   const value=localize(node.data);
    if(value!==node.data){
     if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.value=el.value;
     translated.set(node,value);
     node.data=value;
    }
   }else{
-   // Only navigation titles here. The practice tour uses other titles as selectors.
-   if(/^Back(?: to |$)/.test(el.title) && text(el.title)!==el.title)el.title=text(el.title);
+   // Only navigation and song annotation titles here. The practice tour uses other titles as selectors.
+   if((el.id==='notesButton'||/^Back(?: to |$)/.test(el.title)) && el.title && localize(el.title)!==el.title)el.title=localize(el.title);
    for(const attr of ['aria-label','placeholder','alt','data-label']){
     const value=el.getAttribute(attr);
-    if(value && value!==text(value))el.setAttribute(attr,text(value));
+    if(value && value!==localize(value))el.setAttribute(attr,localize(value));
    }
   }
  }

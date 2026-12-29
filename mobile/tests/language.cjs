@@ -18,6 +18,7 @@ function start(device, stored) {
     script.onload();
    }}
   },
+  MutationObserver:class {observe(){}},
   navigator:{languages:[device]}, window:{},
   location:{reload(){reloads++;}},
   localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)}
@@ -28,6 +29,8 @@ function start(device, stored) {
 }
 for(const lang of ['es','pt','fr','he','de','ar','it','ru','ja','ko','pl','tr']){
  const app=start(lang==='pt'?'pt-PT':lang);
+ assert.equal(app.text('Save 32%').match(/%/g)?.length,1,lang);
+ assert.notEqual(app.text('Save 32%'),app.text('Save')+' 32%',lang);
  assert.equal(app.root.lang,lang==='pt'?'pt-BR':lang);
  assert.equal(app.root.dir,['ar','he'].includes(lang)?'rtl':'ltr');
  for(const label of ['No scores yet. This starter plan will help you get your first scores.','Use headphones','Skill scores','Practice history','Full history','Charts & trends','Personalized practice plans','Settings','My Progress','Chord Clean Check','Start 7-day free trial','Level 1 · Beginner','3 of 5 assessed','2 measured attempts','Subscribe · ₪119.90 / year']){
@@ -80,6 +83,42 @@ for(const lang of ['he','ar','ru','it','pl','tr','ja','ko']){
  assert.doesNotMatch(app.text('A minor · Guitar, bass & drums · 60 BPM'),/minor|drums/);
  assert.equal(app.text('A minor · Guitar, bass & drums · 60 BPM').endsWith('60 BPM'),true);
 }
+// The same English word is a pitch in exercises and an annotation in the song editor.
+for(const [lang,[pitch,annotation,tab]] of Object.entries({
+ he:[/תו/,/הערות/,/טאב/],ru:[/нот/i,/замет/i,/табулатур/i],ar:[/نغم/,/ملاحظ/,/تاب/],
+ ja:[/音/,/メモ/,/タブ譜/],ko:[/음/,/메모/,/타브/],pl:[/nut|dźwi/i,/notatk/i,/tabulatur/i],
+ tr:[/nota/i,/notlar/i,/tab/i],it:[/not[ae]/i,/appunti/i,/tablatura/i],de:[/ton|tön|not[en]/i,/notiz/i,/tabulatur/i],
+ es:[/nota/i,/anotaci/i,/tablatura/i],fr:[/note/i,/annotation/i,/tablature/i],pt:[/nota/i,/anotaç/i,/tablatura/i]
+})){
+ const app=start(lang);
+ for(const label of ['All notes','Next note','Previous note','Hear note','Tap a note','Review notes','Explore notes','Scale note','Note names','2 notes · drag arrows to adjust','5 of 6 notes matched']){
+  assert.match(app.text(label),pitch,lang+' '+label);
+  assert.doesNotMatch(app.text(label),annotation,lang+' '+label);
+ }
+ for(const label of ['Song notes','Shared song notes','Notes for song'])assert.match(app.text(label),annotation,lang+' '+label);
+ for(const label of ['Tab','Edit tab','Read tab','Reading tab…','Tab text'])assert.match(app.text(label),tab,lang+' '+label);
+ for(const kind of ['notesButton','heading','exercise']){
+  const label={nodeType:3,data:'Notes'};
+  const body={nodeType:1,id:kind,title:'Notes',firstChild:label,closest:()=>null,
+   matches:sel=>kind==='heading'&&sel==='#noteReading .noteTools small',
+   getAttribute:k=>body[k],setAttribute:(k,v)=>{body[k]=v;},'aria-label':'Notes'};
+  label.parentElement=body;
+  app.attach({body,documentElement:{},createElement:()=>({}),head:{append(){}}});
+  const expected=app.text(kind==='exercise'?'Notes':'Notes for song');
+  assert.equal(label.data,expected);
+  assert.equal(body['aria-label'],expected);
+  if(kind==='notesButton')assert.equal(body.title,expected);
+ }
+}
+const ru=start('ru');
+for(const [n,word] of [[1,'нота'],[2,'ноты'],[5,'нот'],[11,'нот'],[21,'нота'],[22,'ноты']]){
+ assert.equal(ru.text(n+' notes'),n+' '+word);
+ assert.ok(ru.text(n+' notes · drag arrows to adjust').startsWith(n+' '+word+' ·'));
+}
+assert.equal(ru.text('Starting chord match…'),'Подготовка проверки аккордов…');
+assert.equal(ru.text('Saving…'),'Сохранение…');
+assert.equal(ru.text('Scale practice'),'Игра гамм');
+assert.equal(start('es').text('Advanced'),'Avanzado');
 const he=start('he-IL');
 assert.equal(he.text('Saved routine'),'אימון שמור');
 assert.doesNotMatch(read('locale-he.js'),/להציל|שגרת הצלה/);
