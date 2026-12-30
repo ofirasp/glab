@@ -121,8 +121,8 @@
     node.data=value;
    }
   }else{
-   // Only navigation and song annotation titles here. The practice tour uses other titles as selectors.
-   if((el.id==='notesButton'||/^Back(?: to |$)/.test(el.title)) && el.title && localize(el.title)!==el.title)el.title=localize(el.title);
+   // Limit title translation to navigation, song notes and chord bar captions. The practice tour uses other titles as selectors.
+   if((el.id==='notesButton'||el.matches('.clean-chord-line small')||/^Back(?: to |$)/.test(el.title)) && el.title && localize(el.title)!==el.title)el.title=localize(el.title);
    for(const attr of ['aria-label','placeholder','alt','data-label']){
     const value=el.getAttribute(attr);
     if(value && value!==localize(value))el.setAttribute(attr,localize(value));

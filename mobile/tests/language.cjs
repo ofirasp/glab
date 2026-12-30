@@ -36,6 +36,11 @@ for(const lang of ['es','pt','fr','he','de','ar','it','ru','ja','ko','pl','tr'])
  for(const label of ['No scores yet. This starter plan will help you get your first scores.','Use headphones','Skill scores','Practice history','Full history','Charts & trends','Personalized practice plans','Settings','My Progress','Chord Clean Check','Start 7-day free trial','Level 1 · Beginner','3 of 5 assessed','2 measured attempts','Subscribe · ₪119.90 / year']){
   assert.notEqual(app.text(label),label,lang+' '+label);
  }
+ for(const state of ['Current','Played','Next change']){
+  const label=app.text('F#m7 · Bar 2 · '+state+' · matched ✓');
+  assert.doesNotMatch(label,/\b(Bar|Current|Played|Next change|matched)\b/,lang);
+  assert.ok(label.startsWith('F#m7 · ') && label.includes('2') && label.endsWith('✓'),lang);
+ }
  assert.ok(app.text('Subscribe · ₪119.90 / year').includes('₪119.90'));
  for(const note of ['Am','Bm','Eb','Ab','Bb','G','Em7','Am G','C/E','F#','DADGAD'])assert.equal(app.text(note),note);
  if(lang!=='he'){
@@ -120,6 +125,8 @@ assert.equal(ru.text('Saving…'),'Сохранение…');
 assert.equal(ru.text('Scale practice'),'Игра гамм');
 assert.equal(start('es').text('Advanced'),'Avanzado');
 const he=start('he-IL');
+assert.equal(start('en').text('Bar 1 · Current'),'Bar 1 · Current');
+assert.equal(he.text('Bar 1 · Current'),'תיבה 1 · עכשיו');
 assert.equal(he.text('Saved routine'),'אימון שמור');
 assert.doesNotMatch(read('locale-he.js'),/להציל|שגרת הצלה/);
 for(const label of ['Backing track','Backing Track'])assert.equal(he.text(label),'ליווי מוזיקלי');
